@@ -460,7 +460,7 @@ async function logout(){await db.auth.signOut();user=null;profile=null;renderAcc
 async function loadProducts(){
 const box=document.getElementById("productList");
 box.innerHTML="<div class='panel'>Loading products...</div>";
-let q=db.from("products").select("*").eq("status","approved").order("created_at",{ascending:false}).limit(100);
+let q=db.from("products").select("*").eq("status","active").order("created_at",{ascending:false}).limit(100);
 const term=document.getElementById("searchInput").value.trim();
 const cat=document.getElementById("searchCategory").value;
 if(cat)q=q.eq("category",cat);
