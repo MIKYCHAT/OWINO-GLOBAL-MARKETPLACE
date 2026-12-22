@@ -1,0 +1,1324 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102b46">
+<meta name="description" content="Owino Global Marketplace - Shop, sell and connect with suppliers worldwide. Retail and wholesale products.">
+<title>OWINO GLOBAL MARKETPLACE</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>
+:root{
+ --navy:#102b46;
+ --blue:#1769aa;
+ --gold:#f2b544;
+ --green:#16834a;
+ --red:#c0392b;
+ --bg:#f4f7fb;
+ --white:#fff;
+ --text:#172333;
+ --muted:#687789;
+ --border:#e1e7ef;
+ --shadow:0 5px 22px rgba(16,43,70,.09);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:8px;padding:11px 15px;font-weight:700}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{
+ width:100%;padding:12px;border:1px solid var(--border);
+ border-radius:8px;background:#fff;margin:6px 0 13px;
+}
+textarea{min-height:90px;resize:vertical}
+a{text-decoration:none;color:inherit}
+.topbar{
+ background:var(--navy);color:#fff;padding:9px 5%;
+ display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+ font-size:13px;
+}
+header{
+ background:#fff;padding:14px 5%;display:flex;align-items:center;
+ justify-content:space-between;gap:15px;flex-wrap:wrap;
+ box-shadow:var(--shadow);position:sticky;top:0;z-index:20;
+}
+.logo{font-weight:900;color:var(--navy);font-size:21px;line-height:1.2}
+.logo span{color:var(--gold)}
+.header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.primary{background:var(--blue);color:#fff}
+.dark{background:var(--navy);color:#fff}
+.gold{background:var(--gold);color:#172333}
+.green{background:var(--green);color:#fff}
+.danger{background:var(--red);color:#fff}
+.light{background:#edf2f7;color:var(--navy)}
+.small{font-size:12px;color:var(--muted)}
+.container{width:min(1200px,92%);margin:auto}
+.hero{
+ background:linear-gradient(120deg,#102b46,#1769aa);
+ color:white;padding:45px 5%;margin:20px auto;border-radius:16px;
+ display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:center;
+}
+.hero h1{font-size:clamp(28px,5vw,48px);margin:0 0 14px}
+.hero p{line-height:1.7;color:#e2edf8}
+.hero-box{background:rgba(255,255,255,.12);padding:22px;border-radius:14px}
+.hero-box strong{font-size:30px;color:var(--gold)}
+.search-row{display:grid;grid-template-columns:1fr 190px 150px;gap:10px;margin:20px 0}
+.search-row input,.search-row select{margin:0}
+.section{background:#fff;border-radius:13px;padding:20px;margin:20px 0;box-shadow:var(--shadow)}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.section-title h2{margin:0 0 15px;color:var(--navy)}
+.categories{display:flex;gap:9px;overflow:auto;padding:5px 0 13px}
+.category{
+ white-space:nowrap;background:#edf3f8;color:var(--navy);
+ border:1px solid var(--border);padding:10px 14px;border-radius:30px;
+}
+.category.active{background:var(--navy);color:#fff}
+.products{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;
+}
+.card{background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.card img{width:100%;height:180px;object-fit:cover;background:#edf2f7}
+.cardbody{padding:13px}
+.card h3{font-size:16px;margin:9px 0}
+.card p{font-size:13px;color:var(--muted);line-height:1.5}
+.price{font-size:19px;color:var(--green);font-weight:900;margin:8px 0}
+.badge{display:inline-block;background:#e8f2fc;color:var(--blue);padding:5px 8px;border-radius:5px;font-size:11px;font-weight:700}
+.card-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.card-actions button{flex:1;font-size:12px;padding:10px 6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.panel{border:1px solid var(--border);padding:17px;border-radius:11px;background:#fff}
+.panel h3{margin-top:0;color:var(--navy)}
+.hidden{display:none!important}
+.status{padding:12px;border-radius:8px;background:#eef5fc;color:var(--navy);margin:10px 0}
+.error{background:#fff0ed;color:#a52b1c}
+.success{background:#e9f8ef;color:#126b3a}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--border);font-size:13px}
+th{background:#f1f5f9;color:var(--navy)}
+footer{background:var(--navy);color:#fff;padding:30px 5%;margin-top:35px}
+footer a{color:var(--gold)}
+.modal{
+ position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;
+ display:flex;align-items:center;justify-content:center;padding:15px;
+}
+.modal-box{
+ background:#fff;border-radius:13px;padding:22px;width:min(450px,100%);
+ max-height:90vh;overflow:auto;
+}
+.modal-head{display:flex;justify-content:space-between;align-items:center}
+.close{background:#edf2f7;color:#172333}
+.notice{font-size:13px;color:var(--muted);line-height:1.6}
+.loading{text-align:center;padding:25px;color:var(--muted)}
+#toast{
+ position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+ background:#172333;color:white;padding:12px 18px;border-radius:8px;
+ z-index:100;display:none;max-width:90%;text-align:center;
+}
+@media(max-width:850px){
+ .products{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hero{grid-template-columns:1fr}
+ .grid3{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+ header{padding:12px 4%}
+ .logo{font-size:17px}
+ .header-actions button{font-size:11px;padding:9px}
+ .search-row{grid-template-columns:1fr 1fr}
+ .search-row input{grid-column:1/-1}
+ .products{gap:9px}
+ .card img{height:135px}
+ .cardbody{padding:9px}
+ .card h3{font-size:14px}
+ .card-actions{display:grid;grid-template-columns:1fr}
+ .section{padding:13px}
+ .grid2{grid-template-columns:1fr}
+}
+</style></head><body><div class="topbar">
+ <span>🌍 Connecting buyers and sellers worldwide</span>
+ <span>📞 WhatsApp: 0745666104 | ✉ owinomichael323@gmail.com</span>
+</div><header>
+ <a href="#" class="logo">OWINO <span>GLOBAL</span><br>MARKETPLACE</a>
+ <div class="header-actions">
+  <button class="light" onclick="showSection('home')">Home</button>
+  <button class="light" onclick="showSection('wholesale')">Wholesale</button>
+  <button class="light" onclick="showSection('seller')">Become a Seller</button>
+  <button class="light" onclick="showCart()">🛒 Cart <span id="cartCount">0</span></button>
+  <button class="primary" id="accountButton" onclick="openAuth()">Login / Register</button>
+ </div>
+</header><main class="container"><section id="homeSection">
+ <div class="hero">
+  <div>
+   <h1>Everything You Need. One Global Marketplace.</h1>
+   <p>Discover products, compare suppliers, shop retail or wholesale, and connect with sellers from different markets.</p>
+   <button class="gold" onclick="document.getElementById('market').scrollIntoView({behavior:'smooth'})">EXPLORE PRODUCTS</button>
+   <button class="light" onclick="showSection('seller')">START SELLING</button>
+  </div>
+  <div class="hero-box">
+   <strong>GLOBAL TRADE</strong>
+   <h2>Buy. Sell. Connect.</h2>
+   <p>Find products and contact suppliers. Sellers can apply to list their goods after subscription and approval.</p>
+  </div>
+ </div> <section class="section" id="market">
+  <div class="section-title">
+   <h2>Explore Marketplace</h2>
+   <span class="small" id="productStatus">Loading products...</span>
+  </div>  <div class="search-row">
+   <input id="search" placeholder="Search products, brands or suppliers..." oninput="queueProductSearch()">
+   <select id="sort" onchange="loadProducts(true)">
+    <option value="new">Newest first</option>
+    <option value="low">Price: Low to high</option>
+    <option value="high">Price: High to low</option>
+   </select>
+   <button class="primary" onclick="loadProducts(true)">Search</button>
+  </div>  <div class="categories" id="categoryList">
+   <button class="category active" onclick="filterCategory('all')">All products</button>
+  </div>  <div class="products" id="productList">
+   <div class="loading">Loading marketplace...</div>
+  </div>  <div style="text-align:center;margin:25px 0">
+   <button class="dark" id="loadMoreButton" onclick="loadMoreProducts()">LOAD MORE PRODUCTS</button>
+  </div>
+ </section>
+</section><section id="wholesaleSection" class="section hidden">
+ <h2>Wholesale Marketplace</h2>
+ <p class="notice">Explore products with wholesale prices. Minimum order quantities are set by individual sellers.</p>
+ <div class="products" id="wholesaleList"></div>
+</section><section id="sellerSection" class="section hidden">
+ <h2>Become an Owino Marketplace Seller</h2>
+ <p>Apply to sell your products through our marketplace. Seller applications and product listings are subject to review.</p> <div class="grid2">
+  <div class="panel">
+   <h3>Monthly Seller Plan</h3>
+   <div class="price">KSh 550 / month</div>
+   <p>Subscription period: 30 days.</p>
+   <button class="primary" onclick="selectSellerPlan('monthly',550)">Choose Monthly</button>
+  </div>
+  <div class="panel">
+   <h3>Yearly Seller Plan</h3>
+   <div class="price">KSh 3,000 / year</div>
+   <p>Subscription period: 365 days.</p>
+   <button class="primary" onclick="selectSellerPlan('yearly',3000)">Choose Yearly</button>
+  </div>
+ </div> <div id="subscriptionForm" class="panel hidden" style="margin-top:18px">
+  <h3>Submit Subscription Payment Reference</h3>
+  <p class="notice">Pay only through the official company payment account communicated by Owino Global Marketplace. Enter your transaction reference below. Your subscription is not active until an administrator verifies the payment.</p>
+  <p id="selectedPlanText"></p>
+  <label>Payment method</label>
+  <select id="paymentMethod">
+   <option value="M-Pesa">M-Pesa</option>
+   <option value="Bank transfer">Bank transfer</option>
+   <option value="Other approved method">Other approved method</option>
+  </select>
+  <label>Transaction reference</label>
+  <input id="paymentReference" placeholder="Enter payment transaction reference">
+  <button class="green" onclick="submitSubscriptionPayment()">SUBMIT PAYMENT REFERENCE</button>
+  <div id="subscriptionMessage"></div>
+ </div> <div class="panel" style="margin-top:18px">
+  <h3>Your Seller Subscription</h3>
+  <div id="subscriptionStatus">Login to check your subscription.</div>
+  <button class="light" onclick="loadSubscriptionStatus()">Refresh status</button>
+ </div> <div class="panel" style="margin-top:18px">
+  <h3>Seller Application</h3>
+  <p class="notice">You must have an active seller subscription before applying. Provide accurate business details.</p>
+  <label>Business / seller name</label>
+  <input id="sellerBusiness" placeholder="Your business or trading name">
+  <label>Country</label>
+  <input id="sellerCountry" placeholder="Country">
+  <label>City</label>
+  <input id="sellerCity" placeholder="City or town">
+  <label>Business description</label>
+  <textarea id="sellerDescription" placeholder="Describe your products and business"></textarea>
+  <button class="primary" onclick="applySeller()">SUBMIT SELLER APPLICATION</button>
+  <div id="sellerMessage"></div>
+ </div>
+</section><section id="dashboardSection" class="section hidden">
+ <h2>Seller Dashboard</h2>
+ <div id="sellerDashboardStatus" class="status">Loading seller information...</div> <div class="panel">
+  <h3>Add a Product</h3>
+  <p class="notice">Only approved sellers with an active subscription can submit products. Products may require admin approval before appearing publicly.</p>
+  <div class="grid2">
+   <div>
+    <label>Product name</label>
+    <input id="newProductName" placeholder="Product name">
+   </div>
+   <div>
+    <label>Category</label>
+    <select id="newProductCategory"></select>
+   </div>
+   <div>
+    <label>Retail price</label>
+    <input id="newProductRetail" type="number" min="0" placeholder="Retail price">
+   </div>
+   <div>
+    <label>Wholesale price</label>
+    <input id="newProductWholesale" type="number" min="0" placeholder="Optional wholesale price">
+   </div>
+   <div>
+    <label>Minimum wholesale quantity</label>
+    <input id="newProductMinimum" type="number" min="1" value="1">
+   </div>
+   <div>
+    <label>Currency</label>
+    <select id="newProductCurrency">
+     <option value="KES">KES - Kenyan Shilling</option>
+     <option value="USD">USD - US Dollar</option>
+     <option value="EUR">EUR - Euro</option>
+     <option value="GBP">GBP - British Pound</option>
+    </select>
+   </div>
+   <div>
+    <label>Stock quantity</label>
+    <input id="newProductStock" type="number" min="0" value="1">
+   </div>
+   <div>
+    <label>Product image URL</label>
+    <input id="newProductImage" placeholder="Paste a publicly accessible image URL">
+   </div>
+   <div>
+    <label>Country</label>
+    <input id="newProductCountry" placeholder="Country">
+   </div>
+   <div>
+    <label>City</label>
+    <input id="newProductCity" placeholder="City">
+   </div>
+  </div>
+  <label>Product description</label>
+  <textarea id="newProductDescription" placeholder="Describe the product, condition, specifications and delivery options"></textarea>
+  <button class="green" onclick="addProduct()">SUBMIT PRODUCT FOR REVIEW</button>
+  <div id="addProductMessage"></div>
+ </div> <div class="panel" style="margin-top:18px">
+  <h3>My Product Listings</h3>
+  <button class="light" onclick="loadMyProducts()">Refresh my products</button>
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>Product</th><th>Price</th><th>Status</th><th>Created</th></tr></thead>
+    <tbody id="myProductsTable"><tr><td colspan="4">No products loaded.</td></tr></tbody>
+   </table>
+  </div>
+ </div>
+</section><section id="adminSection" class="section hidden">
+ <h2>Marketplace Administration</h2>
+ <div class="status">Admin access is restricted by your Supabase user_roles table and database policies.</div> <div class="panel">
+  <h3>Pending Seller Applications</h3>
+  <button class="light" onclick="loadAdminData()">Refresh</button>
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>Business</th><th>Country</th><th>Description</th><th>Action</th></tr></thead>
+    <tbody id="adminSellers"><tr><td colspan="4">Loading...</td></tr></tbody>
+   </table>
+  </div>
+ </div> <div class="panel" style="margin-top:18px">
+  <h3>Pending Product Listings</h3>
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>Product</th><th>Seller ID</th><th>Price</th><th>Action</th></tr></thead>
+    <tbody id="adminProducts"><tr><td colspan="4">Loading...</td></tr></tbody>
+   </table>
+  </div>
+ </div> <div class="panel" style="margin-top:18px">
+  <h3>Pending Seller Subscription Payments</h3>
+  <p class="notice">Verify that money has actually reached the official company account before approving a payment reference.</p>
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>Seller</th><th>Plan</th><th>Amount</th><th>Reference</th><th>Action</th></tr></thead>
+    <tbody id="adminPayments"><tr><td colspan="5">Loading...</td></tr></tbody>
+   </table>
+  </div>
+ </div>
+</section><section id="cartSection" class="section hidden">
+ <h2>Your Shopping Cart</h2>
+ <div id="cartItems"></div>
+ <div id="cartTotal" class="price"></div>
+ <label>Your name</label>
+ <input id="buyerName" placeholder="Your name">
+ <label>Your phone number</label>
+ <input id="buyerPhone" placeholder="Your phone number">
+ <label>Delivery location</label>
+ <textarea id="buyerLocation" placeholder="Enter your delivery location and any helpful directions"></textarea>
+ <label>Additional instructions</label>
+ <textarea id="buyerNotes" placeholder="Any other order details"></textarea>
+ <button class="green" onclick="sendCartOrder()">SEND ORDER TO WHATSAPP</button>
+ <p class="notice">The seller or marketplace representative will confirm availability, delivery charges, final quotation and the approved payment instructions. Do not send money to an unverified personal account.</p>
+</section></main><footer>
+ <div class="container">
+  <h2>OWINO GLOBAL MARKETPLACE</h2>
+  <p>Everything You Need. One Global Marketplace.</p>
+  <p>Connecting buyers and sellers through a growing retail and wholesale marketplace.</p>
+  <p>WhatsApp: <a href="https://wa.me/254745666104" target="_blank">0745666104</a></p>
+  <p>Email: <a href="mailto:owinomichael323@gmail.com">owinomichael323@gmail.com</a></p>
+  <p class="small" style="color:#d7e2ed">© <span id="year"></span> Owino Global Marketplace. All rights reserved.</p>
+ </div>
+</footer><div id="authModal" class="modal hidden">
+ <div class="modal-box">
+  <div class="modal-head">
+   <h2 id="authTitle">Login</h2>
+   <button class="close" onclick="closeAuth()">✕</button>
+  </div>
+  <div id="authMessage"></div>
+  <label>Email address</label>
+  <input id="authEmail" type="email" placeholder="Your email address">
+  <label>Password</label>
+  <input id="authPassword" type="password" placeholder="Password">
+  <div id="registerFields" class="hidden">
+   <label>Full name</label>
+   <input id="authName" placeholder="Your full name">
+  </div>
+  <button class="primary" style="width:100%" id="authSubmit" onclick="submitAuth()">LOGIN</button>
+  <p class="notice" id="authSwitchText">Don't have an account? <a href="#" onclick="toggleAuthMode();return false">Register here</a>.</p>
+  <p class="notice"><a href="#" onclick="resetPassword();return false">Forgot password?</a></p>
+ </div>
+</div><div id="toast"></div><script>
+/* =====================================
+   OWINO GLOBAL MARKETPLACE CONFIGURATION
+===================================== */
+
+const SUPABASE_URL = "https://jaisfgmikxeeiqnaepan.supabase.co";
+const SUPABASE_KEY = "sb_publishable__sKs4zgBRourNCDTNoDdGg_g1h7c9jn";
+const WHATSAPP_NUMBER = "254745666104";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentUser = null;
+let isAdmin = false;
+let isApprovedSeller = false;
+let hasActiveSubscription = false;
+let categories = [];
+let products = [];
+let selectedCategory = "all";
+let cart = [];
+let authMode = "login";
+let selectedSellerPlan = null;
+
+let productCursorCreatedAt = null;
+let productCursorId = null;
+let productCursorPrice = null;
+let productHasMore = true;
+let productLoading = false;
+let productSearchTimer = null;
+
+/* =====================================
+   BASIC HELPERS
+===================================== */
+
+function el(id){return document.getElementById(id)}
+
+function escapeHTML(value){
+ return String(value ?? "").replace(/[&<>"']/g, c => ({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+ }[c]));
+}
+
+function toast(message){
+ const box=el("toast");
+ box.textContent=message;
+ box.style.display="block";
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>box.style.display="none",3500);
+}
+
+function showMessage(id,message,type="status"){
+ const box=el(id);
+ if(!box)return;
+ box.className=type;
+ box.textContent=message;
+}
+
+function money(amount,currency="KES"){
+ const value=Number(amount||0);
+ try{
+  return new Intl.NumberFormat("en-KE",{
+   style:"currency",currency:currency||"KES",maximumFractionDigits:2
+  }).format(value);
+ }catch(e){
+  return (currency||"KES")+" "+value.toLocaleString();
+ }
+}
+
+function showSection(name){
+ const sections=["home","wholesale","seller","dashboard","admin","cart"];
+ sections.forEach(s=>{
+  const section=el(s+"Section");
+  if(section)section.classList.toggle("hidden",s!==name);
+ });
+ if(name==="dashboard")loadMyProducts();
+ if(name==="admin")loadAdminData();
+ if(name==="seller")loadSubscriptionStatus();
+ if(name==="cart")renderCart();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* =====================================
+   AUTHENTICATION
+===================================== */
+
+function openAuth(){
+ if(currentUser){
+  toast("You are already logged in.");
+  return;
+ }
+ authMode="login";
+ updateAuthMode();
+ el("authModal").classList.remove("hidden");
+}
+
+function closeAuth(){el("authModal").classList.add("hidden")}
+
+function toggleAuthMode(){
+ authMode=authMode==="login"?"register":"login";
+ updateAuthMode();
+}
+
+function updateAuthMode(){
+ const register=authMode==="register";
+ el("authTitle").textContent=register?"Create Account":"Login";
+ el("authSubmit").textContent=register?"CREATE ACCOUNT":"LOGIN";
+ el("registerFields").classList.toggle("hidden",!register);
+ el("authSwitchText").innerHTML=register
+  ?'Already have an account? <a href="#" onclick="toggleAuthMode();return false">Login</a>.'
+  :'Don\\'t have an account? <a href="#" onclick="toggleAuthMode();return false">Register here</a>.';
+ el("authMessage").textContent="";
+}
+
+async function submitAuth(){
+ const email=el("authEmail").value.trim();
+ const password=el("authPassword").value;
+ const fullName=el("authName").value.trim();
+
+ if(!email||!password){
+  showMessage("authMessage","Enter your email and password.","error");
+  return;
+ }
+ if(password.length<6){
+  showMessage("authMessage","Password must contain at least 6 characters.","error");
+  return;
+ }
+
+ el("authSubmit").disabled=true;
+
+ try{
+  if(authMode==="register"){
+   const {data,error}=await db.auth.signUp({
+    email,password,
+    options:{data:{full_name:fullName}}
+   });
+   if(error)throw error;
+   showMessage(
+    "authMessage",
+    "Account created. Check your email and confirm your email address if confirmation is enabled.",
+    "success"
+   );
+   if(data.session){
+    closeAuth();
+    await refreshUser();
+   }
+  }else{
+   const {error}=await db.auth.signInWithPassword({email,password});
+   if(error)throw error;
+   closeAuth();
+   await refreshUser();
+   toast("Login successful.");
+  }
+ }catch(error){
+  showMessage("authMessage",error.message||"Authentication failed.","error");
+ }finally{
+  el("authSubmit").disabled=false;
+ }
+}
+
+async function resetPassword(){
+ const email=el("authEmail").value.trim();
+ if(!email){
+  showMessage("authMessage","Enter your email address first.","error");
+  return;
+ }
+ const {error}=await db.auth.resetPasswordForEmail(email,{
+  redirectTo:window.location.origin+window.location.pathname
+ });
+ if(error)showMessage("authMessage",error.message,"error");
+ else showMessage("authMessage","Password reset email sent. Check your inbox.","success");
+}
+
+async function logout(){
+ await db.auth.signOut();
+ currentUser=null;
+ isAdmin=false;
+ isApprovedSeller=false;
+ hasActiveSubscription=false;
+ updateAccountButton();
+ showSection("home");
+ toast("You have logged out.");
+}
+
+async function refreshUser(){
+ const {data:{user}}=await db.auth.getUser();
+ currentUser=user||null;
+ await checkPermissions();
+ updateAccountButton();
+}
+
+function updateAccountButton(){
+ const button=el("accountButton");
+ if(currentUser){
+  button.textContent="My Account";
+  button.onclick=showAccountOptions;
+ }else{
+  button.textContent="Login / Register";
+  button.onclick=openAuth;
+ }
+}
+
+function showAccountOptions(){
+ const options=[];
+ options.push("Seller dashboard");
+ if(isAdmin)options.push("Admin dashboard");
+ options.push("Logout");
+ const answer=prompt("Type one option:\n"+options.join("\n"));
+ if(!answer)return;
+ const choice=answer.trim().toLowerCase();
+ if(choice==="seller dashboard")showSection("dashboard");
+ else if(choice==="admin dashboard"&&isAdmin)showSection("admin");
+ else if(choice==="logout")logout();
+}
+
+/* =====================================
+   USER PERMISSIONS
+===================================== */
+
+async function checkPermissions(){
+ isAdmin=false;
+ isApprovedSeller=false;
+ hasActiveSubscription=false;
+
+ if(!currentUser)return;
+
+ const {data:roleRows,error:roleError}=await db
+  .from("user_roles")
+  .select("role")
+  .eq("user_id",currentUser.id);
+
+ if(!roleError){
+  isAdmin=(roleRows||[]).some(r=>
+   ["admin","super_admin"].includes(String(r.role).toLowerCase())
+  );
+ }
+
+ const {data:seller}=await db
+  .from("seller_profiles")
+  .select("*")
+  .eq("user_id",currentUser.id)
+  .maybeSingle();
+
+ isApprovedSeller=!!seller;
+
+ const {data:subscription}=await db
+  .from("seller_subscriptions")
+  .select("*")
+  .eq("user_id",currentUser.id)
+  .eq("status","active")
+  .maybeSingle();
+
+ if(subscription){
+  const expiry=subscription.expires_at
+   ?new Date(subscription.expires_at).getTime()
+   :0;
+  hasActiveSubscription=expiry>Date.now();
+ }
+
+ if(isAdmin){
+  isApprovedSeller=true;
+  hasActiveSubscription=true;
+ }
+}
+
+/* =====================================
+   CATEGORY MANAGEMENT
+===================================== */
+
+async function loadCategories(){
+ const {data,error}=await db.from("categories").select("*").order("name");
+ if(error){
+  console.error("Category error:",error);
+  return;
+ }
+
+ categories=data||[];
+ renderCategories();
+
+ const select=el("newProductCategory");
+ select.innerHTML='<option value="">Select category</option>'+
+  categories.map(c=>
+   `<option value="${escapeHTML(c.id)}">${escapeHTML(c.name)}</option>`
+  ).join("");
+}
+
+function renderCategories(){
+ const holder=el("categoryList");
+ holder.innerHTML=
+  `<button class="category ${selectedCategory==="all"?"active":""}" onclick="filterCategory('all')">All products</button>`+
+  categories.map(c=>`
+   <button class="category ${selectedCategory===c.slug?"active":""}"
+    onclick="filterCategory('${escapeHTML(c.slug)}')">
+    ${escapeHTML(c.name)}
+   </button>
+  `).join("");
+}
+
+function getSelectedCategoryId(){
+ const category=categories.find(c=>c.slug===selectedCategory);
+ return category?category.id:null;
+}
+
+function filterCategory(slug){
+ selectedCategory=slug;
+ renderCategories();
+ showSection("home");
+ loadProducts(true);
+}
+
+/* =====================================
+   LARGE MARKETPLACE PRODUCT ENGINE
+===================================== */
+
+function queueProductSearch(){
+ clearTimeout(productSearchTimer);
+ productSearchTimer=setTimeout(()=>loadProducts(true),450);
+}
+
+async function loadProducts(reset=true){
+ if(productLoading)return;
+
+ if(reset){
+  products=[];
+  productCursorCreatedAt=null;
+  productCursorId=null;
+  productCursorPrice=null;
+  productHasMore=true;
+  el("productList").innerHTML="";
+  el("productStatus").textContent="Searching marketplace...";
+ }
+
+ if(!productHasMore){
+  updateLoadMoreButton();
+  return;
+ }
+
+ productLoading=true;
+ updateLoadMoreButton();
+
+ const search=el("search").value.trim();
+ const sort=el("sort").value||"new";
+ const categoryId=getSelectedCategoryId();
+
+ const {data,error}=await db.rpc("owino_marketplace_products",{
+  p_search:search||null,
+  p_category_id:categoryId,
+  p_country:null,
+  p_cursor_created_at:productCursorCreatedAt,
+  p_cursor_id:productCursorId,
+  p_page_size:24,
+  p_sort:sort,
+  p_cursor_price:productCursorPrice
+ });
+
+ productLoading=false;
+
+ if(error){
+  el("productStatus").textContent="Could not load products: "+error.message;
+  updateLoadMoreButton();
+  console.error(error);
+  return;
+ }
+
+ const batch=data||[];
+ products=reset?batch:products.concat(batch);
+
+ if(batch.length){
+  const last=batch[batch.length-1];
+  productCursorCreatedAt=last.created_at;
+  productCursorId=last.id;
+  productCursorPrice=Number(last.retail_price)||0;
+ }
+
+ productHasMore=batch.length===24;
+ renderProducts();
+
+ el("productStatus").textContent=
+  products.length+" products loaded. Continue loading to explore more listings.";
+
+ updateLoadMoreButton();
+}
+
+function loadMoreProducts(){loadProducts(false)}
+
+function updateLoadMoreButton(){
+ const button=el("loadMoreButton");
+ if(!button)return;
+ button.disabled=productLoading||!productHasMore;
+ if(productLoading)button.textContent="LOADING...";
+ else if(!productHasMore)button.textContent=products.length
+  ?"YOU HAVE REACHED THE END":"NO PRODUCTS AVAILABLE";
+ else button.textContent="LOAD MORE PRODUCTS";
+}
+
+function productCard(p){
+ const category=categories.find(c=>c.id===p.category_id);
+ const image=p.main_image||"https://placehold.co/500x350?text=Product";
+ return `
+ <article class="card">
+  <img src="${escapeHTML(image)}" loading="lazy"
+   alt="${escapeHTML(p.name)}"
+   onerror="this.src='https://placehold.co/500x350?text=Product'">
+  <div class="cardbody">
+   <span class="badge">${escapeHTML(category?.name||"Product")}</span>
+   <h3>${escapeHTML(p.name)}</h3>
+   <div class="price">${money(p.retail_price,p.currency)}</div>
+   ${Number(p.wholesale_price)>0
+    ?`<p>Wholesale: <b>${money(p.wholesale_price,p.currency)}</b></p>`:""}
+   <p>${escapeHTML((p.description||"").substring(0,110))}</p>
+   <p class="small">📍 ${escapeHTML(p.city||"")} ${escapeHTML(p.country||"")}</p>
+   <div class="card-actions">
+    <button class="primary" onclick="addToCart('${p.id}')">ADD TO CART</button>
+    <button class="dark" onclick="quickOrder('${p.id}')">ORDER</button>
+   </div>
+  </div>
+ </article>`;
+}
+
+function renderProducts(){
+ el("productList").innerHTML=products.length
+  ?products.map(productCard).join("")
+  :'<div class="status">No products found. Try another search or category.</div>';
+
+ const wholesale=products.filter(p=>Number(p.wholesale_price)>0);
+ el("wholesaleList").innerHTML=wholesale.length
+  ?wholesale.map(p=>`
+   <article class="card">
+    <img src="${escapeHTML(p.main_image||"https://placehold.co/500x350?text=Product")}" loading="lazy">
+    <div class="cardbody">
+     <h3>${escapeHTML(p.name)}</h3>
+     <div class="price">${money(p.wholesale_price,p.currency)}</div>
+     <p>Minimum quantity: ${Number(p.minimum_wholesale_quantity)||1}</p>
+     <button class="primary" onclick="quickOrder('${p.id}')">ENQUIRE NOW</button>
+    </div>
+   </article>`).join("")
+  :'<p>No wholesale products in this loaded batch. Load more products or check again later.</p>';
+}
+
+/* =====================================
+   SHOPPING CART AND WHATSAPP ORDERS
+===================================== */
+
+function addToCart(id){
+ const product=products.find(p=>p.id===id);
+ if(!product)return;
+ const existing=cart.find(item=>item.id===id);
+ if(existing)existing.quantity++;
+ else cart.push({...product,quantity:1});
+ updateCartCount();
+ toast("Product added to cart.");
+}
+
+function updateCartCount(){
+ el("cartCount").textContent=cart.reduce((sum,p)=>sum+p.quantity,0);
+}
+
+function showCart(){
+ showSection("cart");
+}
+
+function changeCartQuantity(id,change){
+ const item=cart.find(p=>p.id===id);
+ if(!item)return;
+ item.quantity+=change;
+ if(item.quantity<=0)cart=cart.filter(p=>p.id!==id);
+ renderCart();
+ updateCartCount();
+}
+
+function renderCart(){
+ if(!cart.length){
+  el("cartItems").innerHTML='<div class="status">Your cart is empty.</div>';
+  el("cartTotal").textContent="";
+  return;
+ }
+
+ el("cartItems").innerHTML=cart.map(p=>`
+  <div class="panel" style="margin:10px 0">
+   <b>${escapeHTML(p.name)}</b>
+   <p>${money(p.retail_price,p.currency)} × ${p.quantity}</p>
+   <button class="light" onclick="changeCartQuantity('${p.id}',-1)">−</button>
+   <button class="light" onclick="changeCartQuantity('${p.id}',1)">+</button>
+  </div>
+ `).join("");
+
+ const total=cart.reduce((sum,p)=>sum+Number(p.retail_price||0)*p.quantity,0);
+ const currencies=[...new Set(cart.map(p=>p.currency||"KES"))];
+ el("cartTotal").textContent=currencies.length===1
+  ?"Estimated product total: "+money(total,currencies[0])
+  :"Your cart contains different currencies. Final quotation required.";
+}
+
+function sendCartOrder(){
+ if(!cart.length){toast("Your cart is empty.");return}
+
+ const name=el("buyerName").value.trim();
+ const phone=el("buyerPhone").value.trim();
+ const location=el("buyerLocation").value.trim();
+ const notes=el("buyerNotes").value.trim();
+
+ if(!name||!phone||!location){
+  toast("Enter your name, phone number and delivery location.");
+  return;
+ }
+
+ let message="OWINO GLOBAL MARKETPLACE - CUSTOMER ORDER%0A";
+ message+="Customer: "+encodeURIComponent(name)+"%0A";
+ message+="Phone: "+encodeURIComponent(phone)+"%0A";
+ message+="Location: "+encodeURIComponent(location)+"%0A%0A";
+ message+="PRODUCTS:%0A";
+
+ cart.forEach(p=>{
+  message+=encodeURIComponent(p.name)+" | Qty: "+p.quantity+
+   " | Price: "+encodeURIComponent(money(p.retail_price,p.currency))+"%0A";
+ });
+
+ message+="%0ANotes: "+encodeURIComponent(notes);
+ message+="%0A%0APlease confirm availability, delivery quotation and official payment instructions.";
+
+ window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+message,"_blank");
+}
+
+function quickOrder(id){
+ const p=products.find(item=>item.id===id);
+ if(!p)return;
+ const message=
+  "Hello Owino Global Marketplace. I am interested in this product:%0A"+
+  "Product: "+encodeURIComponent(p.name)+"%0A"+
+  "Price: "+encodeURIComponent(money(p.retail_price,p.currency))+"%0A"+
+  "Please confirm availability, delivery and payment instructions.";
+ window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+message,"_blank");
+}
+
+/* =====================================
+   SELLER SUBSCRIPTIONS
+===================================== */
+
+function selectSellerPlan(plan,amount){
+ if(!currentUser){
+  openAuth();
+  toast("Please login or register first.");
+  return;
+ }
+ selectedSellerPlan={plan,amount};
+ el("selectedPlanText").textContent=
+  (plan==="monthly"?"Monthly plan":"Yearly plan")+" - "+money(amount,"KES");
+ el("subscriptionForm").classList.remove("hidden");
+ el("subscriptionForm").scrollIntoView({behavior:"smooth"});
+}
+
+async function submitSubscriptionPayment(){
+ if(!currentUser){openAuth();return}
+ if(!selectedSellerPlan){
+  toast("Select a subscription plan first.");
+  return;
+ }
+
+ const reference=el("paymentReference").value.trim();
+ const method=el("paymentMethod").value;
+
+ if(!reference){
+  showMessage("subscriptionMessage","Enter your transaction reference.","error");
+  return;
+ }
+
+ const {error}=await db.from("seller_subscription_payments").insert({
+  user_id:currentUser.id,
+  plan:selectedSellerPlan.plan,
+  amount:selectedSellerPlan.amount,
+  payment_method:method,
+  transaction_reference:reference,
+  status:"pending"
+ });
+
+ if(error){
+  showMessage("subscriptionMessage",error.message,"error");
+  return;
+ }
+
+ showMessage(
+  "subscriptionMessage",
+  "Payment reference submitted. Your subscription will remain pending until an administrator verifies payment.",
+  "success"
+ );
+ el("paymentReference").value="";
+}
+
+async function loadSubscriptionStatus(){
+ if(!currentUser){
+  el("subscriptionStatus").textContent="Login to check your subscription.";
+  return;
+ }
+
+ const {data,error}=await db.from("seller_subscriptions")
+  .select("*")
+  .eq("user_id",currentUser.id)
+  .order("created_at",{ascending:false})
+  .limit(1);
+
+ if(error){
+  el("subscriptionStatus").textContent=error.message;
+  return;
+ }
+
+ if(!data||!data.length){
+  el("subscriptionStatus").textContent="No active seller subscription found.";
+  return;
+ }
+
+ const sub=data[0];
+ el("subscriptionStatus").textContent=
+  "Status: "+sub.status+
+  (sub.expires_at?" | Expires: "+new Date(sub.expires_at).toLocaleDateString():"");
+}
+
+/* =====================================
+   SELLER APPLICATION
+===================================== */
+
+async function applySeller(){
+ if(!currentUser){openAuth();return}
+
+ await checkPermissions();
+
+ if(!hasActiveSubscription){
+  showMessage("sellerMessage","An active seller subscription is required before applying.","error");
+  return;
+ }
+
+ const business=el("sellerBusiness").value.trim();
+ const country=el("sellerCountry").value.trim();
+ const city=el("sellerCity").value.trim();
+ const description=el("sellerDescription").value.trim();
+
+ if(!business||!country||!description){
+  showMessage("sellerMessage","Enter your business name, country and description.","error");
+  return;
+ }
+
+ const {error}=await db.from("seller_applications").insert({
+  user_id:currentUser.id,
+  business_name:business,
+  country,
+  city,
+  description,
+  status:"pending"
+ });
+
+ if(error){
+  showMessage("sellerMessage",error.message,"error");
+  return;
+ }
+
+ showMessage("sellerMessage","Seller application submitted for review.","success");
+}
+
+/* =====================================
+   SELLER PRODUCT MANAGEMENT
+===================================== */
+
+async function addProduct(){
+ if(!currentUser){openAuth();return}
+
+ await checkPermissions();
+
+ if(!isApprovedSeller||!hasActiveSubscription){
+  showMessage("addProductMessage","You need an approved seller account and an active subscription.","error");
+  return;
+ }
+
+ const name=el("newProductName").value.trim();
+ const category=el("newProductCategory").value;
+ const retail=Number(el("newProductRetail").value);
+ const wholesale=Number(el("newProductWholesale").value)||null;
+ const minimum=Math.max(1,Number(el("newProductMinimum").value)||1);
+ const stock=Math.max(0,Number(el("newProductStock").value)||0);
+ const currency=el("newProductCurrency").value;
+ const image=el("newProductImage").value.trim();
+ const country=el("newProductCountry").value.trim();
+ const city=el("newProductCity").value.trim();
+ const description=el("newProductDescription").value.trim();
+
+ if(!name||!category||!retail||retail<=0||!country||!description){
+  showMessage("addProductMessage","Complete the required product fields and enter a valid retail price.","error");
+  return;
+ }
+
+ if(image){
+  try{new URL(image)}catch(e){
+   showMessage("addProductMessage","Enter a valid public image URL.","error");
+   return;
+  }
+ }
+
+ const product={
+  seller_id:currentUser.id,
+  name,
+  category_id:category,
+  description,
+  retail_price:retail,
+  wholesale_price:wholesale,
+  currency,
+  minimum_wholesale_quantity:minimum,
+  stock_quantity:stock,
+  country,
+  city,
+  main_image:image||null,
+  status:"pending"
+ };
+
+ const {error}=await db.from("products").insert(product);
+
+ if(error){
+  showMessage("addProductMessage",error.message,"error");
+  return;
+ }
+
+ showMessage("addProductMessage","Product submitted successfully and is waiting for admin review.","success");
+
+ ["newProductName","newProductRetail","newProductWholesale","newProductImage",
+  "newProductCountry","newProductCity","newProductDescription"].forEach(id=>el(id).value="");
+
+ loadMyProducts();
+}
+
+async function loadMyProducts(){
+ if(!currentUser)return;
+
+ const {data,error}=await db.from("products")
+  .select("id,name,retail_price,currency,status,created_at")
+  .eq("seller_id",currentUser.id)
+  .order("created_at",{ascending:false});
+
+ if(error){
+  el("myProductsTable").innerHTML=
+   `<tr><td colspan="4">${escapeHTML(error.message)}</td></tr>`;
+  return;
+ }
+
+ el("myProductsTable").innerHTML=(data||[]).length
+  ?data.map(p=>`
+   <tr>
+    <td>${escapeHTML(p.name)}</td>
+    <td>${money(p.retail_price,p.currency)}</td>
+    <td>${escapeHTML(p.status)}</td>
+    <td>${p.created_at?new Date(p.created_at).toLocaleDateString():""}</td>
+   </tr>`).join("")
+  :'<tr><td colspan="4">You have not submitted any products.</td></tr>';
+}
+
+/* =====================================
+   ADMIN DASHBOARD
+===================================== */
+
+async function verifyAdmin(){
+ await refreshUser();
+ if(!currentUser||!isAdmin){
+  toast("Administrator access required.");
+  showSection("home");
+  return false;
+ }
+ return true;
+}
+
+async function loadAdminData(){
+ if(!await verifyAdmin())return;
+
+ loadAdminSellers();
+ loadAdminProducts();
+ loadPendingSubscriptionPayments();
+}
+
+async function loadAdminSellers(){
+ const {data,error}=await db.from("seller_applications")
+  .select("*").eq("status","pending")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  el("adminSellers").innerHTML=`<tr><td colspan="4">${escapeHTML(error.message)}</td></tr>`;
+  return;
+ }
+
+ el("adminSellers").innerHTML=(data||[]).length
+  ?data.map(s=>`
+   <tr>
+    <td>${escapeHTML(s.business_name||"")}</td>
+    <td>${escapeHTML(s.country||"")}</td>
+    <td>${escapeHTML(s.description||"")}</td>
+    <td>
+     <button class="green" onclick="approveSeller('${s.id}','${s.user_id}')">Approve</button>
+     <button class="danger" onclick="rejectSeller('${s.id}')">Reject</button>
+    </td>
+   </tr>`).join("")
+  :'<tr><td colspan="4">No pending seller applications.</td></tr>';
+}
+
+async function approveSeller(applicationId,userId){
+ if(!confirm("Approve this seller application?"))return;
+
+ const {error}=await db.from("seller_applications")
+  .update({status:"approved"})
+  .eq("id",applicationId);
+
+ if(error){toast(error.message);return}
+
+ const {error:profileError}=await db.from("seller_profiles").upsert({
+  user_id:userId,
+  business_name:"Approved marketplace seller"
+ },{onConflict:"user_id"});
+
+ if(profileError){
+  toast("Application updated, but seller profile creation failed: "+profileError.message);
+  return;
+ }
+
+ toast("Seller approved.");
+ loadAdminData();
+}
+
+async function rejectSeller(applicationId){
+ if(!confirm("Reject this seller application?"))return;
+
+ const {error}=await db.from("seller_applications")
+  .update({status:"rejected"})
+  .eq("id",applicationId);
+
+ if(error){toast(error.message);return}
+ toast("Seller application rejected.");
+ loadAdminData();
+}
+
+async function loadAdminProducts(){
+ const {data,error}=await db.from("products")
+  .select("id,name,seller_id,retail_price,currency")
+  .eq("status","pending")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  el("adminProducts").innerHTML=`<tr><td colspan="4">${escapeHTML(error.message)}</td></tr>`;
+  return;
+ }
+
+ el("adminProducts").innerHTML=(data||[]).length
+  ?data.map(p=>`
+   <tr>
+    <td>${escapeHTML(p.name)}</td>
+    <td>${escapeHTML(p.seller_id)}</td>
+    <td>${money(p.retail_price,p.currency)}</td>
+    <td>
+     <button class="green" onclick="approveProduct('${p.id}')">Approve</button>
+     <button class="danger" onclick="rejectProduct('${p.id}')">Reject</button>
+    </td>
+   </tr>`).join("")
+  :'<tr><td colspan="4">No pending products.</td></tr>';
+}
+
+async function approveProduct(id){
+ const {error}=await db.from("products")
+  .update({status:"active"}).eq("id",id);
+
+ if(error){toast(error.message);return}
+ toast("Product approved.");
+ loadAdminData();
+ loadProducts(true);
+}
+
+async function rejectProduct(id){
+ const {error}=await db.from("products")
+  .update({status:"rejected"}).eq("id",id);
+
+ if(error){toast(error.message);return}
+ toast("Product rejected.");
+ loadAdminData();
+}
+
+async function loadPendingSubscriptionPayments(){
+ const {data,error}=await db.from("seller_subscription_payments")
+  .select("*").eq("status","pending")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  el("adminPayments").innerHTML=`<tr><td colspan="5">${escapeHTML(error.message)}</td></tr>`;
+  return;
+ }
+
+ el("adminPayments").innerHTML=(data||[]).length
+  ?data.map(p=>`
+   <tr>
+    <td>${escapeHTML(p.user_id)}</td>
+    <td>${escapeHTML(p.plan)}</td>
+    <td>${money(p.amount,"KES")}</td>
+    <td>${escapeHTML(p.transaction_reference||"")}</td>
+    <td>
+     <button class="green" onclick="verifySubscriptionPayment('${p.id}')">Verify</button>
+     <button class="danger" onclick="rejectSubscriptionPayment('${p.id}')">Reject</button>
+    </td>
+   </tr>`).join("")
+  :'<tr><td colspan="5">No pending subscription payments.</td></tr>';
+}
+
+async function verifySubscriptionPayment(id){
+ if(!confirm("Have you independently confirmed that this payment reached the official company account?"))return;
+
+ const {error}=await db.from("seller_subscription_payments")
+  .update({status:"verified"})
+  .eq("id",id);
+
+ if(error){toast(error.message);return}
+
+ toast("Payment marked verified. Check that the database trigger activated the subscription.");
+ loadAdminData();
+}
+
+async function rejectSubscriptionPayment(id){
+ if(!confirm("Reject this payment reference?"))return;
+
+ const {error}=await db.from("seller_subscription_payments")
+  .update({status:"rejected"})
+  .eq("id",id);
+
+ if(error){toast(error.message);return}
+ toast("Payment reference rejected.");
+ loadAdminData();
+}
+
+/* =====================================
+   APPLICATION STARTUP
+===================================== */
+
+async function start(){
+ el("year").textContent=new Date().getFullYear();
+
+ const {data:{session}}=await db.auth.getSession();
+ currentUser=session?.user||null;
+
+ await loadCategories();
+ await checkPermissions();
+ updateAccountButton();
+
+ await loadProducts(true);
+
+ if(currentUser){
+  loadSubscriptionStatus();
+ }
+
+ db.auth.onAuthStateChange(async(event,session)=>{
+  currentUser=session?.user||null;
+  await checkPermissions();
+  updateAccountButton();
+
+  if(event==="SIGNED_IN")toast("Welcome to Owino Global Marketplace.");
+  if(event==="SIGNED_OUT")showSection("home");
+ });
+}
+
+start();
+</script></body>
+</html>
