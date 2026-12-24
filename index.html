@@ -873,7 +873,640 @@ function registerTruck(){const ids=["truckOwner","truckPhone","truckCountry","tr
 document.getElementById("year").textContent=new Date().getFullYear();renderCategories();initCountryFields();loadProducts();renderAccount();
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session)await loadUser();db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){user=null;profile=null;roles=[];sellerProfile=null;renderAccount()}else if(event==="SIGNED_IN")setTimeout(loadUser,100)})})();
 </script>
-</body><!-- ==========================================
+</body><!-- =========================================
+ OWINO GLOBAL - WHITE BUTTONS + AUTH
+ MENU + HOTELS + LOGISTICS + SUBSCRIPTION
+========================================= -->
+
+<style id="owFinalButtonStyle">
+
+/* WHITE MARKETPLACE BUTTONS */
+
+.ow-white-btn{
+    background:#ffffff !important;
+    color:#000000 !important;
+    border:1px solid #d1d5db !important;
+    font-weight:800 !important;
+    text-shadow:none !important;
+    box-shadow:none !important;
+}
+
+/* BUTTON PRESS EFFECT */
+
+.ow-white-btn:active{
+    background:#e5e7eb !important;
+    transform:scale(.97);
+}
+
+/* SUBSCRIPTION BUTTON */
+
+.ow-subscribe-btn{
+    display:inline-flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    background:#ffffff !important;
+    color:#000000 !important;
+    border:1px solid #d1d5db !important;
+    border-radius:10px !important;
+    padding:10px 14px !important;
+    min-height:44px !important;
+    font-family:inherit !important;
+    font-size:13px !important;
+    font-weight:800 !important;
+    cursor:pointer !important;
+    text-align:center !important;
+    white-space:nowrap !important;
+}
+
+/* SUBSCRIPTION BESIDE SELLER BUTTON */
+
+.ow-subscribe-side{
+    display:inline-flex !important;
+    margin:4px 0 4px 8px !important;
+    vertical-align:middle !important;
+}
+
+/* SUBSCRIPTION BELOW SECTION BUTTON */
+
+.ow-subscribe-under{
+    display:flex !important;
+    margin:8px 0 !important;
+}
+
+/* KEEP ORIGINAL ARRANGEMENT */
+
+.ow-subscribe-btn:active{
+    background:#e5e7eb !important;
+}
+
+</style>
+
+
+<script id="owFinalButtonSystem">
+
+(function(){
+
+    'use strict';
+
+    if(window.owFinalButtonInstalled)return;
+
+    window.owFinalButtonInstalled = true;
+
+
+    /* =====================================
+       1. OPEN EXISTING LOGIN / JOIN POPUP
+    ===================================== */
+
+    function owOpenLogin(){
+
+        if(typeof window.openAuth === 'function'){
+
+            window.openAuth();
+
+        }else if(typeof openAuth === 'function'){
+
+            openAuth();
+
+        }else{
+
+            console.error(
+                'OWINO GLOBAL: openAuth() not found'
+            );
+
+        }
+
+    }
+
+
+    /* =====================================
+       2. IDENTIFY BUTTONS
+    ===================================== */
+
+    function owLabel(button){
+
+        return (
+            button.innerText ||
+            button.textContent ||
+            button.getAttribute('aria-label') ||
+            button.getAttribute('title') ||
+            ''
+        ).trim().toLowerCase();
+
+    }
+
+    function owIsMenu(button){
+
+        const label = owLabel(button);
+
+        const id = (button.id || '').toLowerCase();
+
+        return (
+            label === 'menu' ||
+            label === '☰ menu' ||
+            label === '☰menu' ||
+            label === '≡ menu' ||
+            id === 'menubtn' ||
+            id === 'menutoggle' ||
+            id === 'menubutton'
+        );
+
+    }
+
+    function owIsBell(button){
+
+        const label = owLabel(button);
+
+        const id = (button.id || '').toLowerCase();
+
+        return (
+            id.includes('bell') ||
+            id.includes('notification') ||
+            label === '🔔'
+        );
+
+    }
+
+    function owIsClose(button){
+
+        const label = owLabel(button);
+
+        return (
+            label === '×' ||
+            label === '✕' ||
+            label === '✖' ||
+            label === 'close'
+        );
+
+    }
+
+
+    /* =====================================
+       3. PROTECT LOGIN POPUP
+    ===================================== */
+
+    function owInsideAuth(button){
+
+        return Boolean(button.closest(
+
+            '#authModal,'+
+            '#authOverlay,'+
+            '#authPanel,'+
+            '#authPopup,'+
+            '#loginModal,'+
+            '#loginPopup,'+
+            '.auth-modal,'+
+            '.auth-overlay,'+
+            '.auth-panel,'+
+            '.login-modal,'+
+            '.login-popup,'+
+            '[role="dialog"]'
+        ));
+
+    }
+
+
+    /* =====================================
+       4. CONNECT MARKETPLACE BUTTONS
+       TO openAuth()
+    ===================================== */
+
+    function owConnectButton(button){
+
+        if(owInsideAuth(button))return;
+
+        if(owIsMenu(button))return;
+
+        if(owIsBell(button))return;
+
+        if(owIsClose(button))return;
+
+        if(button.hasAttribute('data-ow-subscribe')){
+            return;
+        }
+
+        /* Change colour without moving button */
+
+        button.classList.add('ow-white-btn');
+
+        /* Remove previous inline action */
+
+        if(button.hasAttribute('onclick')){
+
+            button.removeAttribute('onclick');
+
+        }
+
+        /* Prevent form submission */
+
+        if(button.tagName === 'BUTTON'){
+
+            button.type = 'button';
+
+        }
+
+        button.dataset.owAuth = 'true';
+
+    }
+
+
+    /* =====================================
+       5. GLOBAL CLICK CONTROL
+       HANDLES STATIC AND DYNAMIC BUTTONS
+    ===================================== */
+
+    document.addEventListener(
+
+        'click',
+
+        function(event){
+
+            if(!(event.target instanceof Element)){
+                return;
+            }
+
+            const button = event.target.closest(
+
+                'button,'+
+                'a.btn,'+
+                'a.button,'+
+                'a[role="button"],'+
+                'input[type="button"],'+
+                'input[type="submit"]'
+            );
+
+            if(!button)return;
+
+            /* KEEP MENU WORKING NORMALLY */
+
+            if(owIsMenu(button)){
+                return;
+            }
+
+            /* KEEP LOGIN POPUP CONTROLS WORKING */
+
+            if(owInsideAuth(button)){
+                return;
+            }
+
+            /* KEEP BELL AND CLOSE BUTTONS */
+
+            if(owIsBell(button) || owIsClose(button)){
+                return;
+            }
+
+            event.preventDefault();
+
+            event.stopImmediatePropagation();
+
+            owOpenLogin();
+
+        },
+
+        true
+
+    );
+
+
+    /* =====================================
+       6. CREATE SUBSCRIPTION BUTTON
+    ===================================== */
+
+    function owCreateSubscription(){
+
+        const button = document.createElement('button');
+
+        button.type = 'button';
+
+        button.className =
+            'ow-white-btn ow-subscribe-btn';
+
+        button.dataset.owSubscribe = 'true';
+
+        button.textContent = '💳 SUBSCRIPTION';
+
+        return button;
+
+    }
+
+
+    /* =====================================
+       7. ADD SUBSCRIPTION BESIDE
+       BECOME A SELLER
+    ===================================== */
+
+    function owAddSellerSubscription(){
+
+        const buttons = Array.from(
+
+            document.querySelectorAll(
+                'button, a.btn, a.button, a[role="button"]'
+            )
+
+        );
+
+        buttons.forEach(function(button){
+
+            if(owInsideAuth(button))return;
+
+            const label = owLabel(button);
+
+            const isBecomeSeller =
+
+                label.includes('become a seller') ||
+
+                label.includes('become seller') ||
+
+                label.includes('register as a seller');
+
+            if(!isBecomeSeller)return;
+
+            if(button.dataset.owSubscriptionAdded){
+                return;
+            }
+
+            button.dataset.owSubscriptionAdded = 'true';
+
+            const subscription = owCreateSubscription();
+
+            subscription.classList.add(
+                'ow-subscribe-side'
+            );
+
+            button.insertAdjacentElement(
+                'afterend',
+                subscription
+            );
+
+        });
+
+    }
+
+
+    /* =====================================
+       8. ADD SUBSCRIPTION UNDER
+       SELLER / HOTELS / VEHICLES / LOGISTICS
+       SECTION ACTION BUTTONS
+    ===================================== */
+
+    function owAddSectionSubscriptions(){
+
+        const buttons = Array.from(
+
+            document.querySelectorAll(
+
+                'button, a.btn, a.button, a[role="button"]'
+
+            )
+
+        );
+
+        buttons.forEach(function(button){
+
+            if(owInsideAuth(button))return;
+
+            if(button.hasAttribute('data-ow-subscribe')){
+                return;
+            }
+
+            const label = owLabel(button);
+
+            const sectionActions = [
+
+                'find hotels',
+
+                'book hotel',
+
+                'list hotel',
+
+                'register hotel',
+
+                'become a hotel',
+
+                'become a seller',
+
+                'register as a seller',
+
+                'sell with us',
+
+                'become a vehicle',
+
+                'register vehicle',
+
+                'list vehicle',
+
+                'add vehicle',
+
+                'register logistics',
+
+                'become a logistics',
+
+                'join logistics',
+
+                'register transport',
+
+                'list logistics',
+
+                'add logistics',
+
+                'find delivery',
+
+                'book delivery',
+
+                'become a driver',
+
+                'register driver',
+
+                'become a transporter',
+
+                'join as seller'
+
+            ];
+
+            const matches = sectionActions.some(
+
+                function(word){
+
+                    return label.includes(word);
+
+                }
+
+            );
+
+            if(!matches)return;
+
+            if(button.dataset.owUnderSubscription){
+                return;
+            }
+
+            button.dataset.owUnderSubscription = 'true';
+
+            const subscription = owCreateSubscription();
+
+            subscription.classList.add(
+                'ow-subscribe-under'
+            );
+
+            button.insertAdjacentElement(
+
+                'afterend',
+
+                subscription
+
+            );
+
+        });
+
+    }
+
+
+    /* =====================================
+       9. FIX BROKEN VISIBLE HEADER TEXT
+       IF STILL PRESENT
+    ===================================== */
+
+    function owRepairBrokenHeader(){
+
+        if(!document.body)return;
+
+        const walker = document.createTreeWalker(
+
+            document.body,
+
+            NodeFilter.SHOW_TEXT
+
+        );
+
+        const broken = [];
+
+        while(walker.nextNode()){
+
+            const node = walker.currentNode;
+
+            const value = node.nodeValue || '';
+
+            if(
+
+                value.includes('openAuthmenu') ||
+
+                (
+                    value.includes('class=') &&
+                    value.includes('LOGIN /')
+                )
+
+            ){
+
+                broken.push(node);
+
+            }
+
+        }
+
+        if(!broken.length)return;
+
+        const first = broken[0];
+
+        if(!first.parentElement)return;
+
+        const login = document.createElement('button');
+
+        login.type = 'button';
+
+        login.className = 'ow-white-btn';
+
+        login.textContent = 'LOGIN / JOIN';
+
+        first.parentElement.insertBefore(login,first);
+
+        broken.forEach(function(node){
+
+            node.nodeValue = '';
+
+        });
+
+    }
+
+
+    /* =====================================
+       10. APPLY COMPLETE MARKETPLACE FIX
+    ===================================== */
+
+    function owActivateMarketplace(){
+
+        owRepairBrokenHeader();
+
+        document.querySelectorAll(
+
+            'button,'+
+            'a.btn,'+
+            'a.button,'+
+            'a[role="button"],'+
+            'input[type="button"],'+
+            'input[type="submit"]'
+
+        ).forEach(owConnectButton);
+
+        owAddSellerSubscription();
+
+        owAddSectionSubscriptions();
+
+    }
+
+
+    /* =====================================
+       11. RUN WHEN WEBSITE LOADS
+    ===================================== */
+
+    function owStart(){
+
+        owActivateMarketplace();
+
+        const observer = new MutationObserver(
+
+            function(){
+
+                owActivateMarketplace();
+
+            }
+
+        );
+
+        observer.observe(document.body,{
+
+            childList:true,
+
+            subtree:true
+
+        });
+
+        console.log(
+
+            'OWINO GLOBAL WHITE BUTTONS AND SUBSCRIPTION READY'
+
+        );
+
+    }
+
+    if(document.readyState === 'loading'){
+
+        document.addEventListener(
+
+            'DOMContentLoaded',
+
+            owStart
+
+        );
+
+    }else{
+
+        owStart();
+
+    }
+
+})();
+
+</script>
+
+<!-- END OWINO GLOBAL FINAL BUTTON SYSTEM -->!-- ==========================================
  OWINO GLOBAL UNIVERSAL BUTTON SYSTEM
  VERSION 1.0
 =========================================== -->
