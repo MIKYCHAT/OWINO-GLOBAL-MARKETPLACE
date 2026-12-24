@@ -873,7 +873,72 @@ function registerTruck(){const ids=["truckOwner","truckPhone","truckCountry","tr
 document.getElementById("year").textContent=new Date().getFullYear();renderCategories();initCountryFields();loadProducts();renderAccount();
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session)await loadUser();db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){user=null;profile=null;roles=[];sellerProfile=null;renderAccount()}else if(event==="SIGNED_IN")setTimeout(loadUser,100)})})();
 </script>
-</body><!-- ==========================================
+</body><style>
+/* OWINO GLOBAL - Notification Login Button */
+.ow-notification-login-btn {
+    display: block;
+    margin: 18px auto;
+    padding: 13px 28px;
+    background: #e5b83e;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+</style>
+
+<script>
+function fixNotificationLogin() {
+    const elements = document.querySelectorAll(
+        "div, p, span, section"
+    );
+
+    elements.forEach(function(el) {
+        if (
+            el.children.length === 0 &&
+            el.textContent.trim().toLowerCase() ===
+            "login to see your notifications"
+        ) {
+            const parent = el.parentElement;
+
+            if (
+                parent.querySelector(
+                    ".ow-notification-login-btn"
+                )
+            ) return;
+
+            const btn = document.createElement("button");
+
+            btn.type = "button";
+            btn.className =
+                "ow-notification-login-btn";
+
+            btn.textContent = "LOGIN / SIGN UP";
+
+            btn.onclick = function() {
+                if (typeof window.openAuth === "function") {
+                    window.openAuth();
+                } else {
+                    console.error(
+                        "openAuth() function not found"
+                    );
+                }
+            };
+
+            parent.appendChild(btn);
+        }
+    });
+}
+
+document.addEventListener(
+    "DOMContentLoaded",
+    fixNotificationLogin
+);
+
+setInterval(fixNotificationLogin, 1500);
+</script><!-- ==========================================
  OWINO GLOBAL UNIVERSAL BUTTON SYSTEM
  VERSION 1.0
 =========================================== -->
