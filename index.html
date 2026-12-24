@@ -63,7 +63,248 @@ footer{background:#0A1F44;color:#fff;margin-top:30px}.foot{max-width:1300px;marg
 @media(max-width:950px){.search{order:3;flex-basis:100%}.right{margin-left:0}.cWrap{display:none}.hero{grid-template-columns:1fr}.hero h1{font-size:30px}.grid{grid-template-columns:repeat(2,1fr)}.cat-grid{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr}.profileLayout{grid-template-columns:1fr}.statGrid{grid-template-columns:repeat(2,1fr)}.contactGrid{grid-template-columns:1fr}.foot{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
-<body><!-- ===== ONE-PASTE FIX: NOTIFICATION + PROFILE - PROFESSIONAL ===== -->
+<body><!-- ===== ONE PASTE FIX: PHONE + LIVE SEARCH + ADMIN CONTROL + CLICKABLE NOTIFICATIONS ===== -->
+<style>
+/* --- 1. PHONE DISPLAY FIX --- */
+*{max-width:100vw}
+html,body{overflow-x:hidden !important}
+header{flex-wrap:wrap !important;gap:8px !important;padding:10px 12px !important}
+.search{order:3 !important;flex-basis:100% !important;min-width:0 !important;height:46px !important}
+.right{order:2 !important;margin-left:0 !important;flex-wrap:wrap !important}
+.logo{font-size:20px !important}
+.hero{grid-template-columns:1fr !important;padding:20px 16px !important}
+.hero h1{font-size:28px !important;line-height:1.15 !important}
+.grid{grid-template-columns:repeat(2,1fr) !important;gap:10px !important}
+.card img{height:140px !important}
+.cat-grid{grid-template-columns:repeat(3,1fr) !important}
+.two{grid-template-columns:1fr !important}
+.profileLayout{grid-template-columns:1fr !important}
+.statGrid{grid-template-columns:repeat(2,1fr) !important}
+.contactGrid{grid-template-columns:1fr !important}
+.foot{grid-template-columns:repeat(2,1fr) !important}
+/* Modals = full phone screen, scrollable, never cut off */
+.modal{padding:0 !important}
+.modal-content,.modal-content.large{width:96vw !important;max-width:96vw !important;margin:8px auto !important;padding:18px 14px !important;border-radius:18px !important;max-height:92vh !important;overflow-y:auto !important}
+#adminModal .modal-content{width:97vw !important;max-width:97vw !important}
+#detailModal .detailImg{height:200px !important}
+#notifDrop,#profileDrop{width:92vw !important;right:4vw !important;left:4vw !important;top:68px !important}
+.cWrap{flex:1 1 45% !important;max-width:48% !important}
+.cInput{width:100% !important;font-size:14px !important}
+@media(max-width:420px){
+  .grid{grid-template-columns:1fr 1fr !important}
+  .topbar{font-size:11px !important}
+  .btn,.btn-gold,.btn-white,.btn-green{padding:10px 12px !important;font-size:13px !important}
+  .payGrid{grid-template-columns:repeat(2,1fr) !important}
+}
+/* Live search dropdown */
+.liveFixDrop{position:absolute;left:0;right:0;top:100%;background:#fff;border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.2);z-index:99999;max-height:320px;overflow-y:auto;border:1px solid #E5E7EB;display:none}
+.liveFixItem{padding:11px 14px;border-bottom:1px solid #F2F4F8;display:flex;justify-content:space-between;gap:10px;cursor:pointer;align-items:center}
+.liveFixItem:hover,.liveFixItem:active{background:#FFFBEB}
+.liveFixItem b{font-size:13px;color:#111}
+.liveFixItem span{font-size:12px;color:#666;white-space:nowrap}
+/* Admin clickable */
+.adminClick{cursor:pointer !important}
+.adminClick:hover{background:#FFFBEB !important}
+.adminBtnRow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.adminMini{padding:7px 10px;border-radius:20px;font-size:12px;font-weight:800;border:0;cursor:pointer}
+.adminMini.approve{background:#DCFCE7;color:#166534}
+.adminMini.edit{background:#DBEAFE;color:#1E40AF}
+.adminMini.delete{background:#FEE2E2;color:#B91C1C}
+.adminMini.view{background:#0A1F44;color:#fff}
+/* Notification clickable */
+.notifItem{cursor:pointer !important}
+</style>
+<script>
+(function(){
+/* ========== DATA FOR LIVE SEARCH ========== */
+function getAllItems(){
+  var all=[];
+  try{
+    if(window.products) window.products.forEach(function(p){all.push({name:p.name,cat:p.cat||'Product',price:p.price,type:'product',id:p.id,item:p});});
+    if(window.foodItems) window.foodItems.forEach(function(p){all.push({name:p.name,cat:'Food • '+p.cat,price:p.price,type:'food',id:p.id,item:p});});
+    if(window.houseItems) window.houseItems.forEach(function(p){all.push({name:p.name,cat:'House • '+p.loc,price:p.price,type:'house',id:p.id,item:p});});
+    if(window.beautyItems) window.beautyItems.forEach(function(p){all.push({name:p.name,cat:'Beauty • '+p.cat,price:p.price,type:'beauty',id:p.id,item:p});});
+  }catch(e){}
+  // fallback if data not loaded yet
+  if(!all.length){
+    all=[
+      {name:'Samsung Galaxy A55',cat:'Electronics',price:48500,type:'product'},
+      {name:'Chicken Pilau',cat:'Food',price:350,type:'food'},
+      {name:'2 Bedroom - Nyali',cat:'House',price:45000,type:'house'},
+      {name:'Matte Lipstick Set',cat:'Beauty',price:1800,type:'beauty'},
+      {name:'Beef Burger + Chips',cat:'Food',price:550,type:'food'},
+      {name:'Bedsitter - Bamburi',cat:'House',price:12000,type:'house'}
+    ];
+  }
+  return all;
+}
+function openItemFromSearch(it){
+  closeAllLive();
+  if(it.type==='food' && typeof showOnly==='function') showOnly('food');
+  else if(it.type==='house' && typeof showOnly==='function') showOnly('houses');
+  else if(it.type==='beauty' && typeof showOnly==='function') showOnly('beauty');
+  else if(typeof showOnly==='function') showOnly('marketplace');
+  setTimeout(function(){
+    if(typeof openDetail==='function' && it.item) openDetail(it.item, it.type);
+    else if(typeof addToCart==='function'){ /* fallback */ }
+  },250);
+}
+function closeAllLive(){ document.querySelectorAll('.liveFixDrop').forEach(function(d){d.style.display='none';}); }
+
+/* ========== 2. MAKE EVERY SEARCH BAR LIVE - TYPE 1 LETTER = ALL MATCHING WORDS ========== */
+function attachLiveSearch(){
+  var inputs = document.querySelectorAll('input[type="text"], input:not([type]), input[type="search"]');
+  inputs.forEach(function(inp){
+    if(inp.dataset.liveFixed) return;
+    var ph=(inp.placeholder||'').toLowerCase();
+    // skip password, email, phone, amount, price, file, checkbox
+    if(inp.type==='password'||inp.type==='email'||inp.type==='number'||inp.type==='file') return;
+    if(inp.id==='payAmount'||inp.id==='addItemPrice'||inp.id==='pPrice') return;
+    inp.dataset.liveFixed='1';
+    // make parent relative so dropdown positions correctly
+    var parent = inp.parentElement;
+    if(parent && getComputedStyle(parent).position==='static') parent.style.position='relative';
+    var drop=document.createElement('div');
+    drop.className='liveFixDrop';
+    parent.appendChild(drop);
+    inp.setAttribute('autocomplete','off');
+    inp.addEventListener('input',function(){
+      var q=inp.value.trim().toLowerCase();
+      if(!q){ drop.style.display='none'; 
+        // if it's main search, reset grids
+        if(typeof doSearch==='function' && (inp.id==='globalSearch'||inp.id==='heroQ')) doSearch('');
+        return;
+      }
+      // 1 letter = show EVERYTHING containing that letter
+      var all=getAllItems();
+      var found=all.filter(function(x){ return x.name.toLowerCase().includes(q) || x.cat.toLowerCase().includes(q); });
+      // also search categories / countries / currencies
+      var extra=[];
+      if(window.COUNTRIES) window.COUNTRIES.filter(function(c){return c.toLowerCase().includes(q);}).slice(0,3).forEach(function(c){extra.push({name:c,cat:'Country',price:'',type:'country'});});
+      if(window.CATEGORIES) window.CATEGORIES.filter(function(c){return c.toLowerCase().includes(q);}).slice(0,3).forEach(function(c){extra.push({name:c,cat:'Category',price:'',type:'category'});});
+      var list=found.slice(0,8).concat(extra.slice(0,3));
+      if(!list.length){
+        drop.innerHTML='<div style="padding:14px;text-align:center;color:#666">No match for "<b>'+inp.value+'</b>"<br><span style="font-size:12px">Try another letter - e.g. a, p, s, h</span></div>';
+      } else {
+        drop.innerHTML = '<div style="padding:8px 14px;font-size:12px;font-weight:800;color:#0A1F44;background:#FFFBEB">✅ '+list.length+' results for "'+inp.value+'" - Tap to view</div>' + list.map(function(x,i){
+          return '<div class="liveFixItem" data-idx="'+i+'"><b>'+x.name+'</b><span>'+x.cat+(x.price?' • KSh '+Number(x.price).toLocaleString():'')+'</span></div>';
+        }).join('');
+        drop.querySelectorAll('.liveFixItem').forEach(function(el,idx){
+          el.onclick=function(e){ e.stopPropagation(); var it=list[idx]; if(it.type==='country'||it.type==='category'){ inp.value=it.name; drop.style.display='none'; if(typeof doSearch==='function') doSearch(it.name); } else { openItemFromSearch(it); } };
+        });
+      }
+      drop.style.display='block';
+      // ALSO update main grids live
+      if(typeof doSearch==='function' && (inp.id==='globalSearch'||inp.id==='heroQ'||inp.placeholder.toLowerCase().includes('search products')||inp.placeholder.toLowerCase().includes('search'))) {
+        try{ doSearch(inp.value); }catch(e){}
+      }
+    });
+    inp.addEventListener('focus',function(){ if(inp.value.trim()) inp.dispatchEvent(new Event('input')); });
+    inp.addEventListener('blur',function(){ setTimeout(function(){drop.style.display='none';},250); });
+  });
+}
+document.addEventListener('click',function(e){ if(!e.target.closest('.liveFixDrop') && !e.target.closest('input')) closeAllLive(); });
+
+/* ========== 3. ADMIN AUTHORITY - CONTROL EVERYTHING ========== */
+window.isAdmin = true; // owner - change to false if you want to test as customer
+// Force admin button visible for owner
+function ensureAdminBtn(){
+  var btn=document.getElementById('adminBtn');
+  if(btn){ btn.style.display='inline-block'; }
+}
+// Override / enhance admin dashboard
+var oldCheckAdmin = window.checkAdmin;
+window.checkAdmin = function(){
+  openModal('adminModal');
+  renderAdminClickable();
+};
+window.loadAdmin = renderAdminClickable;
+function renderAdminClickable(){
+  try{
+    var biz = window.myBiz||[]; var ord = window.myOrders||[]; var prod = window.products||[]; var food = window.foodItems||[]; var houses = window.houseItems||[]; var beauty = window.beautyItems||[];
+    var totalProd = prod.length + food.length + houses.length + beauty.length;
+    var el=document.getElementById('adminCheck'); if(el) el.innerHTML='👑 <b>OWNER MODE - You control everything.</b><br><span style="font-size:13px;color:#666">Tap any card below to manage. Tap Businesses / Orders / Products to open lists.</span>';
+    var sb=document.getElementById('statBiz'); if(sb){ sb.innerText=biz.length; sb.parentElement.classList.add('adminClick'); sb.parentElement.onclick=function(){ alert('Businesses: '+biz.length+'\nTap My Businesses in Profile to manage.'); openModal('profileModal'); if(typeof showProfileTab==='function') showProfileTab('business',document.getElementById('menuBusiness')); }; }
+    var so=document.getElementById('statOrd'); if(so){ so.innerText=ord.length; so.parentElement.classList.add('adminClick'); so.parentElement.onclick=function(){ openModal('profileModal'); if(typeof showProfileTab==='function') showProfileTab('orders',document.getElementById('menuOrders')); }; }
+    var sp=document.getElementById('statProd'); if(sp){ sp.innerText=totalProd; sp.parentElement.classList.add('adminClick'); sp.parentElement.onclick=function(){ closeModal('adminModal'); showOnly('marketplace'); }; }
+    var sp2=document.getElementById('statPend'); if(sp2){ sp2.innerText=biz.length; }
+    // Businesses - clickable with Approve / Edit / Delete
+    var ab=document.getElementById('adminBiz');
+    if(ab){
+      if(!biz.length) ab.innerHTML='<p>No businesses yet. <button class="adminMini view" onclick="closeModal(\'adminModal\');openModal(\'bizModal\')">+ Add Business</button></p>';
+      else ab.innerHTML=biz.map(function(b,i){
+        return '<div class="adminClick" style="padding:12px;border:1px solid #eee;border-radius:12px;margin-bottom:8px" onclick="toast(\'Business: '+b.name+'\')"><b>'+b.name+'</b> - '+b.cat+' • <span style="color:#B54708">Pending</span><div class="adminBtnRow"><button class="adminMini approve" onclick="event.stopPropagation();adminApproveBiz('+i+',this)">✔ Approve</button><button class="adminMini edit" onclick="event.stopPropagation();adminEditBiz('+i+')">✏️ Edit</button><button class="adminMini delete" onclick="event.stopPropagation();adminDeleteBiz('+i+')">🗑 Delete</button></div></div>';
+      }).join('');
+    }
+    // Orders - clickable with View / Complete / Delete
+    var ao=document.getElementById('adminOrd');
+    if(ao){
+      if(!ord.length) ao.innerHTML='<p>No orders yet. Orders will appear here when customers order.</p>';
+      else ao.innerHTML=ord.map(function(o,i){
+        return '<div class="adminClick" style="padding:12px;border:1px solid #eee;border-radius:12px;margin-bottom:8px" onclick="toast(\'Order: '+o.ref+'\')"><b>'+o.ref+'</b> - KSh '+o.total+' • '+o.status+'<div class="adminBtnRow"><button class="adminMini view" onclick="event.stopPropagation();adminViewOrder('+i+')">👁 View</button><button class="adminMini approve" onclick="event.stopPropagation();adminCompleteOrder('+i+',this)">✔ Complete</button><button class="adminMini delete" onclick="event.stopPropagation();adminDeleteOrder('+i+')">🗑 Delete</button></div></div>';
+      }).join('');
+    }
+    // Add Admin Control Bar if not exists
+    if(!document.getElementById('adminControlBar')){
+      var bar=document.createElement('div');
+      bar.id='adminControlBar';
+      bar.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:12px 0';
+      bar.innerHTML='<button class="adminMini view" onclick="closeModal(\'adminModal\');openModal(\'addItemModal\')">➕ Add Item</button><button class="adminMini view" onclick="closeModal(\'adminModal\');openModal(\'bizModal\')">🏢 Add Business</button><button class="adminMini edit" onclick="adminBroadcast()">📣 Send Notification to All</button><button class="adminMini approve" onclick="adminClearAllOrders()">🧹 Clear Orders</button><button class="adminMini delete" onclick="if(confirm(\'Clear all items?\')){window.myItems=[];toast(\'Cleared\');renderAdminClickable();}">🗑 Clear Items</button>';
+      var am=document.getElementById('adminModal'); if(am){ var mc=am.querySelector('.modal-content'); if(mc) mc.insertBefore(bar, mc.querySelector('#adminBiz')||mc.children[2]); }
+    }
+  }catch(e){ console.log(e); }
+}
+window.adminApproveBiz=function(i,btn){ if(window.myBiz && window.myBiz[i]){ window.myBiz[i].status='Approved'; if(btn){btn.innerText='✔ Approved'; btn.style.background='#16A34A'; btn.style.color='#fff';} if(typeof pushNotif==='function') pushNotif('✅','Business approved',window.myBiz[i].name); toast('Approved: '+window.myBiz[i].name); } };
+window.adminEditBiz=function(i){ var b=window.myBiz[i]; var n=prompt('Edit business name:',b.name); if(n){ b.name=n; renderAdminClickable(); toast('Updated'); } };
+window.adminDeleteBiz=function(i){ if(confirm('Delete this business?')){ window.myBiz.splice(i,1); renderAdminClickable(); toast('Deleted'); } };
+window.adminViewOrder=function(i){ var o=window.myOrders[i]; alert('Order: '+o.ref+'\nTotal: KSh '+o.total+'\nStatus: '+o.status); };
+window.adminCompleteOrder=function(i,btn){ window.myOrders[i].status='Completed'; if(btn) btn.innerText='✔ Completed'; if(typeof pushNotif==='function') pushNotif('✅','Order completed',window.myOrders[i].ref); toast('Order completed'); renderAdminClickable(); };
+window.adminDeleteOrder=function(i){ if(confirm('Delete this order?')){ window.myOrders.splice(i,1); renderAdminClickable(); toast('Deleted'); } };
+window.adminBroadcast=function(){ var m=prompt('Type notification to send to all users:','New offers on Owino Global!'); if(m && typeof pushNotif==='function'){ pushNotif('📣','Admin Announcement',m); toast('Notification sent to all'); } };
+window.adminClearAllOrders=function(){ if(confirm('Clear all orders?')){ window.myOrders=[]; renderAdminClickable(); toast('Orders cleared'); } };
+// Make product cards admin-editable on long press / admin mode
+document.addEventListener('click',function(e){
+  if(window.isAdmin && e.target.closest('.card')){
+    // admin gets extra quick menu on card click is already detail - keep detail, but add delete via double click
+  }
+});
+document.addEventListener('dblclick',function(e){
+  if(!window.isAdmin) return;
+  var card=e.target.closest('.card'); if(!card) return;
+  if(confirm('Admin: Delete this item card?')){ card.style.display='none'; toast('Item hidden by Admin'); }
+});
+
+/* ========== 4. NOTIFICATION - MAKE EVERY NOTIFICATION CLICKABLE ========== */
+function makeNotifClickable(){
+  document.querySelectorAll('.notifItem').forEach(function(item,idx){
+    if(item.dataset.clickFixed) return; item.dataset.clickFixed='1';
+    item.style.cursor='pointer';
+    item.onclick=function(){
+      var title=item.querySelector('b') ? item.querySelector('b').innerText : '';
+      var desc=item.querySelector('p') ? item.querySelector('p').innerText : '';
+      // close dropdown
+      var nd=document.getElementById('notifDrop'); if(nd) nd.style.display='none';
+      var t=(title+' '+desc).toLowerCase();
+      if(t.includes('order') || t.includes('cart')){ openModal('profileModal'); if(typeof showProfileTab==='function') showProfileTab('orders',document.getElementById('menuOrders')); }
+      else if(t.includes('food') || t.includes('pilau') || t.includes('burger') || t.includes('delivery')){ showOnly('food'); }
+      else if(t.includes('house') || t.includes('rent') || t.includes('viewing') || t.includes('bedroom')){ showOnly('houses'); }
+      else if(t.includes('beauty') || t.includes('lipstick') || t.includes('serum') || t.includes('perfume')){ showOnly('beauty'); }
+      else if(t.includes('payment') || t.includes('subscription') || t.includes('plan')){ openModal('payModal'); }
+      else if(t.includes('business') || t.includes('approved')){ openModal('profileModal'); if(typeof showProfileTab==='function') showProfileTab('business',document.getElementById('menuBusiness')); }
+      else if(t.includes('welcome') || t.includes('account')){ openProfile(); }
+      else { openModal('profileModal'); if(typeof showProfileTab==='function') showProfileTab('notif',document.getElementById('menuNotif')); }
+      toast('Opened: '+title);
+    };
+  });
+}
+// re-run clickable + live search every 1 sec (for dynamically added items)
+setInterval(function(){ attachLiveSearch(); makeNotifClickable(); ensureAdminBtn(); },1000);
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ attachLiveSearch(); makeNotifClickable(); ensureAdminBtn(); });
+else { attachLiveSearch(); makeNotifClickable(); ensureAdminBtn(); }
+setTimeout(function(){ attachLiveSearch(); makeNotifClickable(); },800);
+})();
+</script>
+<!-- ===== END FIX ===== --><!-- ===== ONE-PASTE FIX: NOTIFICATION + PROFILE - PROFESSIONAL ===== -->
 <style>
 header{overflow:visible !important}
 .right{display:flex!important;align-items:center!important;gap:10px!important;margin-left:auto!important;flex-wrap:nowrap!important}
