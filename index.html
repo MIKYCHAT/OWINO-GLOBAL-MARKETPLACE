@@ -63,7 +63,106 @@ footer{background:#0A1F44;color:#fff;margin-top:30px}.foot{max-width:1300px;marg
 @media(max-width:950px){.search{order:3;flex-basis:100%}.right{margin-left:0}.cWrap{display:none}.hero{grid-template-columns:1fr}.hero h1{font-size:30px}.grid{grid-template-columns:repeat(2,1fr)}.cat-grid{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr}.profileLayout{grid-template-columns:1fr}.statGrid{grid-template-columns:repeat(2,1fr)}.contactGrid{grid-template-columns:1fr}.foot{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
-<body>
+<body><!-- ===== ONE-PASTE FIX: NOTIFICATION + PROFILE - PROFESSIONAL ===== -->
+<style>
+header{overflow:visible !important}
+.right{display:flex!important;align-items:center!important;gap:10px!important;margin-left:auto!important;flex-wrap:nowrap!important}
+.iconBtn{width:46px!important;height:46px!important;border-radius:50%!important;background:#F2F4F8!important;color:#111!important;font-size:19px!important;position:relative!important;display:grid!important;place-items:center!important;border:1px solid #E5E7EB!important;flex-shrink:0!important;cursor:pointer!important}
+.iconBtn:active{transform:scale(.94)}
+.badge{position:absolute!important;top:-4px!important;right:-4px!important;background:#EF4444!important;color:#fff!important;font-size:11px!important;min-width:20px!important;height:20px!important;border-radius:20px!important;display:grid!important;place-items:center!important;font-weight:900!important;padding:0 5px!important;border:2px solid #fff!important}
+.notifWrap{position:relative!important;flex-shrink:0!important}
+#notifDrop{display:none;position:fixed!important;top:72px!important;right:12px!important;left:auto!important;width:370px!important;max-width:92vw!important;max-height:72vh!important;background:#fff!important;border-radius:18px!important;box-shadow:0 20px 50px rgba(0,0,0,.28)!important;z-index:99999!important;overflow:hidden!important;border:1px solid #E5E7EB!important;color:#111!important}
+#notifDrop h3,.notifHeader{padding:14px 16px!important;border-bottom:1px solid #eee!important;display:flex!important;justify-content:space-between!important;align-items:center!important;background:#fff!important}
+#notifList,.notifBody{max-height:52vh!important;overflow-y:auto!important}
+.notifItem{padding:13px 16px!important;border-bottom:1px solid #F2F4F8!important;display:flex!important;gap:12px!important;align-items:flex-start!important;background:#fff!important}
+.notifItem.unread{background:#FFFBEB!important}
+.profileWrap{position:relative!important;flex-shrink:0!important}
+.profileBtn{display:flex!important;align-items:center!important;gap:10px!important;background:#0A1F44!important;color:#fff!important;padding:5px 14px 5px 5px!important;border-radius:30px!important;font-weight:700!important;white-space:nowrap!important;cursor:pointer!important}
+.profileBtn img{width:36px!important;height:36px!important;border-radius:50%!important;object-fit:cover!important;border:2px solid #D4AF37!important;background:#fff!important}
+#profileDrop{display:none;position:fixed!important;top:72px!important;right:12px!important;width:290px!important;max-width:92vw!important;background:#fff!important;border-radius:18px!important;box-shadow:0 20px 50px rgba(0,0,0,.28)!important;z-index:99999!important;overflow:hidden!important;border:1px solid #E5E7EB!important;color:#111!important}
+#profileDrop .pdHead{padding:16px!important;display:flex!important;gap:12px!important;align-items:center!important;background:#0A1F44!important;color:#fff!important}
+#profileDrop .pdHead img{width:48px!important;height:48px!important;border-radius:50%!important;object-fit:cover!important;border:2px solid #D4AF37!important}
+#profileDrop button{display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;text-align:left!important;background:#fff!important;padding:13px 16px!important;font-weight:600!important;color:#111!important;border:0!important;border-bottom:1px solid #F2F4F8!important;font-size:14px!important;cursor:pointer!important}
+#profileDrop button:hover{background:#F8FAFC!important}
+#profileDrop button.pdLogout{color:#B91C1C!important;background:#FEF2F2!important}
+@media(max-width:700px){#notifDrop,#profileDrop{top:68px!important;right:8px!important}}
+</style>
+<script>
+// ===== AUTO FIX - runs after page loads =====
+(function(){
+function fixAll(){
+  // 1. MOVE dropdowns to body so header can NEVER cut them off
+  var nd = document.getElementById('notifDrop');
+  if(nd && nd.parentNode !== document.body) document.body.appendChild(nd);
+  var pd = document.getElementById('profileDrop');
+  if(!pd){
+    // create professional profile dropdown if it doesn't exist
+    pd = document.createElement('div');
+    pd.id = 'profileDrop';
+    pd.innerHTML = '<div class="pdHead"><img id="pdAvatar" src="https://ui-avatars.com/api/?name=User&background=D4AF37&color=0A1F44"><div><b id="pdName">My Profile</b><br><small id="pdEmail" style="color:#D0D5DD">Tap to open dashboard</small><br><span id="pdPlan" style="background:#D4AF37;color:#0A1F44;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:800">FREE</span></div></div>'
+    + '<button onclick="document.getElementById(\'profileDrop\').style.display=\'none\';openProfile()">🏠 &nbsp; My Profile Dashboard</button>'
+    + '<button onclick="document.getElementById(\'profileDrop\').style.display=\'none\';openProfileTab(\'edit\')">✏️ &nbsp; Edit Profile</button>'
+    + '<button onclick="document.getElementById(\'profileDrop\').style.display=\'none\';openProfileTab(\'items\')">📦 &nbsp; My Items / Add Item</button>'
+    + '<button onclick="document.getElementById(\'profileDrop\').style.display=\'none\';openProfileTab(\'orders\')">🛒 &nbsp; My Orders</button>'
+    + '<button onclick="document.getElementById(\'profileDrop\').style.display=\'none\';openProfileTab(\'business\')">🏢 &nbsp; My Businesses</button>'
+    + '<button onclick="document.getElementById(\'profileDrop\').style.display=\'none\';openProfileTab(\'subs\')">⭐ &nbsp; Subscription</button>'
+    + '<button onclick="document.getElementById(\'profileDrop\').style.display=\'none\';openProfileTab(\'notif')">🔔 &nbsp; Notifications</button>'
+    + '<button class="pdLogout" onclick="document.getElementById(\'profileDrop\').style.display=\'none\';doLogout()">🚪 &nbsp; Logout</button>';
+    document.body.appendChild(pd);
+  }
+  // 2. FIX notification header - make sure Clear button is inside and visible
+  if(nd){
+    var h = nd.querySelector('h3');
+    if(h && !h.querySelector('button')){
+      h.style.display='flex'; h.style.justifyContent='space-between'; h.style.alignItems='center';
+      var b=document.createElement('button');
+      b.innerText='Clear all'; b.style.cssText='background:#FEE2E2;color:#B91C1C;padding:7px 12px;border-radius:20px;font-weight:700;font-size:12px;border:0;cursor:pointer';
+      b.onclick=function(){ if(typeof clearNotif==='function') clearNotif(); else { if(window.notifications) window.notifications=[]; var l=document.getElementById('notifList'); if(l) l.innerHTML='<p style="padding:20px;text-align:center">No notifications</p>'; } };
+      h.appendChild(b);
+    }
+    if(!nd.querySelector('#notifList')){
+      var div=document.createElement('div'); div.id='notifList'; nd.appendChild(div);
+    }
+  }
+  // 3. FIX profile button - make it a dropdown trigger, not direct open
+  var pb = document.querySelector('#profileHeaderBtn .profileBtn, .profileBtn');
+  if(pb){
+    // add name + type text if missing
+    if(!document.getElementById('headerType')){
+      var hn=document.getElementById('headerName');
+      if(hn){
+        hn.outerHTML='<span style="text-align:left;line-height:1"><small id="headerType" style="display:block;font-size:10px;color:#D4AF37;font-weight:400">Customer • FREE</small><b id="headerName">'+(hn.innerText||'My Profile')+'</b></span><span style="font-size:12px">▼</span>';
+      }
+    }
+    pb.onclick=function(e){ if(e) e.stopPropagation(); var d=document.getElementById('profileDrop'); var n=document.getElementById('notifDrop'); if(n) n.style.display='none'; d.style.display = (d.style.display==='block'?'none':'block'); syncProfileDrop(); };
+  }
+  // 4. FIX bell button
+  var bellBtn = document.querySelector('.notifWrap .iconBtn');
+  if(bellBtn){
+    bellBtn.onclick=function(e){ if(e) e.stopPropagation(); var d=document.getElementById('notifDrop'); var p=document.getElementById('profileDrop'); if(p) p.style.display='none'; var open=d.style.display==='block'; d.style.display=open?'none':'block'; if(!open && typeof renderNotif==='function') renderNotif(); };
+  }
+  // 5. Close on outside tap
+  document.addEventListener('click',function(e){
+    if(!e.target.closest('.notifWrap') && !e.target.closest('#notifDrop')){ var d=document.getElementById('notifDrop'); if(d) d.style.display='none'; }
+    if(!e.target.closest('.profileWrap') && !e.target.closest('#profileDrop') && !e.target.closest('.profileBtn')){ var p2=document.getElementById('profileDrop'); if(p2) p2.style.display='none'; }
+  });
+}
+function syncProfileDrop(){
+  try{
+    var av=document.getElementById('headerAvatar'); var nm=document.getElementById('headerName');
+    var pdAv=document.getElementById('pdAvatar'); var pdNm=document.getElementById('pdName'); var pdEm=document.getElementById('pdEmail');
+    if(av && pdAv) pdAv.src=av.src;
+    if(nm && pdNm) pdNm.innerText=nm.innerText;
+    if(window.currentUser && pdEm) pdEm.innerText=window.currentUser.email||'';
+    var plan=document.getElementById('pdPlan'); if(plan) plan.innerText=(window.currentPlan||'FREE');
+  }catch(err){}
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',fixAll); else fixAll();
+setTimeout(fixAll,500);
+setTimeout(fixAll,1500);
+})();
+</script>
+<!-- ===== END FIX ===== -->
 <div class="topbar"><div>🌍 Owino Global - The World in One Marketplace</div><div><b>✔ Verified</b> &nbsp; <b>🚚 Fast Delivery</b> &nbsp; <b>💳 Global Payments</b></div></div>
 
 <header>
