@@ -63,7 +63,98 @@ footer{background:#0A1F44;color:#fff;margin-top:30px}.foot{max-width:1300px;marg
 @media(max-width:950px){.search{order:3;flex-basis:100%}.right{margin-left:0}.cWrap{display:none}.hero{grid-template-columns:1fr}.hero h1{font-size:30px}.grid{grid-template-columns:repeat(2,1fr)}.cat-grid{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr}.profileLayout{grid-template-columns:1fr}.statGrid{grid-template-columns:repeat(2,1fr)}.contactGrid{grid-template-columns:1fr}.foot{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
-<body><!-- ===== ONE PASTE FIX: PHONE + LIVE SEARCH + ADMIN CONTROL + CLICKABLE NOTIFICATIONS ===== -->
+<body><!-- ===== FIX ACCORDINGLY: LIVE SEARCH ONLY ON SEARCH BOXES ===== -->
+<script>
+(function(){
+  // 1. REMOVE old wrong live search - clone inputs to kill old listeners
+  document.querySelectorAll('input').forEach(function(inp){
+    // If this is NOT a search box, clone it = removes the old live-search listener
+    var isSearch = false;
+    var ph = (inp.placeholder||'').toLowerCase();
+    var id = (inp.id||'').toLowerCase();
+    var cls = (inp.className||'').toLowerCase();
+    if(id==='globalsearch' || id==='heroq' || cls.includes('searchbox') || ph.includes('type to search') || ph.includes('search products') || ph.includes('search food') || ph.includes('search houses') || ph.includes('search beauty') || ph.includes('search categories') || ph.includes('search hotels') || ph.includes('search transport') || ph.includes('search construction') || ph.includes('search schools') || ph.includes('search my items') || ph.includes('type anything - pizza') || ph.includes('type to search')){
+      isSearch = true;
+    }
+    // NEVER live search on these, even if placeholder says "type"
+    if(id.includes('name') || id.includes('email') || id.includes('pass') || id.includes('phone') || id.includes('price') || id.includes('amount') || inp.type==='password' || inp.type==='email' || inp.type==='number' || inp.type==='file'){
+      isSearch = false;
+    }
+    // If inside Login / Signup / Profile Edit / Add Item / Business / Pay / Contact modals and NOT a search box -> kill listener
+    var inFormModal = inp.closest('#authModal') || inp.closest('#addItemModal') || inp.closest('#bizModal') || inp.closest('#payModal') || inp.closest('#contactModal') || inp.closest('#cartModal');
+    if(inFormModal && !isSearch){
+      var clone = inp.cloneNode(true);
+      clone.dataset.liveFixed='blocked'; clone.dataset.live2='blocked';
+      inp.parentNode.replaceChild(clone, inp);
+    }
+  });
+  // Remove all old wrong dropdowns
+  document.querySelectorAll('.liveFixDrop, .liveFix2').forEach(function(d){ d.remove(); });
+
+  // 2. CORRECT LIVE SEARCH - ONLY on real search boxes
+  function getItems(){
+    var all=[];
+    try{
+      if(window.products) window.products.forEach(function(p){all.push({n:p.name,c:p.cat||'Product',pr:p.price,t:'product',it:p});});
+      if(window.foodItems) window.foodItems.forEach(function(p){all.push({n:p.name,c:'Food',pr:p.price,t:'food',it:p});});
+      if(window.houseItems) window.houseItems.forEach(function(p){all.push({n:p.name,c:'House',pr:p.price,t:'house',it:p});});
+      if(window.beautyItems) window.beautyItems.forEach(function(p){all.push({n:p.name,c:'Beauty',pr:p.price,t:'beauty',it:p});});
+    }catch(e){}
+    return all;
+  }
+  function attachCorrect(){
+    document.querySelectorAll('input').forEach(function(inp){
+      if(inp.dataset.correctLive) return;
+      var ph=(inp.placeholder||'').toLowerCase();
+      var id=(inp.id||'').toLowerCase();
+      var cls=(inp.className||'').toLowerCase();
+      var isSearch = (id==='globalsearch' || id==='heroq' || cls.includes('searchbox') || ph.includes('type to search') || ph.includes('search products') || ph.includes('search food') || ph.includes('search houses') || ph.includes('search beauty') || ph.includes('search categories') || ph.includes('type anything - pizza'));
+      if(!isSearch) return;
+      if(inp.dataset.liveFixed==='blocked') return;
+      inp.dataset.correctLive='1';
+      inp.setAttribute('autocomplete','off');
+      var parent=inp.parentElement; if(parent) parent.style.position='relative';
+      var drop=document.createElement('div');
+      drop.style.cssText='display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.25);z-index:99999;max-height:300px;overflow-y:auto;border:1px solid #E5E7EB';
+      parent.appendChild(drop);
+      inp.addEventListener('input',function(){
+        var q=inp.value.trim().toLowerCase();
+        if(!q){ drop.style.display='none'; return; }
+        var all=getItems();
+        var found=all.filter(function(x){ return x.n.toLowerCase().includes(q) || x.c.toLowerCase().includes(q); });
+        if(!found.length){
+          drop.innerHTML='<div style="padding:14px;text-align:center;color:#666">No match for "'+inp.value+'"</div>';
+        } else {
+          drop.innerHTML='<div style="padding:8px 14px;font-weight:800;background:#FFFBEB;font-size:12px">✅ '+found.length+' results - Tap to view</div>'+found.slice(0,8).map(function(x,i){
+            return '<div class="okItem" data-i="'+i+'" style="padding:11px 14px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;cursor:pointer;gap:10px"><b style="font-size:13px">'+x.n+'</b><span style="font-size:12px;color:#666;white-space:nowrap">'+x.c+' • KSh '+Number(x.pr).toLocaleString()+'</span></div>';
+          }).join('');
+          drop.querySelectorAll('.okItem').forEach(function(el,idx){
+            el.onclick=function(e){ e.stopPropagation(); var it=found[idx]; drop.style.display='none';
+              if(it.t==='food' && window.showOnly) showOnly('food');
+              else if(it.t==='house' && window.showOnly) showOnly('houses');
+              else if(it.t==='beauty' && window.showOnly) showOnly('beauty');
+              else if(window.showOnly) showOnly('marketplace');
+              setTimeout(function(){ if(window.openDetail) openDetail(it.it,it.t); },250);
+            };
+          });
+        }
+        drop.style.display='block';
+        // update grids too
+        if(window.doSearch && (id==='globalsearch'||id==='heroq')){ try{doSearch(inp.value);}catch(e){} }
+      });
+      inp.addEventListener('blur',function(){ setTimeout(function(){drop.style.display='none';},250); });
+    });
+  }
+  // 3. FIX MODAL ON PHONE - so Login popup never gets covered
+  document.querySelectorAll('.modal-content').forEach(function(m){
+    m.style.width='96vw'; m.style.maxWidth='96vw'; m.style.margin='8px auto'; m.style.maxHeight='92vh'; m.style.overflowY='auto';
+  });
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',attachCorrect); else attachCorrect();
+  setTimeout(attachCorrect,600);
+  setInterval(attachCorrect,2000);
+})();
+</script>
+<!-- ===== END FIX ===== --><!-- ===== ONE PASTE FIX: PHONE + LIVE SEARCH + ADMIN CONTROL + CLICKABLE NOTIFICATIONS ===== -->
 <style>
 /* --- 1. PHONE DISPLAY FIX --- */
 *{max-width:100vw}
