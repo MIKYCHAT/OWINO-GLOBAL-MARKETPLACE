@@ -873,7 +873,97 @@ function registerTruck(){const ids=["truckOwner","truckPhone","truckCountry","tr
 document.getElementById("year").textContent=new Date().getFullYear();renderCategories();initCountryFields();loadProducts();renderAccount();
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session)await loadUser();db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){user=null;profile=null;roles=[];sellerProfile=null;renderAccount()}else if(event==="SIGNED_IN")setTimeout(loadUser,100)})})();
 </script>
-</body><style>
+</body><script>
+/* =========================================
+   OWINO GLOBAL - NOTIFICATION AUTH FIX
+   ========================================= */
+
+async function owFixNotificationAuth() {
+    try {
+        const client =
+            window.supabaseClient ||
+            window.supabase ||
+            window.sb;
+
+        if (
+            !client ||
+            typeof client.auth?.getSession !== "function"
+        ) {
+            console.error(
+                "Supabase client not found"
+            );
+            return;
+        }
+
+        const { data, error } =
+            await client.auth.getSession();
+
+        if (error) {
+            console.error(error);
+            return;
+        }
+
+        const user = data?.session?.user;
+
+        if (!user) {
+            console.log("No active login session");
+            return;
+        }
+
+        console.log(
+            "Notification user detected:",
+            user.id
+        );
+
+        window.currentUser = user;
+        window.owCurrentUser = user;
+
+        document.querySelectorAll(
+            "p, span, div"
+        ).forEach(function(el) {
+            if (
+                el.children.length === 0 &&
+                el.textContent.trim() ===
+                "Login to see your notifications"
+            ) {
+                el.textContent =
+                    "Loading your notifications...";
+            }
+        });
+
+        if (
+            typeof window.loadNotifications ===
+            "function"
+        ) {
+            await window.loadNotifications();
+        } else if (
+            typeof window.fetchNotifications ===
+            "function"
+        ) {
+            await window.fetchNotifications();
+        } else if (
+            typeof window.getNotifications ===
+            "function"
+        ) {
+            await window.getNotifications();
+        } else {
+            console.warn(
+                "Original notification loading function not found"
+            );
+        }
+
+    } catch (err) {
+        console.error(
+            "Notification auth error:",
+            err
+        );
+    }
+}
+
+window.addEventListener("load", function() {
+    setTimeout(owFixNotificationAuth, 1200);
+});
+</script><style>
 /* OWINO GLOBAL - Notification Login Button */
 .ow-notification-login-btn {
     display: block;
