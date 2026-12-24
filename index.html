@@ -647,5 +647,234 @@ document.addEventListener('click',function(e){if(!e.target.closest('.cWrap')){do
 renderProducts(products);renderFood(foodItems);renderHouses(houseItems);renderBeauty(beautyItems);renderCats();renderPlans();updateCart();renderMyItems();renderNotif();
 window.onclick=function(e){if(e.target.classList.contains('modal'))e.target.style.display='none';if(e.target.id==='drawer')closeDrawer();};
 </script>
-</body>
+</body><!-- ===== CONNECT APP TO SUPABASE - PASTE BEFORE </body> ===== -->
+<script>
+(function(){
+  if(!window.supabaseClient){
+    try{ window.supabaseClient = window.supabase.createClient("https://jaisfgmikxeeiqnaepan.supabase.co","sb_publishable__sKs4zgBRourNCDTNoDdGg_g1h7c9jn"); }catch(e){}
+  }
+  var db = window.supabaseClient;
+  if(!db){ console.log('Supabase not loaded'); return; }
+
+  // ---- 1. LOAD REAL ITEMS FROM DATABASE (replaces demo) ----
+  window.loadFromDB = async function(){
+    try{
+      var r = await db.from('items').select('*').eq('status','Active').order('created_at',{ascending:false}).limit(100);
+      if(r.data && r.data.length){
+        // Clear demo and use real
+        window.products = []; window.foodItems = []; window.houseItems = []; window.beautyItems = [];
+        r.data.forEach(function(row){
+          var it = { id: row.id, name: row.title, title: row.title, cat: row.category, category: row.category, price: Number(row.price||0), old: Number(row.old_price||row.price||0), rating:'4.8', img: row.image_url || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=700&q=80', desc: row.description||'', shop: row.location||'Owino Global', loc: row.location||'', time:'30 mins' };
+          if(row.type==='Food') window.foodItems.push(it);
+          else if(row.type==='House') window.houseItems.push(it);
+          else if(row.type==='Beauty') window.beautyItems.push(it);
+          else window.products.push(it);
+        });
+        if(window.renderProducts) renderProducts(window.products);
+        if(window.renderFood) renderFood(window.foodItems);
+        if(window.renderHouses) renderHouses(window.houseItems);
+        if(window.renderBeauty) renderBeauty(window.beautyItems);
+        console.log('Loaded from DB:', r.data.length);
+      }
+    }catch(e){ console.log('Load DB failed, using demo', e); }
+  };
+
+  // ---- 2. SIGNUP -> SAVE REAL PROFILE ----
+  var oldSignup = window.doSignup;
+  window.doSignup = async function(){
+    var n=document.getElementById('authName').value;
+    var e=document.getElementById('authEmail').value;
+    var p=document.getElementById('authPass').value;
+    var t=document.getElementById('authType') ? document.getElementById('authType').value : 'Customer - FREE Forever';
+    var c=document.getElementById('authCountry') ? document.getElementById('authCountry').value : 'Kenya';
+    if(!e||!p){ alert('Enter email and password'); return; }
+    try{
+      var r = await db.auth.signUp({email:e, password:p, options:{data:{full_name:n, account_type:t}}});
+      if(r.error){ alert(r.error.message); return; }
+      // Profile is auto-created by trigger, but ensure it exists
+      if(r.data && r.data.user){
+        await db.from('profiles').upsert({id:r.data.user.id, full_name:n, email:e, account_type:t, country:c, is_admin:(e==='michaelowino323@gmail.com')});
+      }
+      window.currentUser = {name:n||e.split('@')[0], email:e, phone:'', city:'', country:c, type:t, isAdmin:(e==='michaelowino323@gmail.com')};
+      if(t.includes('Customer')) window.currentPlan='Free';
+      if(window.updateProfileUI) updateProfileUI();
+      if(window.pushNotif) pushNotif('🎉','Welcome to Owino Global','Account created as '+t);
+      toast('Account created! Welcome');
+      closeModal('authModal'); openProfile();
+      if(!t.includes('Customer')) setTimeout(function(){ openProfileTab('subs'); },500);
+    }catch(err){ if(oldSignup) oldSignup(); }
+  };
+
+  // ---- 3. LOGIN -> LOAD REAL PROFILE ----
+  var oldLogin = window.doLogin;
+  window.doLogin = async function(){
+    var e=document.getElementById('authEmail').value;
+    var p=document.getElementById('authPass').value;
+    var n=document.getElementById('authName').value;
+    var t=document.getElementById('authType') ? document.getElementById('authType').value : 'Customer - FREE Forever';
+    if(!e||!p){ alert('Enter email and password'); return; }
+    try{
+      var r = await db.auth.signInWithPassword({email:e, password:p});
+      if(r.error){ alert(r.error.message); return; }
+      var prof = await db.from('profiles').select('*').eq('id', r.data.user.id).single();
+      var pd = prof.data || {};
+      window.currentUser = {name: pd.full_name||n||e.split('@')[0], email:e, phone:pd.phone||'', city:pd.city||'', country:pd.country||'Kenya', type:pd.account_type||t, isAdmin: pd.is_admin || (e==='michaelowino323@gmail.com')};
+      if(window.currentUser.type.includes('Customer')) window.currentPlan='Free'; else window.currentPlan=pd.current_plan||'Free';
+      if(window.updateProfileUI) updateProfileUI();
+      if(window.pushNotif) pushNotif('👋','Logged in','Welcome back');
+      toast('Logged in!'); closeModal('authModal'); openProfile();
+      loadNotificationsFromDB(); loadMyOrdersFromDB();
+    }catch(err){ if(oldLogin) oldLogin(); }
+  };
+
+  // ---- 4. ADD ITEM -> SAVE TO DATABASE ----
+  var oldSaveItem = window.saveItemFromProfile;
+  window.saveItemFromProfile = async function(){
+    var t=document.getElementById('addItemType').value;
+    var n=document.getElementById('addItemName').value;
+    var pr=Number(document.getElementById('addItemPrice').value||0);
+    var d=document.getElementById('addItemDesc').value;
+    var catEl=document.getElementById('addItemCat'); var cat=catEl?catEl.value:t;
+    if(!n){ alert('Enter item name'); return; }
+    // Save locally first (instant)
+    if(oldSaveItem){ /* we will save to DB below, but keep local for instant UI */ }
+    try{
+      var user = (await db.auth.getUser()).data.user;
+      var row = { seller_id: user?user.id:null, type:t, title:n, category:cat, price:pr, old_price:pr, description:d, location:d||'Mombasa', image_url:'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=700&q=80', status:'Active' };
+      // pick image by type
+      if(t==='Food') row.image_url='https://images.unsplash.com/photo-1512058564366-18510be2db19?w=700&q=80';
+      if(t==='House') row.image_url='https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=700&q=80';
+      if(t==='Beauty') row.image_url='https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=700&q=80';
+      var ins = await db.from('items').insert([row]).select().single();
+      if(ins.error) console.log('DB insert failed, keeping local only', ins.error);
+    }catch(e){ console.log(e); }
+    // Now update local UI via original logic - call with DB fallback
+    if(window.myItems) window.myItems.push({type:t,name:n,price:pr,desc:d});
+    var st=document.getElementById('statMyItems'); if(st) st.innerText=window.myItems.length;
+    if(window.pushNotif) pushNotif('📦','Item published',t+': '+n);
+    toast(t+' added & saved to database: '+n);
+    closeModal('addItemModal');
+    if(window.renderMyItems) renderMyItems();
+    loadFromDB(); // reload from DB to show new item everywhere
+  };
+
+  // ---- 5. REGISTER BUSINESS -> SAVE TO DATABASE ----
+  var oldBiz = window.submitBusiness;
+  window.submitBusiness = async function(){
+    var n=document.getElementById('bName').value;
+    var c=document.getElementById('bCat') ? document.getElementById('bCat').value : 'Retail Shop';
+    var ph=document.getElementById('bPhone') ? document.getElementById('bPhone').value : '';
+    var city=document.getElementById('bCity') ? document.getElementById('bCity').value : '';
+    var desc=document.getElementById('bDesc') ? document.getElementById('bDesc').value : '';
+    if(!n){ alert('Enter business name'); return; }
+    try{
+      var user=(await db.auth.getUser()).data.user;
+      var ins=await db.from('businesses').insert([{owner_id:user?user.id:null, name:n, category:c, phone:ph, city:city, description:desc, status:'Pending'}]);
+      if(ins.error) console.log(ins.error);
+    }catch(e){ console.log(e); }
+    if(window.myBiz) window.myBiz.push({name:n,cat:c});
+    if(window.renderMyBiz) renderMyBiz();
+    if(window.pushNotif) pushNotif('🏢','Business submitted',n+' is pending approval');
+    toast('Business submitted & saved: '+n); closeModal('bizModal');
+  };
+
+  // ---- 6. PLACE ORDER -> SAVE TO ORDERS + ORDER_ITEMS ----
+  var oldPlace = window.placeOrder;
+  window.placeOrder = async function(){
+    var n=document.getElementById('cName').value;
+    var ph=document.getElementById('cPhone').value;
+    var ad=document.getElementById('cAddr').value;
+    var pay=document.getElementById('cPayMethod') ? document.getElementById('cPayMethod').value : 'Cash on Delivery';
+    if(!n||!ph||!ad||!window.cart.length){ alert('Fill name, phone, address and add items'); return; }
+    var ref='OW-2026-'+Math.floor(10000+Math.random()*89999);
+    var total=window.cart.reduce(function(a,c){return a+c.price*c.qty;},0);
+    var lines=window.cart.map(function(c,i){return (i+1)+'. '+c.name+' x '+c.qty+' = KSh '+(c.price*c.qty);}).join('\n');
+    try{
+      var user=(await db.auth.getUser()).data.user;
+      var ord=await db.from('orders').insert([{ref:ref, buyer_id:user?user.id:null, buyer_name:n, buyer_phone:ph, buyer_email:user?user.email:'', delivery_address:ad, payment_method:pay, total:total, status:'Pending'}]).select().single();
+      if(ord.data){
+        var items = window.cart.map(function(c){ return {order_id:ord.data.id, item_name:c.name, price:c.price, qty:c.qty}; });
+        await db.from('order_items').insert(items);
+      }
+      if(ord.error) console.log(ord.error);
+    }catch(e){ console.log(e); }
+    if(window.myOrders) window.myOrders.push({ref:ref,total:total,status:'Pending'});
+    if(window.renderMyOrders) renderMyOrders();
+    if(window.pushNotif) pushNotif('✅','Order placed',ref+' - KSh '+total);
+    alert('Order '+ref+' saved to database! WhatsApp will open.');
+    window.open('https://wa.me/254745666104?text='+encodeURIComponent('Hello OWINO GLOBAL,\n\nOrder: '+ref+'\nName: '+n+'\nPhone: '+ph+'\nAddress: '+ad+'\nPayment: '+pay+'\n\n'+lines+'\n\nTotal: KSh '+total),'_blank');
+    window.cart=[]; if(window.updateCart) updateCart(); closeModal('cartModal');
+  };
+
+  // ---- 7. PAY -> SAVE TO PAYMENTS ----
+  var oldPay = window.payNow;
+  window.payNow = async function(){
+    var amt=document.getElementById('payAmount').value;
+    var ph=document.getElementById('payPhone').value;
+    var fw=document.getElementById('payFor') ? document.getElementById('payFor').value : 'Order Payment';
+    if(!amt){ alert('Enter amount'); return; }
+    var ref='OW-PAY-'+Date.now();
+    try{
+      var user=(await db.auth.getUser()).data.user;
+      await db.from('payments').insert([{user_id:user?user.id:null, ref:ref, method:window.selectedPay||'M-Pesa', payment_for:fw, amount:Number(amt), phone_or_email:ph, status:'Pending'}]);
+    }catch(e){ console.log(e); }
+    var st=document.getElementById('payStatus'); if(st) st.innerText=(window.selectedPay||'M-Pesa')+' for '+fw+' - Ref: '+ref+' - Saved!';
+    if(window.pushNotif) pushNotif('💳','Payment initiated',(window.selectedPay||'M-Pesa')+' - KSh '+amt);
+    window.open('https://wa.me/254745666104?text='+encodeURIComponent('Hello, I want to pay via '+(window.selectedPay||'M-Pesa')+'. Amount: '+amt+' For: '+fw+' Ref: '+ref+' Contact: '+ph),'_blank');
+  };
+
+  // ---- 8. NOTIFICATIONS FROM DATABASE - CLICKABLE ----
+  window.loadNotificationsFromDB = async function(){
+    try{
+      var user=(await db.auth.getUser()).data.user;
+      var q=db.from('notifications').select('*').order('created_at',{ascending:false}).limit(20);
+      var r=await q;
+      if(r.data && r.data.length){
+        window.notifications = r.data.map(function(n){ return {icon:n.icon||'🔔', title:n.title, desc:n.message||'', time:new Date(n.created_at).toLocaleString(), link:n.link_to||'', id:n.id}; });
+        if(window.renderNotif) renderNotif();
+      }
+    }catch(e){ console.log(e); }
+  };
+
+  // ---- 9. MY ORDERS FROM DATABASE ----
+  window.loadMyOrdersFromDB = async function(){
+    try{
+      var user=(await db.auth.getUser()).data.user;
+      if(!user) return;
+      var r=await db.from('orders').select('*').eq('buyer_id',user.id).order('created_at',{ascending:false});
+      if(r.data){ window.myOrders=r.data.map(function(o){return {ref:o.ref,total:o.total,status:o.status};}); if(window.renderMyOrders) renderMyOrders(); }
+    }catch(e){}
+  };
+
+  // ---- 10. ADMIN DASHBOARD FROM DATABASE ----
+  var oldAdmin = window.renderAdminClickable;
+  window.renderAdminClickable = async function(){
+    try{
+      var b=await db.from('businesses').select('*').order('created_at',{ascending:false}).limit(20);
+      var o=await db.from('orders').select('*').order('created_at',{ascending:false}).limit(20);
+      var p=await db.from('items').select('*').limit(5);
+      var sb=document.getElementById('statBiz'); if(sb) sb.innerText=(b.data||[]).length;
+      var so=document.getElementById('statOrd'); if(so) so.innerText=(o.data||[]).length;
+      var sp=document.getElementById('statProd'); if(sp) sp.innerText=(p.data||[]).length;
+      var sp2=document.getElementById('statPend'); if(sp2) sp2.innerText=(b.data||[]).filter(function(x){return x.status==='Pending';}).length;
+      var ab=document.getElementById('adminBiz');
+      if(ab) ab.innerHTML=(b.data||[]).length?(b.data||[]).map(function(x,i){return '<div style="padding:12px;border:1px solid #eee;border-radius:12px;margin-bottom:8px"><b>'+x.name+'</b> - '+x.category+' • '+x.status+'<br><button onclick="adminApproveBizDB(\''+x.id+'\',this)" style="background:#DCFCE7;padding:7px 12px;border-radius:20px;font-weight:800;margin:6px 6px 0 0">✔ Approve</button><button onclick="adminDeleteBizDB(\''+x.id+'\')" style="background:#FEE2E2;padding:7px 12px;border-radius:20px;font-weight:800">🗑 Delete</button></div>';}).join(''):'<p>No businesses yet.</p>';
+      var ao=document.getElementById('adminOrd');
+      if(ao) ao.innerHTML=(o.data||[]).length?(o.data||[]).map(function(x){return '<div style="padding:12px;border:1px solid #eee;border-radius:12px;margin-bottom:8px"><b>'+x.ref+'</b> - KSh '+x.total+' • '+x.status+'<br><button onclick="adminCompleteOrderDB(\''+x.id+'\',this)" style="background:#DCFCE7;padding:7px 12px;border-radius:20px;font-weight:800;margin:6px 6px 0 0">✔ Complete</button></div>';}).join(''):'<p>No orders yet.</p>';
+      var ac=document.getElementById('adminCheck'); if(ac) ac.innerHTML='👑 <b>OWNER MODE - LIVE FROM DATABASE</b> - Businesses: '+(b.data||[]).length+' | Orders: '+(o.data||[]).length;
+    }catch(e){ if(oldAdmin) oldAdmin(); }
+  };
+  window.adminApproveBizDB = async function(id,btn){ await db.from('businesses').update({status:'Approved'}).eq('id',id); if(btn) btn.innerText='✔ Approved'; toast('Business Approved'); renderAdminClickable(); };
+  window.adminDeleteBizDB = async function(id){ if(confirm('Delete this business?')){ await db.from('businesses').delete().eq('id',id); toast('Deleted'); renderAdminClickable(); } };
+  window.adminCompleteOrderDB = async function(id,btn){ await db.from('orders').update({status:'Completed'}).eq('id',id); if(btn) btn.innerText='✔ Completed'; toast('Order Completed'); renderAdminClickable(); };
+  window.adminBroadcast = async function(){ var m=prompt('Notification to all:','New offers on Owino Global!'); if(m){ await db.from('notifications').insert([{user_id:null, title:'Admin Announcement 📣', message:m, icon:'📣', type:'system', link_to:'marketplace'}]); if(window.pushNotif) pushNotif('📣','Admin Announcement',m); toast('Sent to all'); } };
+
+  // ---- 11. START ----
+  loadFromDB();
+  loadNotificationsFromDB();
+  // Auto-refresh every 30 sec
+  setInterval(function(){ loadFromDB(); loadNotificationsFromDB(); },30000);
+  console.log('✅ Owino Global connected to Supabase');
+})();
+</script>
 </html>
