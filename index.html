@@ -314,6 +314,505 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 if(db){db.auth.onAuthStateChange((_e,s)=>setTimeout(()=>session(s),0));db.auth.getSession().then(({data})=>session(data.session));loadCatalog()}else notify('Supabase could not load. Check your internet connection.',true);
 </script>
 </body><!-- ========================================= -->
+<!-- OWINO GLOBAL - ADMIN REMOVE & RESTORE -->
+<!-- PASTE IMMEDIATELY BEFORE </body> -->
+<!-- ========================================= -->
+
+<style>
+#ogAdminRemovePanel{
+  background:#ffffff;
+  color:#102c46;
+  border:1px solid #dce3eb;
+  border-radius:16px;
+  padding:16px;
+  margin:16px 0;
+  box-shadow:0 4px 16px rgba(0,0,0,.08);
+}
+
+#ogAdminRemovePanel h3{
+  margin:0 0 8px;
+  font-size:19px;
+  color:#102c46;
+}
+
+#ogAdminRemovePanel .og-admin-search{
+  width:100%;
+  padding:13px;
+  margin:10px 0;
+  border:1px solid #ccd5df;
+  border-radius:10px;
+  box-sizing:border-box;
+}
+
+#ogAdminRemovePanel .og-admin-item{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  padding:14px 10px;
+  border-bottom:1px solid #e5e7eb;
+}
+
+#ogAdminRemovePanel .og-admin-item:last-child{
+  border-bottom:none;
+}
+
+#ogAdminRemovePanel .og-admin-name{
+  font-weight:700;
+  font-size:15px;
+}
+
+#ogAdminRemovePanel .og-admin-info{
+  font-size:12px;
+  color:#64748b;
+  margin-top:5px;
+}
+
+#ogAdminRemovePanel .og-remove-btn{
+  background:#dc2626;
+  color:#ffffff;
+  border:none;
+  padding:10px 16px;
+  border-radius:8px;
+  font-weight:700;
+  cursor:pointer;
+}
+
+#ogAdminRemovePanel .og-restore-btn{
+  background:#102c46;
+  color:#ffffff;
+  border:none;
+  padding:10px 16px;
+  border-radius:8px;
+  font-weight:700;
+  cursor:pointer;
+}
+
+#ogAdminRemovePanel .og-refresh-btn{
+  background:#102c46;
+  color:#ffffff;
+  border:none;
+  padding:10px 16px;
+  border-radius:8px;
+  cursor:pointer;
+  margin-bottom:8px;
+}
+
+#ogAdminRemovePanel button:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+#ogAdminRemovePanel .og-status{
+  font-size:13px;
+  padding:8px 0;
+}
+
+#ogAdminRemovePanel .og-hidden{
+  color:#dc2626;
+  font-weight:700;
+}
+
+#ogAdminRemovePanel .og-visible{
+  color:#15803d;
+  font-weight:700;
+}
+</style>
+
+<script>
+(function(){
+
+  'use strict';
+
+  let allListings = [];
+  let loading = false;
+
+  function escapeAdminText(value){
+    return String(value == null ? '' : value)
+      .replace(/&/g,'&amp;')
+      .replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;')
+      .replace(/'/g,'&#39;');
+  }
+
+  function getAdminPanel(){
+    return document.getElementById('ogAdminRemovePanel');
+  }
+
+  function createAdminPanel(){
+
+    const tabs = document.querySelector(
+      '[data-master-tab="listing"],' +
+      '[data-master-tab="listings"]'
+    );
+
+    if(!tabs || getAdminPanel()) return;
+
+    const panel = document.createElement('section');
+
+    panel.id = 'ogAdminRemovePanel';
+
+    panel.innerHTML = `
+      <h3>🛡️ Admin Marketplace Control</h3>
+
+      <p>
+        Remove or restore products, hotels, trucks,
+        vehicles, food and services.
+      </p>
+
+      <input
+        type="search"
+        class="og-admin-search"
+        id="ogAdminListingSearch"
+        placeholder="Search items, hotels, trucks..."
+      >
+
+      <button
+        type="button"
+        class="og-refresh-btn"
+        id="ogAdminRefreshListings">
+        ↻ Refresh Listings
+      </button>
+
+      <div id="ogAdminListingStatus"
+           class="og-status">
+        Loading listings...
+      </div>
+
+      <div id="ogAdminListingResults"></div>
+    `;
+
+    const tabContainer = tabs.parentElement;
+
+    if(tabContainer){
+      tabContainer.insertAdjacentElement('afterend',panel);
+    }
+
+    panel.querySelector('#ogAdminListingSearch')
+      .addEventListener('input',function(){
+        renderAdminListings(this.value);
+      });
+
+    panel.querySelector('#ogAdminRefreshListings')
+      .addEventListener('click',loadAdminListings);
+
+    loadAdminListings();
+  }
+
+  function renderAdminListings(search){
+
+    const panel = getAdminPanel();
+
+    if(!panel) return;
+
+    const results = panel.querySelector(
+      '#ogAdminListingResults'
+    );
+
+    const status = panel.querySelector(
+      '#ogAdminListingStatus'
+    );
+
+    const term = String(search || '')
+      .trim()
+      .toLowerCase();
+
+    const filtered = allListings.filter(function(item){
+
+      return [
+        item.name,
+        item.kind,
+        item.moderation_status
+      ].join(' ').toLowerCase().includes(term);
+
+    });
+
+    status.textContent =
+      filtered.length + ' listing(s) shown';
+
+    if(!filtered.length){
+      results.innerHTML = '<p>No listings found.</p>';
+      return;
+    }
+
+    results.innerHTML = filtered.map(function(item){
+
+      const visible =
+        item.active === true &&
+        item.moderation_status === 'approved';
+
+      return `
+        <article class="og-admin-item">
+
+          <div>
+
+            <div class="og-admin-name">
+              ${escapeAdminText(item.name)}
+            </div>
+
+            <div class="og-admin-info">
+              Category:
+              ${escapeAdminText(item.kind)}
+            </div>
+
+            <div class="og-admin-info">
+              Status:
+              <span class="${
+                visible ? 'og-visible' : 'og-hidden'
+              }">
+                ${
+                  visible
+                  ? 'Published'
+                  : 'Hidden / Removed'
+                }
+              </span>
+            </div>
+
+            ${
+              item.moderation_reason
+              ? `
+                <div class="og-admin-info">
+                  Reason:
+                  ${escapeAdminText(item.moderation_reason)}
+                </div>
+              `
+              : ''
+            }
+
+          </div>
+
+          <button
+            type="button"
+            class="${
+              visible
+              ? 'og-remove-btn'
+              : 'og-restore-btn'
+            }"
+            data-og-admin-id="${escapeAdminText(item.id)}"
+            data-og-admin-operation="${
+              visible ? 'remove' : 'restore'
+            }">
+
+            ${
+              visible
+              ? '🗑️ Remove'
+              : '♻️ Restore'
+            }
+
+          </button>
+
+        </article>
+      `;
+
+    }).join('');
+  }
+
+  async function loadAdminListings(){
+
+    if(loading) return;
+
+    const panel = getAdminPanel();
+
+    if(!panel) return;
+
+    const status = panel.querySelector(
+      '#ogAdminListingStatus'
+    );
+
+    loading = true;
+
+    status.textContent = 'Loading marketplace listings...';
+
+    try{
+
+      const {data,error} = await db
+        .from('og_listings')
+        .select(
+          'id,name,kind,active,' +
+          'moderation_status,moderation_reason'
+        )
+        .order('created_at',{
+          ascending:false
+        })
+        .limit(100);
+
+      if(error) throw error;
+
+      allListings = data || [];
+
+      renderAdminListings(
+        panel.querySelector(
+          '#ogAdminListingSearch'
+        ).value
+      );
+
+    }catch(error){
+
+      status.textContent =
+        'Unable to load listings: ' +
+        (error.message || error);
+
+    }finally{
+
+      loading = false;
+
+    }
+  }
+
+  async function changeListingVisibility(
+    listingId,
+    operation,
+    button
+  ){
+
+    const publish = operation === 'restore';
+
+    let reason = null;
+
+    if(publish){
+
+      const confirmed = confirm(
+        'Restore this listing to OWINO GLOBAL marketplace?'
+      );
+
+      if(!confirmed) return;
+
+    }else{
+
+      reason = prompt(
+        'Enter the reason for removing this listing:'
+      );
+
+      if(reason === null) return;
+
+      reason = reason.trim();
+
+      if(!reason){
+
+        alert('Please enter a removal reason.');
+
+        return;
+
+      }
+
+      const confirmed = confirm(
+        'Are you sure you want to remove this listing from the marketplace?'
+      );
+
+      if(!confirmed) return;
+    }
+
+    button.disabled = true;
+
+    button.textContent = 'Processing...';
+
+    try{
+
+      const {error} = await db.rpc(
+        'og_admin_listing_visibility',
+        {
+          listing_id:listingId,
+          publish:publish,
+          reason:reason
+        }
+      );
+
+      if(error) throw error;
+
+      alert(
+        publish
+        ? 'Listing restored successfully.'
+        : 'Listing removed successfully.'
+      );
+
+      await loadAdminListings();
+
+      if(typeof loadCatalog === 'function'){
+
+        await loadCatalog();
+
+      }
+
+    }catch(error){
+
+      alert(
+        'Action failed: ' +
+        (error.message || error)
+      );
+
+    }finally{
+
+      button.disabled = false;
+
+    }
+  }
+
+  document.addEventListener('click',function(event){
+
+    const actionButton = event.target.closest(
+      '[data-og-admin-operation]'
+    );
+
+    if(actionButton){
+
+      changeListingVisibility(
+        actionButton.dataset.ogAdminId,
+        actionButton.dataset.ogAdminOperation,
+        actionButton
+      );
+
+      return;
+
+    }
+
+    const listingTab = event.target.closest(
+      '[data-master-tab="listing"],' +
+      '[data-master-tab="listings"]'
+    );
+
+    if(listingTab){
+
+      setTimeout(createAdminPanel,250);
+
+    }
+
+  });
+
+  const adminObserver = new MutationObserver(function(){
+
+    const panel = getAdminPanel();
+
+    const listingTab = document.querySelector(
+      '[data-master-tab="listing"],' +
+      '[data-master-tab="listings"]'
+    );
+
+    if(
+      !panel &&
+      listingTab &&
+      (
+        listingTab.classList.contains('active') ||
+        listingTab.getAttribute('aria-selected') === 'true'
+      )
+    ){
+
+      createAdminPanel();
+
+    }
+
+  });
+
+  adminObserver.observe(document.body,{
+    childList:true,
+    subtree:true
+  });
+
+})();
+</script>
+
+<!-- END OWINO ADMIN REMOVE BUTTON --><!-- ========================================= -->
 <!-- OWINO GLOBAL MARKETPLACE VERSION 2 -->
 <!-- Verified | Global | Wholesale | Cart -->
 <!-- ========================================= -->
