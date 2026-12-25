@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102c46">
+<meta name="description" content="OWINO GLOBAL — the world in one marketplace. Buy, sell, source, order food and grow your business.">
+<title>OWINO GLOBAL | The World in One Marketplace</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#102c46;--deep:#081c30;--blue:#075fa9;--gold:#f3b426;--ink:#152d43;--muted:#62768a;--bg:#f3f6fa;--line:#dce4ed;--white:#fff;--green:#16834d;--red:#bd3040;--shadow:0 8px 24px #102c4610}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;background:var(--blue);color:white;padding:11px 16px;border-radius:8px;font-weight:650}
+button:hover{filter:brightness(1.08)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.55;cursor:not-allowed}
+button.secondary{background:#e8f1f8;color:var(--navy)}
+button.gold{background:var(--gold);color:var(--deep)}
+button.danger{background:var(--red)}
+button.link{background:none;color:var(--blue);padding:5px}
+button.small{padding:7px 10px;font-size:12px}
+a{color:inherit}
+h1,h2,h3,p{margin:0 0 10px}
+h1{font-size:clamp(34px,5vw,64px);line-height:1.08;letter-spacing:-2px}
+h2{font-size:clamp(21px,3vw,30px);line-height:1.2}
+h3{font-size:18px}
+small,.muted{color:var(--muted)}
+header{background:var(--navy);color:white;position:sticky;top:0;z-index:10;box-shadow:0 3px 12px #0002}
+.top{max-width:1440px;margin:auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.brand{font-size:23px;font-weight:900;letter-spacing:1px;white-space:nowrap}
+.brand span{color:var(--gold)}
+.top-actions,.nav,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.top button{background:#24445e;padding:9px 12px}
+.top .badge{background:var(--red);padding:2px 6px;border-radius:20px;font-size:11px}
+.nav{max-width:1440px;margin:auto;padding:0 20px 10px;overflow:auto;flex-wrap:nowrap}
+.nav button{background:transparent;white-space:nowrap;padding:7px 11px;font-size:13px}
+.nav button:hover,.nav button.selected{background:#254a67;color:#fff}
+main{max-width:1440px;margin:auto;padding:18px 20px 70px}
+.hero{background:radial-gradient(circle at 90% 10%,#1675ae,#123b5a 38%,var(--deep) 85%);color:white;border-radius:22px;padding:clamp(24px,5vw,60px);position:relative;overflow:hidden}
+.hero:after{content:'◎';position:absolute;right:2%;top:-35%;font-size:340px;color:#ffffff09;pointer-events:none}
+.hero>*{position:relative;z-index:1}
+.hero p{max-width:700px;color:#d8e9f5;font-size:17px;margin-top:15px}
+.eyebrow{color:var(--gold);font-weight:800;font-size:12px;letter-spacing:2px}
+.search{display:grid;grid-template-columns:auto 1fr auto;gap:6px;background:white;border-radius:12px;padding:7px;margin-top:25px;max-width:900px}
+input,select,textarea{width:100%;min-width:0;border:1px solid #cbd8e4;border-radius:8px;background:white;color:var(--ink);padding:11px}
+.search input,.search select{border:0}
+.search select{width:160px}
+.search button{background:var(--gold);color:var(--deep)}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.quick button{background:#ffffff15;color:white;border:1px solid #ffffff33;padding:7px 12px;font-size:12px}
+.section{margin-top:30px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:15px}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.card{background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.card:hover{box-shadow:0 12px 28px #102c4620}
+.card-media{height:140px;background:linear-gradient(135deg,#e8f1f8,#d9e6f1);display:grid;place-items:center;font-size:48px;position:relative;overflow:hidden}
+.card-media img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.card-media .demo{position:absolute;left:8px;top:8px;background:#fff3c9;color:#795500;padding:4px 8px;border-radius:20px;font-size:11px;font-weight:700}
+.card-body{padding:13px;display:flex;flex-direction:column;gap:7px;flex:1}
+.card-body h3{font-size:15px;margin:0;overflow-wrap:anywhere}
+.card-body p{font-size:12px;color:var(--muted);margin:0;overflow-wrap:anywhere}
+.price{font-size:18px;font-weight:850;color:var(--navy)}
+.card-body .row{margin-top:auto}
+.card-body button{flex:1}
+.tag{display:inline-block;background:#e8f1f8;color:var(--navy);border-radius:20px;padding:4px 9px;font-size:11px;font-weight:700}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px}
+.filters select{width:auto;max-width:100%}
+.categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.categories button{background:white;color:var(--navy);border:1px solid var(--line);min-height:70px;text-align:left}
+.categories button span{font-size:22px;display:block}
+.benefits{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.benefit{padding:20px;background:white;border:1px solid var(--line);border-radius:14px}
+.benefit .icon{font-size:30px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.plan{background:white;border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.plan.featured{border:2px solid var(--gold);position:relative}
+.plan .amount{font-size:30px;font-weight:850;color:var(--navy)}
+.plan ul{padding-left:20px;margin:0;flex:1}
+.plan button{width:100%}
+.plan .muted{font-size:12px}
+.records{display:grid;gap:10px;max-height:60vh;overflow:auto}
+.record{border:1px solid var(--line);border-radius:10px;padding:13px;display:grid;gap:7px;overflow-wrap:anywhere}
+.record p{margin:0}
+.record .row button{padding:7px 10px;font-size:12px}
+.empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed #b9c9d8;border-radius:12px;background:#fff}
+.overlay{display:none;position:fixed;inset:0;background:#081c30aa;z-index:30;align-items:center;justify-content:center;padding:14px}
+.overlay.show{display:flex}
+.dialog{width:min(100%,720px);max-height:92vh;overflow:auto;background:white;border-radius:18px;padding:22px;box-shadow:0 20px 80px #0004}
+.dialog.wide{width:min(100%,1000px)}
+.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.dialog-head h2{margin:0}
+.dialog form,.fields{display:grid;gap:12px}
+label{display:grid;gap:5px;font-weight:600;font-size:13px}
+textarea{min-height:85px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.alert{position:fixed;top:115px;left:50%;transform:translateX(-50%);z-index:50;background:var(--navy);color:white;padding:12px 20px;border-radius:9px;box-shadow:var(--shadow);max-width:90%;display:none}
+.alert.show{display:block}
+.alert.error{background:var(--red)}
+.whatsapp{position:fixed;right:18px;bottom:18px;z-index:20;background:#168b50;color:white;text-decoration:none;border-radius:40px;padding:12px 17px;font-weight:750;box-shadow:0 5px 20px #0003}
+footer{background:var(--deep);color:#d7e4ee;padding:35px 20px}
+.footer-inner{max-width:1400px;margin:auto;display:grid;grid-template-columns:2fr repeat(3,1fr);gap:20px}
+footer button{display:block;background:none;color:#d7e4ee;padding:5px 0;text-align:left;font-weight:400}
+footer small{color:#a9bdcd}
+.loading{opacity:.6;pointer-events:none}
+@media(max-width:700px){
+ header{position:relative}.top{padding:10px 12px}.brand{font-size:20px}.top-actions{gap:4px}.top button{font-size:11px;padding:7px}.nav{padding:0 8px 8px}main{padding:12px 10px 65px}.hero{border-radius:14px}.hero:after{display:none}.search{grid-template-columns:1fr auto}.search select{width:100%;grid-column:1/-1}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.card-media{height:105px}.card-body{padding:9px}.card-body button{font-size:11px;padding:8px 5px}.card-body .row{gap:4px}.card-body h3{font-size:13px}.price{font-size:15px}.footer-inner{grid-template-columns:1fr 1fr}.dialog{padding:15px}.two{grid-template-columns:1fr}.alert{top:15px}.whatsapp{font-size:13px;padding:10px 13px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+.profile-hero{background:linear-gradient(135deg,#10243e,#24577c);color:white;border-radius:18px;padding:24px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.profile-hero h3{color:white;margin:0}.profile-avatar{width:92px;height:92px;border-radius:50%;object-fit:cover;border:3px solid #fff;background:#e8eef5;color:#17395b;display:grid;place-items:center;font-size:34px;font-weight:bold;flex-shrink:0}
+.profile-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:18px 0}.profile-tools button{min-height:55px}.profile-bio{white-space:pre-wrap;overflow-wrap:anywhere}.profile-hero .tag{color:#10243e}
+
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div class="brand">OWINO <span>GLOBAL</span></div>
+  <div class="top-actions">
+   <button data-act="notifications" title="Notifications">🔔 <span id="unread" class="badge">0</span></button>
+   <button data-act="favorites">♡ Saved</button>
+   <button data-act="orders">Orders</button><button data-act="inbox">Messages</button>
+   <button data-act="account" id="account">Sign in</button>
+  </div>
+ </div>
+ <nav class="nav" aria-label="Main navigation">
+  <button data-act="home">Home</button><button data-act="shop">Marketplace</button>
+  <button data-act="food">Food delivery</button><button data-act="service">Services</button>
+  <button data-act="transport">Logistics</button><button data-act="hotel">Hotels</button>
+  <button data-act="education">Education</button><button data-act="sell">Sell</button>
+  <button data-act="plans">Subscription</button><button data-act="rider">Become a rider</button>
+  <button data-act="admin" id="adminBtn" hidden>Admin</button>
+ </nav>
+</header>
+<div id="alert" class="alert" role="status"></div>
+<main>
+ <section class="hero">
+  <div class="eyebrow">WORLD BUSINESS · TRADE · TRANSPORT · SERVICES</div>
+  <h1>The World in<br>One Marketplace.</h1>
+  <p>Shop, sell, source products, order food, find services and grow your business with OWINO GLOBAL.</p>
+  <form class="search" id="searchForm">
+   <select id="section" aria-label="Search section">
+    <option value="all">All marketplace</option><option value="product">Products</option>
+    <option value="food">Food & restaurants</option><option value="service">Services</option>
+    <option value="transport">Transport</option><option value="hotel">Hotels</option>
+    <option value="education">Education</option>
+   </select>
+   <input id="query" aria-label="Search listings" placeholder="Search products, food, services..." autocomplete="off">
+   <button type="submit">Search</button>
+  </form>
+  <div class="quick"><button data-act="shop">Shop now</button><button data-act="food">Order food</button><button data-act="sell">Start selling free</button><button data-act="plans">See plans</button></div>
+ </section>
+ <section class="section">
+  <div class="section-head"><h2>Explore categories</h2><span class="tag">One account for everything</span></div>
+  <div class="categories" id="categories"></div>
+ </section>
+ <section class="section" id="market">
+  <div class="section-head"><div><h2 id="marketTitle">Discover the marketplace</h2><small id="results">Loading catalogue…</small></div><button class="secondary" data-act="refresh">Refresh</button></div>
+  <div class="filters">
+   <select id="categoryFilter" aria-label="Category"><option value="">All categories</option></select>
+   <select id="sort" aria-label="Sort"><option value="new">Newest</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select>
+  </div>
+  <div id="catalog" class="grid"></div>
+  <div class="row" style="justify-content:center;margin-top:18px"><button id="more" class="secondary" hidden>Load more</button></div>
+ </section>
+ <section class="section">
+  <div class="section-head"><h2>Built for customers and businesses</h2></div>
+  <div class="benefits">
+   <div class="benefit"><div class="icon">🛍️</div><h3>Customers shop free</h3><p>Browse products, order food, save favourites and contact sellers without a subscription.</p><button data-act="account">Create free account</button></div>
+   <div class="benefit"><div class="icon">🏪</div><h3>Start selling free</h3><p>Publish up to five new listings per month on Starter. Upgrade only when you need more.</p><button data-act="sell">Open seller dashboard</button></div>
+   <div class="benefit"><div class="icon">🛵</div><h3>Food and delivery</h3><p>Restaurants publish menus. Customers submit delivery orders and follow status updates.</p><button data-act="food">Explore food</button></div>
+   <div class="benefit"><div class="icon">🌍</div><h3>Global business</h3><p>Find suppliers, transport, hotels, education and professional services in one place.</p><button data-act="service">Find services</button></div>
+  </div>
+ </section>
+ <section class="section" id="plansSection"><div class="section-head"><h2>Choose your business plan</h2><span class="tag">Monthly · USD</span></div><div id="planCards" class="plans"></div></section>
+</main>
+<a class="whatsapp" href="https://wa.me/254745666104" target="_blank" rel="noopener noreferrer" aria-label="Contact OWINO GLOBAL on WhatsApp">◉ WhatsApp</a>
+<footer><div class="footer-inner">
+ <div><div class="brand">OWINO <span>GLOBAL</span></div><p>The World in One Marketplace.</p><small>Business contact: 0745666104</small></div>
+ <div><h3>Marketplace</h3><button data-act="shop">Products</button><button data-act="food">Food delivery</button><button data-act="service">Services</button></div>
+ <div><h3>Business</h3><button data-act="sell">Become a seller</button><button data-act="plans">Subscriptions</button><button data-act="rider">Become a rider</button></div>
+ <div><h3>Support</h3><button data-act="account">Account</button><button data-act="orders">Orders</button><a href="https://wa.me/254745666104" target="_blank" rel="noopener">Contact WhatsApp</a></div>
+</div></footer>
+<div class="overlay" id="overlay"><div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><div class="dialog-head"><h2 id="dialogTitle"></h2><button id="close" class="secondary" aria-label="Close dialog">✕</button></div><div id="content"></div></div></div>
+<script>
+'use strict';
+/* OWINO GLOBAL — browser application, public project credentials only. */
+const SUPABASE_URL='https://jaisfgmikxeeiqnaepan.supabase.co';
+const SUPABASE_KEY='sb_publishable__sKs4zgBRourNCDTNoDdGg_g1h7c9jn';
+const db=window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+const $=id=>document.getElementById(id);
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'KES '+Number(n||0).toLocaleString('en-KE',{maximumFractionDigits:2});
+const usd=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(Number(n||0));
+const planDefaults=[{code:'free',title:'Starter',price:0,monthly_limit:5},{code:'basic',title:'Basic',price:3.99,monthly_limit:100},{code:'standard',title:'Standard',price:9.99,monthly_limit:500},{code:'premium',title:'Premium',price:24.99,monthly_limit:null}];
+let plansData=planDefaults.map(p=>({...p})),plansReady=false;
+const planLimit=p=>p.monthly_limit===null?'Unlimited new listings':p.monthly_limit+' new listings / month';
+async function loadPlans(){if(!db)return;try{const {data,error}=await db.from('og_plans').select('code,title,price,monthly_limit,currency,enabled').eq('enabled',true);check(error);const rows=planDefaults.map(p=>data.find(x=>x.code===p.code));if(rows.some(p=>!p||p.currency!=='USD'))throw Error('USD plans not configured');plansData=rows;plansReady=true;renderPlans()}catch(e){plansReady=false;renderPlans();console.warn('Subscription setup required:',e.message)}}
+
+const kinds={all:'Marketplace',product:'Products',food:'Food delivery',service:'Services',transport:'Transport & logistics',hotel:'Hotels',education:'Education'};
+const emojis={product:'📦',food:'🍲',service:'💼',transport:'🚚',hotel:'🏨',education:'🎓'};
+const cats=['Electronics','Fashion','Home & Office','Groceries','Construction','Agriculture','Kenyan Food','Fast Food','Seafood','Vegetarian','Drinks','Breakfast','Digital Services','Professional Services','Home Services','Logistics','Transport','Accommodation','Training','Business Services'];
+let user=null,adminFlag=false,items=[],page=0,searchToken=0,channel=null,authMode='login',timer=null,noticeTimer=null,focusBefore=null;
+function notify(message,bad=false){$('alert').textContent=message;$('alert').className='alert show'+(bad?' error':'');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('alert').className='alert',6000)}
+function show(title,html,wide=false){focusBefore=document.activeElement;$('dialogTitle').textContent=title;$('content').innerHTML=html;$('dialog').classList.toggle('wide',wide);$('overlay').classList.add('show');$('close').focus()}
+function closeDialog(){$('overlay').classList.remove('show');if(focusBefore)focusBefore.focus()}
+$('close').onclick=closeDialog;
+$('overlay').onclick=e=>{if(e.target===$('overlay'))closeDialog()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('overlay').classList.contains('show'))closeDialog()});
+function needAuth(){if(!user){openAuth();return true}return false}
+function check(error){if(error)throw new Error(error.message);return true}
+function safeImage(url){try{const u=new URL(url);return ['https:','http:'].includes(u.protocol)?u.href:''}catch{return ''}}
+function scrollMarket(){document.querySelector('.hero').scrollIntoView({behavior:'smooth',block:'start'})}
+function selectKind(k){$('section').value=k;$('query').value='';$('categoryFilter').value='';loadCatalog();scrollMarket()}
+function card(x){
+ const image=safeImage(x.image_url);
+ return `<article class="card"><div class="card-media">${emojis[x.kind]||'📦'}${image?`<img src="${esc(image)}" alt="${esc(x.name)}" loading="lazy" onerror="this.hidden=true">`:''}${x.demo?'<span class="demo">DEMO · Not for sale</span>':''}</div><div class="card-body"><small>${esc(x.category||kinds[x.kind])}</small><h3>${esc(x.name)}</h3><div class="price">${money(x.price)} <small>/ ${esc(x.unit)}</small></div><p>${esc(x.business||'Independent seller')} · ${esc(x.location||'Location not specified')}</p><div class="row"><button data-act="details" data-id="${x.id}">Details</button><button class="secondary" data-act="favorite" data-id="${x.id}" aria-label="Save listing">♡</button>${x.demo?'':`<button class="gold" data-act="buy" data-id="${x.id}">${x.kind==='food'?'Order':'Buy'}</button>`}</div></div></article>`;
+}
+function renderCatalog(){ $('catalog').innerHTML=items.map(card).join('')||'<div class="empty">No listings found. Try another letter, category or section.</div>'; }
+async function loadCatalog(append=false){
+ const token=++searchToken;if(!append){page=0;items=[];$('catalog').innerHTML='<div class="empty">Searching marketplace…</div>'}
+ const kind=$('section').value,q=$('query').value.trim(),cat=$('categoryFilter').value;
+ $('marketTitle').textContent=q?'Results for “'+q+'”':kinds[kind];
+ if(!db){$('catalog').innerHTML='<div class="empty">Supabase library unavailable. Check your internet connection.</div>';return}
+ try{
+  const {data,error}=await db.rpc('og_search',{q,k:kind,cat,sort_by:$('sort').value,page_no:page});check(error);
+  if(token!==searchToken)return;
+  items=append?items.concat(data):data;renderCatalog();
+  $('results').textContent=(q?'Matching results · ':'')+items.length+' shown'+(items.some(x=>x.demo)?' · Demo entries are clearly marked':'');
+  $('more').hidden=data.length<24;
+ }catch(e){if(token===searchToken){$('catalog').innerHTML='<div class="empty">'+esc(e.message)+'<p>Run the v2 SQL setup in Supabase first.</p></div>';$('more').hidden=true}}
+}
+$('query').addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(()=>loadCatalog(),150)});
+$('section').onchange=()=>{$('categoryFilter').value='';loadCatalog()};
+$('categoryFilter').onchange=()=>loadCatalog();
+$('sort').onchange=()=>loadCatalog();
+$('searchForm').onsubmit=e=>{e.preventDefault();clearTimeout(timer);loadCatalog();scrollMarket()};
+$('more').onclick=()=>{page++;loadCatalog(true)};
+$('categories').innerHTML=[['📦','Products','product'],['🍲','Food','food'],['💼','Services','service'],['🚚','Transport','transport'],['🏨','Hotels','hotel'],['🎓','Education','education']].map(([icon,name,k])=>`<button data-act="${k==='product'?'shop':k}"><span>${icon}</span>${name}</button>`).join('');
+$('categoryFilter').innerHTML+=[...cats].map(c=>`<option>${esc(c)}</option>`).join('');
+function renderPlans(){ $('planCards').innerHTML=plansData.map(p=>`<article class="plan ${p.code==='standard'?'featured':''}">${p.code==='standard'?'<span class="tag">Recommended for growing businesses</span>':''}<h3>${esc(p.title)}</h3><div class="amount">${p.price?usd(p.price):'FREE'}</div><small>per month${p.code==='free'?' · always free':''}</small><ul><li><strong>${esc(planLimit(p))}</strong></li><li>Products, food and services</li><li>Seller dashboard and order tools</li><li>Customer notifications</li><li>${p.code==='premium'?'For wholesalers and manufacturers':p.code==='standard'?'For growing businesses':p.code==='basic'?'For small shops and restaurants':'Start selling without payment'}</li></ul><button class="${p.code==='standard'?'gold':''}" data-act="${p.code==='free'?'sell':'subscribe'}" data-id="${p.code}" ${p.code!=='free'&&!plansReady?'disabled':''}>${p.code==='free'?'Start free':plansReady?'Choose '+esc(p.title):'Setup required'}</button></article>`).join('')+(!plansReady?'<p>Paid plans will be available after the USD database update is installed.</p>':'')}
+renderPlans();loadPlans();
+function openAuth(){if(user){account();return}authMode='login';authForm()}
+function authForm(){show(authMode==='login'?'Welcome back':'Create your free account',`<p>Customers and businesses use the same account. No subscription is required to shop.</p><form id="authForm">${authMode==='register'?'<label>Full name<input name="name" required autocomplete="name"></label>':''}<label>Email<input name="email" type="email" required autocomplete="email"></label><label>Password<input name="password" type="password" minlength="6" required autocomplete="${authMode==='login'?'current-password':'new-password'}"></label><button>${authMode==='login'?'Sign in':'Register free'}</button></form><button class="link" data-act="toggleAuth">${authMode==='login'?'New here? Create account':'Already registered? Sign in'}</button>${authMode==='login'?'<button class="link" data-act="reset">Forgot password?</button>':''}`);$('authForm').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));try{const r=authMode==='login'?await db.auth.signInWithPassword({email:f.email,password:f.password}):await db.auth.signUp({email:f.email,password:f.password,options:{data:{name:f.name}}});check(r.error);closeDialog();notify(authMode==='login'?'Signed in.':'Registration submitted. Confirm your email if required.')}catch(err){notify(err.message,true)}}}
+function resetPassword(){show('Reset password','<form id="resetForm"><label>Email<input type="email" name="email" required></label><button>Send reset email</button></form>');$('resetForm').onsubmit=async e=>{e.preventDefault();const {error}=await db.auth.resetPasswordForEmail(new FormData(e.target).get('email'));if(error)notify(error.message,true);else{closeDialog();notify('Check your email for the reset link.')}}}
+async function session(s){
+ user=s?.user||null;adminFlag=false;$('account').textContent=user?'My account':'Sign in';$('adminBtn').hidden=true;
+ if(channel&&db){db.removeChannel(channel);channel=null}
+ if(user&&db){const {data}=await db.rpc('og_admin');adminFlag=data===true;$('adminBtn').hidden=!adminFlag;await unread();channel=db.channel('og-notices-'+user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'og_notifications',filter:'user_id=eq.'+user.id},payload=>{unread();notify(payload.new.title)}).subscribe()}
+ else $('unread').textContent='0';
+}
+
+const profileTypes=['Customer','Retail seller','Wholesaler','Manufacturer','Supplier','Restaurant / food vendor','Transporter','Logistics provider','Hotel / accommodation provider','Service provider','Education provider','Investor','Other'];
+let profileTab='overview';
+function profilePicture(p){const url=safeImage(p.avatar_url);return url?`<img class="profile-avatar" src="${esc(url)}" alt="Profile picture">`:`<div class="profile-avatar" aria-label="No profile picture">${esc((p.display_name||user.email||'?').charAt(0).toUpperCase())}</div>`}
+async function account(tab='overview'){
+ if(!user)return openAuth();profileTab=tab;
+ try{
+ const [{data:p0,error:pe},u,{data:ls,error:le}]=await Promise.all([db.from('og_profiles').select('*').eq('id',user.id).maybeSingle(),usage(),db.from('og_listings').select('id,name,kind,active').eq('owner_id',user.id).order('created_at',{ascending:false}).limit(100)]);
+ check(pe);check(le);const p=p0||{},t=p.profile_type||'Customer',name=p.display_name||user.user_metadata?.name||'My account';
+ const tabs=`<div class="profile-tools"><button data-act="profile" data-id="overview" class="${tab==='overview'?'':'secondary'}">Overview</button><button data-act="profile" data-id="edit" class="${tab==='edit'?'':'secondary'}">Edit profile</button><button data-act="profile" data-id="items" class="${tab==='items'?'':'secondary'}">My items</button><button data-act="profile" data-id="membership" class="${tab==='membership'?'':'secondary'}">Subscription</button></div>`;
+ let body='';
+ if(tab==='overview')body=`<div class="panel"><h3>About me / my business</h3><p class="profile-bio">${esc(p.bio||'Add a short introduction to tell customers about yourself or your business.')}</p><p>Business: ${esc(p.business_name||'Not set')}</p><p>Location: ${esc(p.location||'Not set')}</p><p>Phone: ${esc(p.phone||'Not set')}</p></div><div class="profile-tools"><button data-act="addListing" ${u.remaining===0?'disabled':''}>+ Add item or service</button><button data-act="orders">Orders</button><button data-act="inbox">Messages</button><button data-act="favorites">Saved items</button><button data-act="sell">Seller dashboard</button><button class="secondary" data-act="signout">Sign out</button></div>`;
+ if(tab==='edit')body=`<form id="profileForm"><div class="two"><label>Profile picture (JPG, PNG, WebP, max 5 MB)<input name="avatar" type="file" accept="image/jpeg,image/png,image/webp"></label><label>Display name<input name="display_name" maxlength="120" required value="${esc(p.display_name||user.user_metadata?.name||'')}"></label></div><label>What do you want to be on OWINO GLOBAL?<select name="profile_type">${profileTypes.map(x=>`<option ${x===t?'selected':''}>${esc(x)}</option>`).join('')}</select></label><label>Business name (optional)<input name="business_name" maxlength="180" value="${esc(p.business_name||'')}"></label><div class="two"><label>Phone / WhatsApp (optional)<input name="phone" maxlength="40" value="${esc(p.phone||'')}"></label><label>City / country (optional)<input name="location" maxlength="180" value="${esc(p.location||'')}"></label></div><label>About you / your business<textarea name="bio" maxlength="1000" placeholder="Describe what you offer and who you serve">${esc(p.bio||'')}</textarea></label><p class="muted">Choosing a business type describes your profile; it does not grant admin rights or activate a paid plan. Profile photos are publicly accessible by URL. Only enter information you want to share with people you choose to give it to.</p><button type="submit">Save profile</button></form>`;
+ if(tab==='items')body=`<div class="row"><button data-act="addListing" ${u.remaining===0?'disabled':''}>+ Add item</button><button class="secondary" data-act="sell">Manage all listings</button></div><p>${u.used} published this month · ${u.remaining===null?'Unlimited':u.remaining+' remaining'}</p><div class="records">${(ls||[]).map(x=>`<div class="record"><b>${esc(x.name)}</b><p>${esc(x.kind)} · ${x.active?'Visible':'Hidden'}</p><button data-act="editListing" data-id="${esc(x.id)}">Edit item</button></div>`).join('')||'No items yet. Publish your first product or service.'}</div>`;
+ if(tab==='membership'){const plan=plansData.find(x=>x.code===u.plan)||{title:u.plan,monthly_limit:null};body=`<div class="panel"><h3>${esc(plan.title)} membership</h3><p>${u.used} listings published this UTC month · ${u.remaining===null?'Unlimited':u.remaining+' remaining'}</p><p>Current listing limit: ${u.remaining===null?'Unlimited':Number(u.used)+Number(u.remaining)}</p><button data-act="plans">View and upgrade plans</button></div><p>Paid subscriptions require payment verification and administrator approval. Customers shop free.</p>`}
+ show('My professional profile',`<div class="profile-hero">${profilePicture(p)}<div><h3>${esc(name)}</h3><p>${esc(user.email)}</p><span class="tag">${esc(t)}</span> <span class="tag">${esc(u.plan.toUpperCase())} plan</span></div></div>${tabs}${body}`,true);
+ if(tab==='edit')$('profileForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,btn=form.querySelector('button[type=submit]');btn.disabled=true;try{const fd=new FormData(form),file=fd.get('avatar');fd.delete('avatar');const v=Object.fromEntries(fd);v.id=user.id;if(file&&file.size){if(file.size>5242880||!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Choose a JPG, PNG or WebP image up to 5 MB.');const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type];const path=user.id+'/'+crypto.randomUUID()+'.'+ext;const {error:uploadError}=await db.storage.from('og-avatars').upload(path,file,{contentType:file.type});check(uploadError);v.avatar_url=db.storage.from('og-avatars').getPublicUrl(path).data.publicUrl}const {error}=await db.from('og_profiles').upsert(v);check(error);notify('Profile saved.');await account('overview')}catch(err){notify(err.message,true);btn.disabled=false}};
+ }catch(err){notify('Profile could not load: '+err.message,true)}
+}
+async function unread(){if(!user)return;const {count}=await db.from('og_notifications').select('id',{count:'exact',head:true}).eq('user_id',user.id).eq('is_read',false);$('unread').textContent=String(count||0)}
+async function notifications(){if(needAuth())return;const {data,error}=await db.from('og_notifications').select('*').order('created_at',{ascending:false}).limit(100);check(error);show('Notifications',`<button data-act="readAll" class="secondary">Mark all read</button><div class="records">${(data||[]).map(n=>`<div class="record"><b>${n.is_read?'':'● '}${esc(n.title)}</b><p>${esc(n.message)}</p><small>${new Date(n.created_at).toLocaleString()}</small>${n.is_read?'':`<button data-act="read" data-id="${n.id}">Mark read</button>`}</div>`).join('')||'No notifications yet.'}</div>`)}
+async function markRead(id){const q=db.from('og_notifications').update({is_read:true}).eq('user_id',user.id);const {error}=await(id?q.eq('id',id):q);check(error);await unread();notifications()}
+function plans(){closeDialog();$('plansSection').scrollIntoView({behavior:'smooth'})}
+async function subscribe(code){if(needAuth())return;if(!plansReady){await loadPlans();if(!plansReady){notify('Install the USD subscription database update first.',true);return}}const p=plansData.find(x=>x.code===code);if(!p||!Number(p.price))return;show(p.title+' subscription',`<p><b>${usd(p.price)} / month</b> · ${esc(planLimit(p))}</p><p>Customers shop free. Business membership is monthly. Payment is verified manually by the platform admin. Contact WhatsApp for payment instructions and the amount payable in your currency. Do not submit private PINs or passwords.</p><a href="https://wa.me/254745666104" target="_blank" rel="noopener">Contact payment support</a><form id="subForm"><label>Payment transaction reference<input name="reference" required minlength="3" maxlength="120"></label><button>Submit for review</button></form>`);$('subForm').onsubmit=async e=>{e.preventDefault();const {error}=await db.from('og_requests').insert({user_id:user.id,plan:code,reference:new FormData(e.target).get('reference')});if(error)notify(error.message,true);else{closeDialog();notify('Subscription request submitted for admin review.')}}}
+async function usage(){const {data,error}=await db.rpc('og_usage');check(error);return data?.[0]}
+async function sell(){if(needAuth())return;const u=await usage();const {data,error}=await db.from('og_listings').select('*').eq('owner_id',user.id).order('created_at',{ascending:false});check(error);show('Seller dashboard',`<div class="panel"><h3>${esc(u.plan.toUpperCase())} plan</h3><p>${u.used} published this UTC calendar month · ${u.remaining===null?'Unlimited':u.remaining+' remaining'}</p><div class="row"><button data-act="addListing" ${u.remaining===0?'disabled':''}>Add listing</button><button data-act="plans" class="secondary">Upgrade</button><button data-act="orders">Seller orders</button></div></div><h3 style="margin-top:18px">My listings</h3><div class="records">${(data||[]).map(x=>`<div class="record"><b>${esc(x.name)} · ${x.active?'Visible':'Hidden'}</b><p>${money(x.price)} · ${esc(x.kind)}</p><div class="row"><button data-act="editListing" data-id="${x.id}">Edit</button><button class="secondary" data-act="ownToggle" data-id="${x.id}" data-value="${!x.active}">${x.active?'Hide':'Show'}</button></div></div>`).join('')||'No listings yet. Your Starter plan is already active.'}</div>`,true)}
+function listingFields(x={}){return `<div class="two"><label>Type<select name="kind">${Object.keys(kinds).filter(k=>k!=='all').map(k=>`<option value="${k}" ${x.kind===k?'selected':''}>${esc(kinds[k])}</option>`).join('')}</select></label><label>Category<input name="category" list="catList" value="${esc(x.category||'')}" required><datalist id="catList">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label></div><label>Item or service name<input name="name" required minlength="2" maxlength="180" value="${esc(x.name||'')}"></label><label>Description<textarea name="description">${esc(x.description||'')}</textarea></label><div class="two"><label>Price (KES)<input type="number" min="0" step="0.01" name="price" required value="${x.price??''}"></label><label>Unit<input name="unit" value="${esc(x.unit||'item')}" required></label></div><div class="two"><label>Business name<input name="business" value="${esc(x.business||'')}"></label><label>Location<input name="location" value="${esc(x.location||'')}"></label></div><label>Public image URL (optional)<input name="image_url" type="url" value="${esc(x.image_url||'')}"></label><label>Or upload image (max 5 MB)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>`}
+async function listingValues(form){const fd=new FormData(form),photo=fd.get('photo');fd.delete('photo');const v=Object.fromEntries(fd);if(photo&&photo.size){if(photo.size>5242880)throw new Error('Image must be 5 MB or smaller');const ext=photo.name.split('.').pop().toLowerCase();if(!['jpg','jpeg','png','webp'].includes(ext))throw new Error('Use JPG, PNG or WebP');const path=user.id+'/'+crypto.randomUUID()+'.'+ext;const {error}=await db.storage.from('og-images').upload(path,photo,{contentType:photo.type});check(error);v.image_url=db.storage.from('og-images').getPublicUrl(path).data.publicUrl}v.price=Number(v.price);return v}
+function addListing(){if(needAuth())return;show('Publish a listing',`<form id="listingForm">${listingFields()}<button>Publish listing</button></form>`,true);$('listingForm').onsubmit=async e=>{e.preventDefault();const v=await listingValues(e.target);v.owner_id=user.id;const {error}=await db.from('og_listings').insert(v);if(error)notify(error.message,true);else{notify('Listing published.');await loadCatalog();sell()}}}
+async function editListing(id){if(needAuth())return;const {data,error}=await db.from('og_listings').select('*').eq('id',id).single();check(error);show('Edit listing',`<form id="listingForm">${listingFields(data)}<button>Save changes</button></form>`,true);$('listingForm').onsubmit=async e=>{e.preventDefault();const v=await listingValues(e.target);const {error}=await db.from('og_listings').update(v).eq('id',id);if(error)notify(error.message,true);else{notify('Listing updated.');loadCatalog();sell()}}}
+async function ownToggle(id,value){const {error}=await db.from('og_listings').update({active:value==='true'}).eq('id',id);check(error);loadCatalog();sell()}
+async function getListing(id){const found=items.find(x=>x.id===id);if(found)return found;const {data,error}=await db.from('og_listings').select('*').eq('id',id).single();check(error);if(data)items.push(data);return data}
+async function details(id){const x=await getListing(id);if(!x)return;show(x.name,`<div class="row"><span class="tag">${esc(x.category)}</span>${x.demo?'<span class="tag">Illustrative demo</span>':''}</div><h2>${money(x.price)} / ${esc(x.unit)}</h2><p>${esc(x.description||'No description provided.')}</p><p><b>Business:</b> ${esc(x.business||'Independent seller')}</p><p><b>Location:</b> ${esc(x.location||'Not specified')}</p><div class="row">${x.demo?'<p>This sample is not orderable. Real sellers can publish their own listings.</p>':`<button data-act="buy" data-id="${id}">Place order</button><button data-act="message" data-id="${id}">Contact seller</button><button class="secondary" data-act="report" data-id="${id}">Report</button>`}<button data-act="favorite" data-id="${id}" class="secondary">♡ Save</button></div>`)}
+async function favorite(id){if(needAuth())return;const {data,error}=await db.from('og_favorites').select('listing_id').eq('user_id',user.id).eq('listing_id',id).maybeSingle();check(error);const r=data?await db.from('og_favorites').delete().eq('user_id',user.id).eq('listing_id',id):await db.from('og_favorites').insert({user_id:user.id,listing_id:id});check(r.error);notify(data?'Removed from saved listings.':'Saved listing.')}
+async function favorites(){if(needAuth())return;const {data,error}=await db.from('og_favorites').select('listing_id,og_listings(*)').eq('user_id',user.id);check(error);show('Saved listings',`<div class="grid">${(data||[]).filter(x=>x.og_listings).map(x=>card(x.og_listings)).join('')||'<p>No saved listings.</p>'}</div>`,true)}
+async function buy(id){if(needAuth())return;const x=await getListing(id);if(!x||x.demo)return;show('Order · '+x.name,`<p>${money(x.price)} per ${esc(x.unit)}. Delivery fees and payment are arranged separately until integrated.</p><form id="orderForm"><label>Quantity<input type="number" name="qty" min="1" max="10000" value="1" required></label><label>Delivery address<textarea name="addr" required minlength="3"></textarea></label><label>Phone<input name="tel" type="tel" required minlength="7"></label><label>Notes (optional)<textarea name="note"></textarea></label><button>Confirm order</button></form>`);$('orderForm').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const {data,error}=await db.rpc('og_order',{listing:id,qty:Number(f.qty),addr:f.addr,tel:f.tel,note_text:f.note});if(error)notify(error.message,true);else{closeDialog();notify('Order placed. Reference: '+data)}}}
+const statusLabels={pending:'Pending',accepted:'Accepted',preparing:'Preparing',ready:'Ready',out_for_delivery:'Out for delivery',delivered:'Delivered',cancelled:'Cancelled'};
+async function orders(){if(needAuth())return;const {data,error}=await db.from('og_orders').select('*').order('created_at',{ascending:false}).limit(100);check(error);show('Orders & delivery tracking',`<div class="records">${(data||[]).map(o=>`<div class="record"><b>${esc(o.item)} × ${o.quantity}</b><span class="tag">${esc(statusLabels[o.status])}</span><p>${money(o.unit_price*o.quantity+o.delivery_fee)} · ${esc(o.payment_status)}</p><small>${esc(o.address)} · ${esc(o.phone)}</small><small>Ref: ${o.id}</small><div class="row">${Object.keys(statusLabels).filter(s=>s!==o.status).map(s=>`<button class="secondary" data-act="orderStatus" data-id="${o.id}" data-value="${s}">${esc(statusLabels[s])}</button>`).join('')}</div></div>`).join('')||'<p>No orders yet.</p>'}</div>`,true)}
+async function orderStatus(id,s){const {error}=await db.rpc('og_order_status',{oid:id,s});if(error)notify(error.message,true);else{notify('Order updated.');orders()}}
+function message(id){if(needAuth())return;const x=items.find(x=>x.id===id);if(!x||x.demo)return;show('Contact seller',`<form id="messageForm"><label>Your message<textarea name="body" required maxlength="2000"></textarea></label><button>Send message</button></form>`);$('messageForm').onsubmit=async e=>{e.preventDefault();const {error}=await db.from('og_messages').insert({sender_id:user.id,recipient_id:x.owner_id,body:new FormData(e.target).get('body')});if(error)notify(error.message,true);else{closeDialog();notify('Message sent.')}}}
+function report(id){if(needAuth())return;show('Report listing','<form id="reportForm"><label>Reason<textarea name="reason" required></textarea></label><button>Submit report</button></form>');$('reportForm').onsubmit=async e=>{e.preventDefault();const {error}=await db.from('og_reports').insert({user_id:user.id,listing_id:id,reason:new FormData(e.target).get('reason')});if(error)notify(error.message,true);else{closeDialog();notify('Report submitted.')}}}
+function rider(){if(needAuth())return;show('Become a delivery rider',`<p>Apply to join the OWINO delivery network. Admin approval is required.</p><form id="riderForm"><label>Full name<input name="name" required></label><label>Phone<input name="phone" required></label><label>Vehicle<input name="vehicle" required placeholder="Motorbike, car, bicycle..."></label><label>Service area<input name="location" required></label><button>Submit application</button></form>`);$('riderForm').onsubmit=async e=>{e.preventDefault();const {error}=await db.from('og_riders').insert({id:user.id,...Object.fromEntries(new FormData(e.target))});if(error)notify(error.message,true);else{closeDialog();notify('Rider application submitted.')}}}
+async function admin(){if(needAuth())return;const {data,error}=await db.rpc('og_admin');check(error);if(!data){notify('Admin access denied.',true);return}const [l,o,s,r]=await Promise.all([db.from('og_listings').select('id',{count:'exact',head:true}),db.from('og_orders').select('id',{count:'exact',head:true}),db.from('og_requests').select('id',{count:'exact',head:true}).eq('status','pending'),db.from('og_reports').select('id',{count:'exact',head:true}).eq('status','open')]);show('OWINO GLOBAL · Admin control center',`<div class="benefits"><div class="benefit"><h3>${l.count??0}</h3>Listings</div><div class="benefit"><h3>${o.count??0}</h3>Orders</div><div class="benefit"><h3>${s.count??0}</h3>Pending subscriptions</div><div class="benefit"><h3>${r.count??0}</h3>Open reports</div></div><div class="row" style="margin-top:16px"><button data-act="adminSubs">Subscriptions</button><button data-act="adminListings">Listings</button><button data-act="orders">Orders</button><button data-act="adminRiders">Riders</button><button data-act="adminReports">Reports</button><button data-act="assignments">Assign deliveries</button></div>`,true)}
+async function adminSubs(){const {data,error}=await db.from('og_requests').select('*').order('created_at',{ascending:false}).limit(100);check(error);show('Subscription approvals',`<div class="records">${(data||[]).map(r=>`<div class="record"><b>${esc(r.plan)} · ${esc(r.status)}</b><small>Current plan price: ${plansData.find(p=>p.code===r.plan)?usd(plansData.find(p=>p.code===r.plan).price)+' / month':'Check payment instructions'}</small><small>${esc(r.user_id)}</small><p>Payment reference: ${esc(r.reference)}</p>${r.status==='pending'?`<div class="row"><button data-act="approval" data-id="${r.id}" data-value="approved">Approve after verifying payment</button><button class="danger" data-act="approval" data-id="${r.id}" data-value="rejected">Reject</button></div>`:''}</div>`).join('')||'No requests.'}</div>`,true)}
+async function approval(id,s){const {error}=await db.rpc('og_review_request',{rid:id,s});if(error)notify(error.message,true);else{notify('Subscription '+s);adminSubs()}}
+async function adminListings(){const {data,error}=await db.from('og_listings').select('*').order('created_at',{ascending:false}).limit(100);check(error);show('Admin · Listings',`<div class="records">${(data||[]).map(x=>`<div class="record"><b>${esc(x.name)} ${x.demo?'· DEMO':''}</b><p>${esc(x.business)} · ${x.active?'Visible':'Hidden'}</p><div class="row"><button data-act="editListing" data-id="${x.id}">Edit</button><button data-act="adminToggle" data-id="${x.id}" data-value="${!x.active}">${x.active?'Hide':'Show'}</button></div></div>`).join('')}</div>`,true)}
+async function adminToggle(id,v){const {error}=await db.from('og_listings').update({active:v==='true'}).eq('id',id);check(error);loadCatalog();adminListings()}
+async function adminRiders(){const {data,error}=await db.from('og_riders').select('*').order('created_at',{ascending:false});check(error);show('Rider applications',`<div class="records">${(data||[]).map(r=>`<div class="record"><b>${esc(r.name)} · ${esc(r.status)}</b><p>${esc(r.phone)} · ${esc(r.vehicle)} · ${esc(r.location)}</p><div class="row"><button data-act="riderStatus" data-id="${r.id}" data-value="approved">Approve</button><button data-act="riderStatus" data-id="${r.id}" data-value="rejected">Reject</button></div></div>`).join('')||'No applications.'}</div>`,true)}
+async function riderStatus(id,s){const {error}=await db.from('og_riders').update({status:s}).eq('id',id);check(error);adminRiders()}
+async function adminReports(){const {data,error}=await db.from('og_reports').select('*').order('created_at',{ascending:false}).limit(100);check(error);show('Reports',`<div class="records">${(data||[]).map(r=>`<div class="record"><b>${esc(r.status)}</b><p>${esc(r.reason)}</p><small>Listing: ${esc(r.listing_id)}</small></div>`).join('')||'No reports.'}</div>`,true)}
+
+async function inbox(){if(needAuth())return;const {data,error}=await db.from('og_messages').select('*').or('sender_id.eq.'+user.id+',recipient_id.eq.'+user.id).order('created_at',{ascending:false}).limit(100);check(error);show('Messages',`<div class="records">${(data||[]).map(m=>`<div class="record"><b>${m.sender_id===user.id?'Sent to '+esc(m.recipient_id):'From '+esc(m.sender_id)}</b><p>${esc(m.body)}</p><small>${new Date(m.created_at).toLocaleString()}</small>${m.sender_id!==user.id?`<button data-act="reply" data-id="${m.sender_id}">Reply</button>`:''}</div>`).join('')||'<p>No messages yet.</p>'}</div>`,true)}
+function reply(id){show('Reply','<form id="replyForm"><label>Message<textarea name="body" required maxlength="2000"></textarea></label><button>Send</button></form>');$('replyForm').onsubmit=async e=>{e.preventDefault();const {error}=await db.from('og_messages').insert({sender_id:user.id,recipient_id:id,body:new FormData(e.target).get('body')});if(error)notify(error.message,true);else{notify('Message sent.');inbox()}}}
+async function assignments(){const [a,b]=await Promise.all([db.from('og_deliveries').select('*,og_orders(item,status,address)').order('updated_at',{ascending:false}).limit(100),db.from('og_riders').select('id,name').eq('status','approved')]);check(a.error);check(b.error);show('Assign deliveries',`<div class="records">${(a.data||[]).map(d=>`<div class="record"><b>${esc(d.og_orders?.item)} · ${esc(d.status)}</b><small>${esc(d.og_orders?.address)}</small><select id="rider-${d.order_id}"><option value="">Choose approved rider</option>${(b.data||[]).map(r=>`<option value="${r.id}" ${r.id===d.rider_id?'selected':''}>${esc(r.name)}</option>`).join('')}</select><button data-act="assign" data-id="${d.order_id}">Assign rider</button></div>`).join('')||'No deliveries.'}</div>`,true)}
+async function assign(id){const rid=$('rider-'+id).value;if(!rid)return notify('Select an approved rider.',true);const {error}=await db.rpc('og_assign_rider',{oid:id,rid});if(error)notify(error.message,true);else{notify('Rider assigned.');assignments()}}
+const actions={home:()=>{closeDialog();$('query').value='';$('section').value='all';$('categoryFilter').value='';loadCatalog();window.scrollTo({top:0,behavior:'smooth'})},shop:()=>selectKind('product'),food:()=>selectKind('food'),service:()=>selectKind('service'),transport:()=>selectKind('transport'),hotel:()=>selectKind('hotel'),education:()=>selectKind('education'),account:openAuth,profile:id=>account(id||'overview'),refresh:()=>loadCatalog(),notifications,favorites,orders,sell,plans,subscribe,rider,admin,details,buy,favorite,addListing,editListing,ownToggle,orderStatus,message,report,read:markRead,readAll:()=>markRead(null),toggleAuth:()=>{authMode=authMode==='login'?'register':'login';authForm()},reset:resetPassword,signout:async()=>{const {error}=await db.auth.signOut();check(error);closeDialog()},adminSubs,approval,adminListings,adminToggle,adminRiders,riderStatus,adminReports,inbox,reply,assignments,assign};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const fn=actions[b.dataset.act];if(fn)Promise.resolve(fn(b.dataset.id,b.dataset.value)).catch(err=>notify(err.message,true))});
+if(db){db.auth.onAuthStateChange((_e,s)=>setTimeout(()=>session(s),0));db.auth.getSession().then(({data})=>session(data.session));loadCatalog()}else notify('Supabase could not load. Check your internet connection.',true);
+</script>
+</body>
+</html>
