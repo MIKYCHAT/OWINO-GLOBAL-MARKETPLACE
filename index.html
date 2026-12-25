@@ -313,5 +313,1150 @@ const actions={home:()=>{closeDialog();$('query').value='';$('section').value='a
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const fn=actions[b.dataset.act];if(fn)Promise.resolve(fn(b.dataset.id,b.dataset.value)).catch(err=>notify(err.message,true))});
 if(db){db.auth.onAuthStateChange((_e,s)=>setTimeout(()=>session(s),0));db.auth.getSession().then(({data})=>session(data.session));loadCatalog()}else notify('Supabase could not load. Check your internet connection.',true);
 </script>
-</body>
+</body><!-- ========================================= -->
+<!-- OWINO GLOBAL MASTER ADMIN DASHBOARD -->
+<!-- ========================================= -->
+
+<script>
+
+(() => {
+
+  const styles = document.createElement('style');
+
+  styles.textContent = `
+
+    .master-stats {
+      display: grid;
+      grid-template-columns:
+        repeat(auto-fit,minmax(140px,1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .master-stats button {
+      background: #102c46;
+      color: white;
+      text-align: left;
+      min-height: 85px;
+      border-radius: 12px;
+      border: none;
+      padding: 15px;
+    }
+
+    .master-stats b {
+      display: block;
+      font-size: 27px;
+      color: #f3b426;
+    }
+
+    .master-nav {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin: 14px 0;
+    }
+
+    .master-nav button {
+      background: #e8f1f8;
+      color: #102c46;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 15px;
+      cursor: pointer;
+    }
+
+    .master-nav button.current {
+      background: #075fa9;
+      color: white;
+    }
+
+    .master-list {
+      display: grid;
+      gap: 10px;
+      max-height: 60vh;
+      overflow: auto;
+    }
+
+    .master-item {
+      border: 1px solid #dce4ed;
+      padding: 14px;
+      border-radius: 10px;
+      overflow-wrap: anywhere;
+    }
+
+    .master-item .row {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .master-item button {
+      background: #075fa9;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .master-item .danger {
+      background: #dc2626;
+      color: white;
+    }
+
+    .master-item small {
+      display: block;
+      margin: 5px 0;
+    }
+
+    .master-item h3 {
+      margin: 0 0 6px;
+    }
+
+    .master-note {
+      color: #62768a;
+      font-size: 13px;
+    }
+
+  `;
+
+  document.head.appendChild(styles);
+
+
+  let active = 'overview';
+
+  let filter = 'pending';
+
+
+  const sections = {
+
+    listing: {
+
+      table: 'og_listings',
+
+      title: 'Products & Listings'
+
+    },
+
+    order: {
+
+      table: 'og_orders',
+
+      title: 'Orders'
+
+    },
+
+    subscription: {
+
+      table: 'og_requests',
+
+      title: 'Subscriptions'
+
+    },
+
+    rider: {
+
+      table: 'og_riders',
+
+      title: 'Rider Applications'
+
+    }
+
+  };
+
+
+  const statuses = {
+
+    listing: 'moderation_status',
+
+    order: 'admin_review',
+
+    subscription: 'status',
+
+    rider: 'status'
+
+  };
+
+
+  // =======================================
+  // SUPABASE FUNCTION CALL
+  // =======================================
+
+  const rpc = async (name, args) => {
+
+    const { data, error } =
+
+      await db.rpc(name, args);
+
+    check(error);
+
+    return data;
+
+  };
+
+
+  // =======================================
+  // LOAD REQUESTS
+  // =======================================
+
+  const list = async (type) => {
+
+    let q = db
+
+      .from(sections[type].table)
+
+      .select('*')
+
+      .order('created_at', {
+
+        ascending: false
+
+      })
+
+      .limit(100);
+
+
+    if (filter !== 'all') {
+
+      q = q.eq(
+
+        statuses[type],
+
+        filter
+
+      );
+
+    }
+
+
+    const { data, error } = await q;
+
+    check(error);
+
+    return data || [];
+
+  };
+
+
+  // =======================================
+  // COUNT PENDING REQUESTS
+  // =======================================
+
+  const counts = async () => {
+
+    const pairs = await Promise.all(
+
+      Object.keys(sections).map(
+
+        async k => {
+
+          const { count, error } =
+
+            await db
+
+            .from(sections[k].table)
+
+            .select('*', {
+
+              head: true,
+
+              count: 'exact'
+
+            })
+
+            .eq(
+
+              statuses[k],
+
+              'pending'
+
+            );
+
+          check(error);
+
+          return [k, count || 0];
+
+        }
+
+      )
+
+    );
+
+    return Object.fromEntries(pairs);
+
+  };
+
+
+  // =======================================
+  // DISPLAY REQUEST DETAILS
+  // =======================================
+
+  const detail = (k, x) =>
+
+    k === 'listing'
+
+    ? `
+
+      <h3>${esc(x.name)}</h3>
+
+      <small>
+
+        ${esc(x.kind)} ·
+
+        ${esc(x.business)} ·
+
+        ${money(x.price)}
+
+      </small>
+
+      <p>
+
+        ${esc(
+          x.description || 'No description'
+        )}
+
+      </p>
+
+    `
+
+    : k === 'order'
+
+    ? `
+
+      <h3>
+
+        ${esc(x.item)}
+
+        × ${esc(x.quantity)}
+
+      </h3>
+
+      <p>
+
+        ${money(
+          x.unit_price * x.quantity
+
+          + x.delivery_fee
+        )}
+
+        · ${esc(x.payment_status)}
+
+      </p>
+
+      <small>
+
+        ${esc(x.address)}
+
+        · ${esc(x.phone)}
+
+      </small>
+
+    `
+
+    : k === 'subscription'
+
+    ? `
+
+      <h3>${esc(x.plan)}</h3>
+
+      <p>
+
+        Payment reference:
+
+        ${esc(x.reference)}
+
+      </p>
+
+      <small>
+
+        User:
+
+        ${esc(x.user_id)}
+
+      </small>
+
+    `
+
+    : `
+
+      <h3>${esc(x.name)}</h3>
+
+      <p>
+
+        ${esc(x.phone)}
+
+        · ${esc(x.vehicle)}
+
+        · ${esc(x.location)}
+
+      </p>
+
+    `;
+
+
+  // =======================================
+  // MASTER ADMIN DASHBOARD
+  // =======================================
+
+  async function dashboard(
+
+    tab = 'overview'
+
+  ) {
+
+    if (needAuth()) return;
+
+
+    // Verify real administrator
+
+    if (!await rpc('og_admin', {})) {
+
+      throw Error('Admin access denied');
+
+    }
+
+
+    active = tab;
+
+    const c = await counts();
+
+
+    const nav = Object.entries(sections)
+
+      .map(
+
+        ([k, v]) => `
+
+          <button
+
+            data-master-tab="${k}"
+
+            class="${
+              tab === k ? 'current' : ''
+            }"
+
+          >
+
+            ${esc(v.title)} (${c[k]})
+
+          </button>
+
+        `
+
+      )
+
+      .join('');
+
+
+    let body = '';
+
+
+    // =====================================
+    // ADMIN OVERVIEW
+    // =====================================
+
+    if (tab === 'overview') {
+
+      body = `
+
+        <div class="master-stats">
+
+          ${Object.entries(sections)
+
+            .map(
+
+              ([k, v]) => `
+
+                <button
+
+                  data-master-tab="${k}"
+
+                >
+
+                  <b>${c[k]}</b>
+
+                  Pending ${esc(v.title)}
+
+                </button>
+
+              `
+
+            )
+
+            .join('')}
+
+        </div>
+
+
+        <h3>Platform Management</h3>
+
+
+        <p>
+
+          All new products, orders,
+
+          subscriptions and rider
+
+          applications are queued
+
+          for review.
+
+        </p>
+
+
+        <div class="row">
+
+          <button
+
+            data-act="notifications"
+
+          >
+
+            Notifications
+
+          </button>
+
+
+          <button
+
+            data-act="adminReports"
+
+          >
+
+            Reports
+
+          </button>
+
+
+          <button
+
+            data-act="assignments"
+
+          >
+
+            Delivery Assignments
+
+          </button>
+
+
+          <button
+
+            data-master-tab="audit"
+
+          >
+
+            Activity History
+
+          </button>
+
+
+          <button
+
+            data-master-tab="users"
+
+          >
+
+            Users
+
+          </button>
+
+        </div>
+
+      `;
+
+    }
+
+
+    // =====================================
+    // REQUEST MANAGEMENT
+    // =====================================
+
+    else if (sections[tab]) {
+
+      const rows = await list(tab);
+
+
+      body = `
+
+        <div class="master-nav">
+
+          ${[
+
+            'pending',
+
+            'approved',
+
+            'rejected',
+
+            'all'
+
+          ]
+
+          .map(
+
+            s => `
+
+              <button
+
+                data-master-filter="${s}"
+
+                class="${
+                  filter === s
+
+                  ? 'current'
+
+                  : ''
+                }"
+
+              >
+
+                ${s}
+
+              </button>
+
+            `
+
+          )
+
+          .join('')}
+
+        </div>
+
+
+        <div class="master-list">
+
+          ${rows.map(
+
+            x => `
+
+              <article class="master-item">
+
+
+                ${detail(tab, x)}
+
+
+                <small>
+
+                  Status:
+
+                  ${esc(x[statuses[tab]])}
+
+                  ·
+
+                  ${new Date(
+
+                    x.created_at
+
+                  ).toLocaleString()}
+
+                </small>
+
+
+                ${
+
+                  x[statuses[tab]]
+
+                  === 'pending'
+
+                  ? `
+
+                    <div class="row">
+
+                      <button
+
+                        data-master-review="approved"
+
+                        data-id="${esc(x.id)}"
+
+                      >
+
+                        ✓ Approve
+
+                      </button>
+
+
+                      <button
+
+                        class="danger"
+
+                        data-master-review="rejected"
+
+                        data-id="${esc(x.id)}"
+
+                      >
+
+                        ✕ Reject
+
+                      </button>
+
+                    </div>
+
+                  `
+
+                  : ''
+
+                }
+
+
+              </article>
+
+            `
+
+          )
+
+          .join('')
+
+          || `
+
+            <div class="empty">
+
+              No matching requests.
+
+            </div>
+
+          `}
+
+        </div>
+
+
+        <p class="master-note">
+
+          Showing up to 100 newest records.
+
+          Verify payment independently
+
+          before approving subscriptions.
+
+        </p>
+
+      `;
+
+    }
+
+
+    // =====================================
+    // ADMIN ACTIVITY HISTORY
+    // =====================================
+
+    else if (tab === 'audit') {
+
+      const { data, error } =
+
+        await db
+
+        .from('og_admin_audit')
+
+        .select('*')
+
+        .order('created_at', {
+
+          ascending: false
+
+        })
+
+        .limit(100);
+
+
+      check(error);
+
+
+      body = `
+
+        <div class="master-list">
+
+          ${(data || []).map(
+
+            x => `
+
+              <article class="master-item">
+
+                <b>
+
+                  ${esc(x.entity)}
+
+                  ·
+
+                  ${esc(x.decision)}
+
+                </b>
+
+
+                <small>
+
+                  ${esc(x.entity_id)}
+
+                  ·
+
+                  ${new Date(
+
+                    x.created_at
+
+                  ).toLocaleString()}
+
+                </small>
+
+
+                <p>
+
+                  ${esc(
+
+                    x.reason || 'No reason'
+
+                  )}
+
+                </p>
+
+              </article>
+
+            `
+
+          )
+
+          .join('')
+
+          || 'No activity yet.'}
+
+        </div>
+
+      `;
+
+    }
+
+
+    // =====================================
+    // USER MANAGEMENT OVERVIEW
+    // =====================================
+
+    else if (tab === 'users') {
+
+      const { data, error } =
+
+        await db
+
+        .from('og_profiles')
+
+        .select(
+
+          'id,display_name,'
+
+          + 'business_name,profile_type'
+
+        )
+
+        .limit(100);
+
+
+      check(error);
+
+
+      body = `
+
+        <h3>Registered Users</h3>
+
+
+        <div class="master-list">
+
+          ${(data || []).map(
+
+            x => `
+
+              <article class="master-item">
+
+                <b>
+
+                  ${esc(
+
+                    x.display_name
+
+                    || 'Unnamed user'
+
+                  )}
+
+                </b>
+
+
+                <p>
+
+                  ${esc(
+
+                    x.profile_type
+
+                    || 'Customer'
+
+                  )}
+
+                  ·
+
+                  ${esc(
+
+                    x.business_name || ''
+
+                  )}
+
+                </p>
+
+
+                <small>
+
+                  ${esc(x.id)}
+
+                </small>
+
+              </article>
+
+            `
+
+          )
+
+          .join('')
+
+          || 'No profiles.'}
+
+        </div>
+
+      `;
+
+    }
+
+
+    // =====================================
+    // SHOW ADMIN DASHBOARD
+    // =====================================
+
+    show(
+
+      'OWINO GLOBAL · Master Administration',
+
+      `
+
+        <div class="master-nav">
+
+
+          <button
+
+            data-master-tab="overview"
+
+          >
+
+            Overview
+
+          </button>
+
+
+          ${nav}
+
+
+          <button
+
+            data-master-tab="users"
+
+          >
+
+            Users
+
+          </button>
+
+
+          <button
+
+            data-master-tab="audit"
+
+          >
+
+            History
+
+          </button>
+
+
+          <button data-master-refresh>
+
+            Refresh
+
+          </button>
+
+
+        </div>
+
+
+        ${body}
+
+      `,
+
+      true
+
+    );
+
+  }
+
+
+  // =======================================
+  // APPROVE / REJECT ACTION
+  // =======================================
+
+  async function review(id, decision) {
+
+    let reason = null;
+
+
+    if (decision === 'rejected') {
+
+      reason = prompt(
+
+        'Enter a reason for rejection:'
+
+      );
+
+      if (!reason || !reason.trim())
+
+        return;
+
+    }
+
+    else if (!confirm(
+
+      active === 'subscription'
+
+      ? 'Have you independently verified the payment?'
+
+      : 'Confirm approval?'
+
+    )) {
+
+      return;
+
+    }
+
+
+    await rpc(
+
+      'og_master_review',
+
+      {
+
+        kind: active,
+
+        target: id,
+
+        decision,
+
+        reason
+
+      }
+
+    );
+
+
+    notify('Decision saved.');
+
+    await dashboard(active);
+
+  }
+
+
+  // =======================================
+  // BUTTON CLICK HANDLER
+  // =======================================
+
+  document.addEventListener(
+
+    'click',
+
+    e => {
+
+      const b = e.target.closest(
+
+        '[data-master-tab],'
+
+        + '[data-master-filter],'
+
+        + '[data-master-review],'
+
+        + '[data-master-refresh]'
+
+      );
+
+
+      if (!b) return;
+
+
+      const job =
+
+        b.dataset.masterTab
+
+        ? dashboard(
+
+            b.dataset.masterTab
+
+          )
+
+        : b.dataset.masterFilter
+
+        ? (
+
+            filter = b.dataset.masterFilter,
+
+            dashboard(active)
+
+          )
+
+        : b.dataset.masterReview
+
+        ? review(
+
+            b.dataset.id,
+
+            b.dataset.masterReview
+
+          )
+
+        : dashboard(active);
+
+
+      Promise.resolve(job).catch(
+
+        err => notify(
+
+          err.message,
+
+          true
+
+        )
+
+      );
+
+    }
+
+  );
+
+
+  // =======================================
+  // CONNECT EXISTING ADMIN BUTTONS
+  // =======================================
+
+  actions.admin =
+
+    () => dashboard('overview');
+
+
+  actions.adminSubs =
+
+    () => dashboard('subscription');
+
+
+  actions.adminListings =
+
+    () => dashboard('listing');
+
+
+  actions.adminRiders =
+
+    () => dashboard('rider');
+
+
+})();
+
+</script>
+
+<!-- END OWINO MASTER ADMIN -->
 </html>
