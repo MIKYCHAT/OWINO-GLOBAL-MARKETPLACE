@@ -1,0 +1,6327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102744">
+
+<title>OWINO GLOBAL | The World in One Marketplace</title>
+
+<meta name="description"
+content="International marketplace connecting buyers, sellers, manufacturers, suppliers and businesses worldwide.">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+ --orange:#c49a32;
+ --orange-dark:#96721f;
+ --navy:#102744;
+ --green:#16865b;
+ --bg:#f4f5f7;
+ --white:#fff;
+ --text:#242424;
+ --muted:#737373;
+ --border:#e5e7eb;
+ --radius:12px;
+ --shadow:0 5px 20px rgba(0,0,0,.08);
+}
+
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ font-family:Arial,Helvetica,sans-serif;
+ color:var(--text);
+ background:var(--bg);
+}
+
+button,input,select,textarea{
+ font:inherit;
+}
+
+button{
+ cursor:pointer;
+}
+
+button:disabled{
+ opacity:.55;
+ cursor:not-allowed;
+}
+
+img{
+ max-width:100%;
+}
+
+button:focus-visible,input:focus-visible,
+select:focus-visible,textarea:focus-visible{
+ outline:3px solid #e8c66d;
+ outline-offset:2px;
+}
+
+.container{
+ width:min(1450px,95%);
+ margin:auto;
+}
+
+.topbar{
+ background:#fff;
+ border-bottom:1px solid var(--border);
+ font-size:12px;
+}
+
+.topbar-inner{
+ min-height:36px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+ flex-wrap:wrap;
+}
+
+.top-actions{
+ display:flex;
+ align-items:center;
+ gap:8px;
+ flex-wrap:wrap;
+}
+
+.topbar button,
+.topbar select{
+ border:0;
+ background:none;
+ padding:5px;
+ color:#444;
+}
+
+header{
+ background:#fff;
+ position:sticky;
+ top:0;
+ z-index:100;
+ box-shadow:0 2px 8px #00000008;
+}
+
+.header-main{
+ display:flex;
+ align-items:center;
+ gap:20px;
+ padding:15px 0;
+}
+
+.logo{
+ font-size:25px;
+ font-weight:900;
+ color:var(--orange);
+ white-space:nowrap;
+ cursor:pointer;
+ border:0;
+ background:none;
+ padding:0;
+}
+
+.logo span{
+ color:var(--navy);
+}
+
+.search-area{
+ flex:1;
+ position:relative;
+}
+
+.search-box{
+ display:flex;
+ border:2px solid var(--orange);
+ border-radius:30px;
+ overflow:hidden;
+ background:#fff;
+}
+
+.search-box input{
+ width:100%;
+ min-width:0;
+ border:0;
+ padding:12px 17px;
+ outline:none;
+}
+
+.search-box button{
+ border:0;
+ background:var(--orange);
+ color:white;
+ padding:0 25px;
+ font-weight:bold;
+}
+
+.search-results{
+ position:absolute;
+ left:0;
+ right:0;
+ top:52px;
+ background:white;
+ box-shadow:var(--shadow);
+ border-radius:12px;
+ z-index:200;
+ max-height:420px;
+ overflow:auto;
+}
+
+.search-result{
+ width:100%;
+ display:flex;
+ gap:12px;
+ align-items:center;
+ text-align:left;
+ background:white;
+ border:0;
+ border-bottom:1px solid var(--border);
+ padding:10px;
+}
+
+.search-result:hover{
+ background:#fff2e8;
+}
+
+.search-result img{
+ width:48px;
+ height:48px;
+ object-fit:cover;
+ border-radius:8px;
+}
+
+.product-description{display:block;line-height:1.4;color:#667085;max-height:3.9em;overflow:hidden;margin:4px 0 7px}
+.contact-icon{color:#12304f!important}
+.contact-icon span{font-size:18px}
+.tag{display:inline-block;background:#fff4d6;color:#75540a;padding:4px 7px;border-radius:5px;font-size:10px;font-weight:700;margin-bottom:5px}
+.header-actions{
+ display:flex;
+ gap:8px;
+}
+
+.header-actions button{
+ border:0;
+ background:none;
+ padding:7px;
+ font-size:13px;
+ white-space:nowrap;
+}
+
+.header-actions button span{
+ display:block;
+ font-size:22px;
+ margin-bottom:3px;
+}
+
+nav{
+ border-top:1px solid var(--border);
+}
+
+.nav-inner{
+ display:flex;
+ gap:5px;
+ overflow:auto;
+ scrollbar-width:thin;
+}
+
+nav button{
+ border:0;
+ background:white;
+ white-space:nowrap;
+ padding:13px 15px;
+ font-size:13px;
+}
+
+nav button:hover{
+ color:var(--orange);
+}
+
+.primary{
+ background:var(--orange);
+ color:white;
+ border:0;
+ border-radius:24px;
+ padding:12px 20px;
+ font-weight:700;
+}
+
+.primary:hover{
+ background:var(--orange-dark);
+}
+
+.secondary{
+ background:white;
+ color:var(--text);
+ border:1px solid var(--border);
+ border-radius:24px;
+ padding:11px 18px;
+}
+
+main{
+ padding:20px 0 45px;
+}
+
+.hero-layout{
+ display:grid;
+ grid-template-columns:245px 1fr 245px;
+ gap:15px;
+}
+
+.department-sidebar,
+.account-card,
+.panel{
+ background:white;
+ border-radius:var(--radius);
+ box-shadow:var(--shadow);
+}
+
+.department-sidebar{
+ padding:15px;
+}
+
+.department-sidebar h3{
+ font-size:16px;
+ margin:0 0 10px;
+}
+
+.department-sidebar button{
+ width:100%;
+ text-align:left;
+ border:0;
+ background:white;
+ padding:10px 5px;
+ border-bottom:1px solid #f2f2f2;
+ font-size:13px;
+}
+
+.department-sidebar button:hover{
+ color:var(--orange);
+ background:#fff7ef;
+}
+
+.hero{
+ min-height:400px;
+ border-radius:18px;
+ overflow:hidden;
+ background:
+ linear-gradient(90deg,#fff0e5 0%,#ffdbc0 60%,#ffbc86 100%);
+ padding:42px;
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+}
+
+.eyebrow{
+ color:var(--orange-dark);
+ font-size:13px;
+ font-weight:bold;
+ letter-spacing:1px;
+}
+
+.hero h1{
+ font-size:clamp(31px,4vw,56px);
+ line-height:1.05;
+ margin:12px 0;
+ max-width:700px;
+ color:var(--navy);
+}
+
+.hero p{
+ line-height:1.6;
+ max-width:620px;
+ color:#444;
+}
+
+.hero-buttons{
+ display:flex;
+ gap:10px;
+ flex-wrap:wrap;
+ margin-top:15px;
+}
+
+.hero-features{
+ display:flex;
+ gap:20px;
+ margin-top:28px;
+ flex-wrap:wrap;
+ font-size:12px;
+ font-weight:bold;
+}
+
+.account-card{
+ padding:20px;
+}
+
+.avatar{
+ width:66px;
+ height:66px;
+ border-radius:50%;
+ background:#fff0e4;
+ display:grid;
+ place-items:center;
+ font-size:30px;
+ margin:0 auto 12px;
+ object-fit:cover;
+}
+
+.account-card h3{
+ text-align:center;
+ margin:8px 0;
+}
+
+.account-card p{
+ font-size:13px;
+ color:var(--muted);
+ text-align:center;
+ line-height:1.5;
+}
+
+.account-card button{
+ width:100%;
+ margin:5px 0;
+}
+
+.account-links{
+ margin-top:15px;
+ border-top:1px solid var(--border);
+ padding-top:10px;
+}
+
+.account-links button{
+ border:0;
+ background:white;
+ text-align:left;
+ padding:10px;
+}
+
+.section{
+ margin-top:35px;
+}
+
+.section-heading{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:15px;
+ margin-bottom:15px;
+}
+
+.section-heading h2{
+ margin:0;
+ font-size:25px;
+ color:var(--navy);
+}
+
+.section-heading button{
+ border:0;
+ background:none;
+ color:var(--orange);
+ font-weight:bold;
+}
+
+.departments-grid{
+ display:grid;
+ grid-template-columns:repeat(8,1fr);
+ gap:10px;
+}
+
+.department-card{
+ border:1px solid var(--border);
+ background:white;
+ border-radius:12px;
+ min-height:110px;
+ padding:12px 5px;
+ text-align:center;
+}
+
+.department-card:hover{
+ border-color:var(--orange);
+ box-shadow:var(--shadow);
+}
+
+.department-card .emoji{
+ display:block;
+ font-size:30px;
+ margin-bottom:9px;
+}
+
+.department-card strong{
+ font-size:12px;
+}
+
+.benefits{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:15px;
+}
+
+.benefit{
+ background:white;
+ border-radius:12px;
+ padding:20px;
+ border:1px solid var(--border);
+}
+
+.benefit b{
+ display:block;
+ margin-bottom:8px;
+}
+
+.benefit small{
+ color:var(--muted);
+ line-height:1.5;
+}
+
+.filters{
+ display:flex;
+ gap:8px;
+ flex-wrap:wrap;
+ margin-bottom:18px;
+}
+
+.filters button,
+.filters select{
+ background:white;
+ border:1px solid var(--border);
+ border-radius:20px;
+ padding:9px 15px;
+}
+
+.filters button.selected{
+ background:var(--orange);
+ border-color:var(--orange);
+ color:white;
+}
+
+.products{
+ display:grid;
+ grid-template-columns:repeat(5,minmax(0,1fr));
+ gap:14px;
+}
+
+.product-card{
+ background:white;
+ border:1px solid var(--border);
+ border-radius:12px;
+ overflow:hidden;
+ position:relative;
+ transition:.2s;
+}
+
+.product-card:hover{
+ transform:translateY(-3px);
+ box-shadow:var(--shadow);
+}
+
+.product-image{
+ width:100%;
+ aspect-ratio:1/1;
+ object-fit:cover;
+ background:#f1f1f1;
+ cursor:pointer;
+}
+
+.product-info{
+ padding:13px;
+}
+
+.product-info h3{
+ font-size:14px;
+ line-height:1.45;
+ margin:0 0 8px;
+ min-height:40px;
+}
+
+.price{
+ font-size:19px;
+ font-weight:bold;
+ color:var(--navy);
+}
+
+.product-info small{
+ display:block;
+ margin-top:6px;
+ color:var(--muted);
+}
+
+.product-actions{
+ display:flex;
+ gap:5px;
+ margin-top:12px;
+}
+
+.product-actions button{
+ flex:1;
+ border:1px solid var(--border);
+ background:white;
+ border-radius:20px;
+ padding:8px 4px;
+ font-size:11px;
+}
+
+.product-actions .cart-button{
+ background:var(--orange);
+ color:white;
+ border-color:var(--orange);
+}
+
+.tag{
+ display:inline-block;
+ background:#e9f8ee;
+ color:#147c47;
+ padding:4px 7px;
+ border-radius:5px;
+ font-size:10px;
+ margin-bottom:8px;
+}
+
+.empty{
+ grid-column:1/-1;
+ text-align:center;
+ background:white;
+ border:1px dashed #ddd;
+ border-radius:12px;
+ padding:35px 15px;
+ color:var(--muted);
+}
+
+.business-banner{
+ background:var(--navy);
+ color:white;
+ border-radius:18px;
+ padding:35px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:20px;
+}
+
+.business-banner h2{
+ margin:0 0 10px;
+}
+
+.business-banner p{
+ line-height:1.6;
+ color:#d5deec;
+}
+
+.banner-buttons{
+ display:flex;
+ gap:10px;
+ flex-wrap:wrap;
+}
+
+.plans{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:14px;
+}
+
+.plan{
+ background:white;
+ border:1px solid var(--border);
+ border-radius:14px;
+ padding:22px;
+}
+
+.plan h3{
+ color:var(--navy);
+}
+
+.plan ul{
+ padding-left:18px;
+ line-height:2;
+ font-size:13px;
+}
+
+.plan button{
+ width:100%;
+}
+
+footer{
+ background:white;
+ border-top:1px solid var(--border);
+ padding:35px 0 15px;
+}
+
+.footer-grid{
+ display:grid;
+ grid-template-columns:2fr repeat(3,1fr);
+ gap:25px;
+}
+
+.footer-grid h4{
+ color:var(--navy);
+}
+
+.footer-grid button{
+ display:block;
+ border:0;
+ background:none;
+ padding:7px 0;
+ text-align:left;
+ color:var(--muted);
+}
+
+.footer-bottom{
+ border-top:1px solid var(--border);
+ margin-top:25px;
+ padding-top:15px;
+ font-size:12px;
+ color:var(--muted);
+}
+
+.mobile-nav{
+ display:none;
+}
+
+.modal{
+ display:none;
+ position:fixed;
+ inset:0;
+ background:#0008;
+ z-index:1000;
+ padding:15px;
+ align-items:center;
+ justify-content:center;
+}
+
+.modal.open{
+ display:flex;
+}
+
+.modal-card{
+ width:min(580px,100%);
+ max-height:92vh;
+ overflow:auto;
+ background:white;
+ border-radius:16px;
+ box-shadow:0 15px 60px #0005;
+}
+
+.modal-head{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:18px 20px;
+ border-bottom:1px solid var(--border);
+ position:sticky;
+ top:0;
+ background:white;
+ z-index:2;
+}
+
+.modal-head h2{
+ margin:0;
+ font-size:20px;
+ color:var(--navy);
+}
+
+.modal-head button{
+ border:0;
+ background:#f3f3f3;
+ border-radius:50%;
+ width:35px;
+ height:35px;
+ font-size:20px;
+}
+
+.modal-body{
+ padding:20px;
+}
+
+.form{
+ display:grid;
+ gap:13px;
+}
+
+.form label{
+ display:grid;
+ gap:6px;
+ font-size:13px;
+ font-weight:bold;
+}
+
+.form input,
+.form select,
+.form textarea{
+ width:100%;
+ border:1px solid #ccc;
+ border-radius:8px;
+ padding:12px;
+ background:white;
+ color:var(--text);
+}
+
+.form textarea{
+ min-height:90px;
+ resize:vertical;
+}
+
+.form button{
+ width:100%;
+}
+
+.form-note{
+ font-size:12px;
+ color:var(--muted);
+ line-height:1.6;
+}
+
+.form-status{
+ padding:12px;
+ border-radius:8px;
+ background:#f5f6f8;
+ font-size:13px;
+ line-height:1.5;
+}
+
+.tabs{
+ display:flex;
+ gap:5px;
+ margin-bottom:15px;
+}
+
+.tabs button{
+ flex:1;
+ border:0;
+ border-bottom:2px solid transparent;
+ background:white;
+ padding:12px;
+}
+
+.tabs .active{
+ border-color:var(--orange);
+ color:var(--orange);
+ font-weight:bold;
+}
+
+.list-row{
+ display:flex;
+ gap:12px;
+ align-items:center;
+ border-bottom:1px solid var(--border);
+ padding:12px 0;
+}
+
+.list-row img{
+ width:65px;
+ height:65px;
+ object-fit:cover;
+ border-radius:8px;
+}
+
+.list-row .details{
+ flex:1;
+ min-width:0;
+}
+
+.list-row small{
+ color:var(--muted);
+}
+
+.list-row button{
+ border:1px solid var(--border);
+ background:white;
+ border-radius:8px;
+ padding:7px;
+}
+
+.counter{
+ background:var(--orange);
+ color:white;
+ border-radius:20px;
+ padding:2px 6px;
+ font-size:10px;
+}
+
+#toast{
+ position:fixed;
+ bottom:20px;
+ left:50%;
+ transform:translateX(-50%);
+ background:#222;
+ color:white;
+ padding:12px 20px;
+ border-radius:25px;
+ z-index:2000;
+ display:none;
+ max-width:90%;
+}
+
+.loading{
+ color:var(--muted);
+ text-align:center;
+ padding:25px;
+}
+
+@media(max-width:1100px){
+ .departments-grid{grid-template-columns:repeat(6,1fr)}
+ .products{grid-template-columns:repeat(4,1fr)}
+ .hero-layout{grid-template-columns:210px 1fr}
+ .account-card{display:none}
+}
+
+@media(max-width:760px){
+ .header-main{flex-wrap:wrap;gap:10px}
+ .logo{font-size:21px}
+ .search-area{order:3;flex-basis:100%}
+ .header-actions{margin-left:auto}
+ .header-actions button{font-size:11px}
+ .header-actions button span{font-size:18px}
+ .hero-layout{grid-template-columns:1fr}
+ .department-sidebar{display:none}
+ .hero{padding:25px;min-height:340px}
+ .departments-grid{grid-template-columns:repeat(4,1fr)}
+ .products{grid-template-columns:repeat(2,1fr);gap:9px}
+ .product-info{padding:10px}
+ .benefits{grid-template-columns:repeat(2,1fr)}
+ .plans{grid-template-columns:repeat(2,1fr)}
+ .business-banner{display:block;padding:22px}
+ .footer-grid{grid-template-columns:repeat(2,1fr)}
+ .mobile-nav{
+  display:flex;
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  background:white;
+  z-index:90;
+  justify-content:space-around;
+  border-top:1px solid var(--border);
+  padding:8px 3px;
+ }
+ .mobile-nav button{
+  border:0;
+  background:white;
+  font-size:11px;
+  padding:5px;
+ }
+ .mobile-nav button span{
+  display:block;
+  font-size:19px;
+  margin-bottom:3px;
+ }
+ body{padding-bottom:65px}
+}
+
+@media(max-width:380px){
+ .departments-grid{grid-template-columns:repeat(3,1fr)}
+ .plans{grid-template-columns:1fr}
+ .hero h1{font-size:32px}
+ .topbar{font-size:10px}
+}
+
+
+/* OWINO GLOBAL — navy, gold and white marketplace finish */
+:root{
+ --navy:#102746;
+ --navy-deep:#091b32;
+ --orange:#d5a52b;
+ --orange-dark:#96721f;
+ --bg:#f4f6f9;
+ --text:#17263b;
+ --muted:#64748b;
+ --border:#dce3ec;
+ --shadow:0 8px 26px rgba(9,27,50,.10);
+}
+body{background:#f5f7fa;color:#17263b}
+.topbar{background:#0b203a!important;color:#fff!important;border-bottom:1px solid rgba(255,255,255,.12)}
+.topbar button,.topbar select,.topbar a{color:inherit}
+header{background:#fff;border-bottom:1px solid #dce3ec;box-shadow:0 3px 14px rgba(9,27,50,.06)}
+.logo{color:#102746!important;font-weight:900;letter-spacing:-.5px}
+.logo span{color:#c59622!important}
+nav{background:#102746;border-top:0}
+nav button{background:#102746;color:#fff}
+nav button:hover,nav button:focus{background:#193b63;color:#f0c85d}
+.primary,.search-box>button{background:#d5a52b!important;color:#102746!important;border:0!important;font-weight:800}
+.primary:hover,.search-box>button:hover{background:#bd8d1e!important}
+.secondary{border-color:#d5a52b;color:#102746}
+.hero{background:linear-gradient(125deg,#102746 0%,#173c66 62%,#214d75 100%);color:#fff;border-radius:18px;box-shadow:0 12px 30px rgba(9,27,50,.16)}
+.hero h1,.hero p,.hero .eyebrow,.hero-features{color:#fff}
+.hero .eyebrow{color:#f0c85d}
+.hero .secondary{background:#fff;color:#102746}
+.department-sidebar,.account-card,.benefit,.product-card,.section,.modal-content{border-color:#e0e6ef}
+.department-sidebar h3,.section-heading h2{color:#102746}
+.search-box{border:2px solid #d5a52b;border-radius:12px;overflow:hidden}
+.search-box input{border:0;min-width:0}
+.search-results{border:1px solid #e1e6ee}
+.search-result:hover{background:#fff8e6}
+.product-card:hover{border-color:#d5a52b;box-shadow:0 10px 26px rgba(9,27,50,.12)}
+.tag{background:#fff4d6;color:#76550b}
+.notice-card{padding:14px 16px;border:1px solid #e6cf8c;background:#fff9e9;border-radius:12px;margin:12px 0}
+.notice-card b{color:#102746}
+footer{background:#0b203a!important;color:#e8eef7!important}
+footer a,footer button{color:#f0c85d!important}
+@media(max-width:700px){.contact-icon small{display:none}.hero{border-radius:12px}.header-main{gap:10px}.search-box{width:100%}}
+
+/* Premium, consistent icon and modal treatment */
+.header-actions button{color:#193451;min-width:48px;border-radius:10px;transition:background .18s,color .18s}
+.header-actions button:hover{background:#f2f5f9;color:#9a7117}
+.header-actions button .ui-icon{display:block;width:23px;height:23px;margin:0 auto 4px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.contact-icon{color:#193451!important}
+.contact-icon .ui-icon{width:22px;height:22px}
+.nav-inner button{font-weight:600;letter-spacing:.05px}
+.department-card{min-height:104px;border-radius:13px;transition:transform .18s,box-shadow .18s,border-color .18s}
+.department-card:hover{transform:translateY(-2px)}
+.department-card .emoji{font-size:25px}
+.modal{padding:12px;backdrop-filter:blur(3px)}
+.modal-card{width:min(540px,100%);max-height:min(84vh,760px);border:1px solid #e5eaf1;border-radius:20px;box-shadow:0 24px 80px rgba(7,22,42,.25)}
+.modal-head{padding:17px 20px}
+.modal-head h2{font-size:19px;font-weight:800;letter-spacing:-.25px}
+.modal-head button{width:36px;height:36px;background:#f1f4f8;color:#193451;font-size:23px;line-height:1}
+.modal-body{padding:20px}
+.contact-intro{font-size:14px;line-height:1.6;color:#536276;margin:0 0 14px}
+.contact-list{display:grid;gap:9px}
+.contact-row{display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px;align-items:center;padding:12px;border:1px solid #e5eaf1;border-radius:12px;text-decoration:none;color:#193451;background:#fff;min-width:0}
+.contact-row:hover{border-color:#d5a52b;background:#fffdf7}
+.contact-row .contact-symbol{width:38px;height:38px;display:grid;place-items:center;border-radius:10px;background:#f2f5f9;color:#193451}
+.contact-row .contact-symbol svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.contact-row strong{display:block;font-size:13px;margin-bottom:3px}
+.contact-row small{display:block;color:#64748b;font-size:12px;overflow-wrap:anywhere}
+.contact-security{margin:14px 0 0;padding:11px 12px;background:#f6f8fb;border-radius:10px;color:#64748b;font-size:12px;line-height:1.55}
+.product-info .product-description{font-size:12px}
+.product-info .price{font-size:17px}
+.product-card{border-radius:14px}
+.product-image{background:#f1f4f7}
+@media(max-width:760px){.modal{align-items:flex-end;padding:8px}.modal-card{width:100%;max-height:82vh;border-radius:20px 20px 14px 14px}.modal-body{padding:16px}.header-actions{gap:2px}.header-actions button{min-width:42px;padding:6px 4px}.header-actions button .ui-icon{width:21px;height:21px}}
+
+
+
+
+.category-mark,.category-mark-sm{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;background:#f5f0e3;color:#9a7624;border:1px solid #eadfbe;font-weight:800;border-radius:9px;letter-spacing:0}
+.category-mark{width:42px;height:42px;font-size:17px;margin-bottom:9px}
+.category-mark-sm{width:25px;height:25px;font-size:11px;margin-right:7px;border-radius:7px;vertical-align:middle}
+
+/* Professional Super Admin workspace */
+.admin-nav-button{display:flex!important;align-items:center;gap:7px;color:#9a741d!important;font-weight:700!important;border:1px solid #e7d7ad!important;border-radius:8px!important;background:#fffaf0!important}
+.admin-nav-button[hidden]{display:none!important}
+.admin-workspace{display:grid;grid-template-columns:205px minmax(0,1fr);gap:18px;min-height:430px}
+.admin-side{background:#102744;border-radius:12px;padding:14px;color:#fff;align-self:start}
+.admin-side .admin-brand{font-size:11px;letter-spacing:1.4px;color:#d9b85e;font-weight:800;padding:8px 9px 16px}
+.admin-side button{width:100%;display:flex;align-items:center;gap:10px;padding:11px 10px;border:0;border-radius:7px;background:transparent;color:#e7edf5;text-align:left;font-size:13px;margin:2px 0}
+.admin-side button.active,.admin-side button:hover{background:#243e5f;color:#fff}
+.admin-main{min-width:0}
+.admin-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+.admin-heading h3{margin:0 0 5px;color:#102744;font-size:21px}
+.admin-heading p{margin:0;color:#748094;font-size:12px}
+.admin-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 18px}
+.admin-stat{border:1px solid #e8edf2;border-radius:10px;background:#fff;padding:14px}
+.admin-stat small{display:block;color:#748094;font-size:11px;margin-bottom:8px}
+.admin-stat strong{font-size:23px;color:#102744}
+.admin-table-wrap{overflow:auto;border:1px solid #e8edf2;border-radius:10px;background:#fff}
+.admin-table{width:100%;border-collapse:collapse;font-size:12px;min-width:620px}
+.admin-table th,.admin-table td{padding:11px 12px;border-bottom:1px solid #edf0f4;text-align:left;vertical-align:middle}
+.admin-table th{background:#f7f9fb;color:#627086;font-size:10px;text-transform:uppercase;letter-spacing:.5px}
+.admin-table tr:last-child td{border-bottom:0}
+.admin-pill{display:inline-flex;padding:4px 8px;border-radius:30px;background:#eef3f8;color:#39516d;font-size:10px;font-weight:700}
+.admin-pill.good{background:#e9f6ef;color:#237448}.admin-pill.warn{background:#fff5df;color:#8a6517}
+.admin-actions{display:flex;gap:6px;flex-wrap:wrap}
+.admin-actions button,.admin-small-btn{border:1px solid #dfe5ec;background:#fff;border-radius:6px;padding:6px 9px;font-size:11px;color:#243b57}
+.admin-actions button:hover,.admin-small-btn:hover{border-color:#c49a32;color:#8b6b1d}
+.admin-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.admin-form label{display:block;font-size:12px;color:#586579;font-weight:700}
+.admin-form input,.admin-form select,.admin-form textarea{width:100%;margin-top:5px;border:1px solid #dce3ea;border-radius:7px;padding:10px;background:#fff;color:#243247}
+.admin-form .wide{grid-column:1/-1}
+.admin-note{border:1px solid #e9dfc5;background:#fffbf1;border-radius:8px;padding:11px;color:#6c5b31;font-size:12px;line-height:1.5;margin:12px 0}
+.admin-empty{padding:28px;text-align:center;color:#758195}
+@media(max-width:760px){.admin-workspace{grid-template-columns:1fr}.admin-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}.admin-side .admin-brand{grid-column:1/-1}.admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-form{grid-template-columns:1fr}.admin-form .wide{grid-column:auto}.admin-heading{flex-direction:column}}
+
+</style>
+<style>
+
+/* Photo-led department tiles: consistent Alibaba-inspired visual treatment */
+.departments-grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:14px}
+.department-card{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;overflow:hidden;min-height:150px;padding:0;border:1px solid #e4e9f0;border-radius:13px;text-align:left;transition:transform .18s,box-shadow .18s,border-color .18s}
+.department-card:hover{transform:translateY(-3px);border-color:#c49a32;box-shadow:0 9px 24px rgba(16,39,68,.12)}
+.department-card .department-photo{display:block;width:100%;height:102px;object-fit:cover;background:linear-gradient(135deg,#e8edf3,#d8e1ec)}
+.department-card strong{display:flex;align-items:center;min-height:43px;padding:9px 10px;color:#20364f;font-size:12px;line-height:1.35}
+#sidebarDepartments button{display:flex;align-items:center;gap:9px;text-align:left}
+#sidebarDepartments .department-thumb{width:31px;height:31px;flex:0 0 31px;object-fit:cover;border-radius:7px;background:#edf1f5}
+.department-list-photo{width:54px;height:48px;object-fit:cover;border-radius:9px;flex:0 0 54px;background:#edf1f5}
+@media(max-width:760px){.departments-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.department-card{min-height:132px}.department-card .department-photo{height:83px}.department-card strong{font-size:11px;padding:8px}}
+@media(max-width:380px){.departments-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+</style>
+<style>
+body.og-panel-open{overflow:hidden;overscroll-behavior:none}
+#modal{overscroll-behavior:contain;isolation:isolate}
+#modal .modal-card{display:flex;flex-direction:column;overflow:hidden;max-height:min(86dvh,760px);animation:ogPanelIn .2s ease-out}
+#modal .modal-head{position:relative;flex:none}
+#modal .modal-body{overflow:auto;overscroll-behavior:contain;min-height:0;-webkit-overflow-scrolling:touch}
+@keyframes ogPanelIn{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+@media(max-width:760px){#modal{align-items:flex-end;padding:8px}#modal .modal-card{max-height:88dvh;width:100%;border-radius:20px 20px 12px 12px}}
+@media(prefers-reduced-motion:reduce){#modal .modal-card{animation:none}}
+</style></head>
+
+<body>
+
+<!-- TOP INTERNATIONAL BAR -->
+
+<div class="topbar">
+ <div class="container topbar-inner">
+  <span>OWINO GLOBAL <span class="topbar-separator">·</span> The World in One Marketplace</span>
+  <div class="top-actions">
+   <select id="currencySelect" onchange="openAuth('currency')" aria-label="Display currency"></select>
+  </div>
+ </div>
+</div>
+
+<header>
+
+<div class="container header-main">
+
+ <button class="logo"
+ onclick="openAuth('home')">
+ OWINO<span> GLOBAL</span>
+ </button>
+
+ <div class="search-area">
+
+  <div class="search-box">
+
+   <input
+   id="globalSearch"
+   type="text"
+   autocomplete="off"
+   placeholder="Search anything worldwide: products, food, jobs, rentals, services, businesses..."
+   oninput="liveSearch(this.value)"
+   onkeydown="searchKeyboard(event)">
+
+   <button onclick="openAuth('search')">
+    Search
+   </button>
+
+  </div>
+
+  <div id="searchResults"
+  class="search-results"
+  hidden></div>
+
+ </div>
+
+ <div class="header-actions">
+
+  <button onclick="openAuth('profile')">
+   <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.8-3.5 3.3-5.3 7.5-5.3s6.7 1.8 7.5 5.3"/></svg>
+   <small id="accountLabel">Sign in</small>
+  </button>
+
+  <button onclick="openAuth('notifications')">
+   <span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg> <b id="notificationCount"
+   class="counter">0</b></span>
+   Alerts
+  </button>
+
+  <button onclick="openAuth('saved')">
+   <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.7 4.7 0 0 1 12 6.1a4.7 4.7 0 0 1 8.8 2.7Z"/></svg>
+   Saved
+  </button>
+
+  <button onclick="openAuth('cart')">
+   <span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg> <b id="cartCount"
+   class="counter">0</b></span>
+   Cart
+  </button>
+
+  <button class="contact-icon" aria-label="Contact OWINO GLOBAL" title="Contact OWINO GLOBAL" onclick="openAuth('contact')">
+   <span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.8a15 15 0 0 0 5.7 5.7L16 13l5 2v4c0 1.1-.9 2-2 2C10 21 3 14 3 5c0-1.1.9-2 2-2Z"/></svg></span><small>Contact</small>
+  </button>
+
+ </div>
+
+</div>
+
+<nav>
+ <div class="container nav-inner">
+
+  <button onclick="openAuth('departments')">
+   All categories
+  </button>
+
+  <button onclick="openAuth('marketplace')">
+   Marketplace
+  </button>
+
+  <button onclick="openAuth('wholesale')">
+   Wholesale
+  </button>
+
+  <button onclick="openAuth('manufacturers')">
+   Manufacturers
+  </button>
+
+  <button onclick="openAuth('services')">
+   Services
+  </button>
+
+  <button onclick="openAuth('business')">
+   Sell
+  </button>
+
+  <button onclick="openAuth('subscriptions')">
+   Subscriptions
+  </button>
+
+  <button onclick="openAuth('profile')">
+   My account
+  </button>
+
+  <button id="adminNavBtn" class="admin-nav-button" hidden onclick="openAuth('admin')">
+   <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4Z"/><path d="m9 12 2 2 4-4"/></svg>
+   Super Admin
+  </button>
+
+ </div>
+</nav>
+
+</header>
+
+<main class="container">
+
+<!-- HERO -->
+
+<div class="hero-layout">
+
+ <aside class="department-sidebar">
+
+  <h3>All departments</h3>
+
+  <div id="sidebarDepartments"></div>
+
+  <button onclick="openAuth('departments')">
+   View all departments →
+  </button>
+
+ </aside>
+
+ <section class="hero">
+
+  <div class="eyebrow">
+   INTERNATIONAL BUSINESS MARKETPLACE
+  </div>
+
+  <h1>
+   The world in one marketplace.
+  </h1>
+
+  <p>
+   Discover products, connect with verified suppliers, find manufacturers, grow your business and reach customers across countries and industries.
+  </p>
+
+  <div class="hero-buttons">
+
+   <button class="primary"
+   onclick="openAuth('explore')">
+    Explore marketplace
+   </button>
+
+   <button class="secondary"
+   onclick="openAuth('business')">
+    Register your business
+   </button>
+
+  </div>
+
+  <div class="hero-features">
+
+   <span>🌍 Global trade</span>
+
+   <span>🏭 Manufacturers</span>
+
+   <span>📦 Wholesale</span>
+
+   <span>🚚 Logistics</span>
+
+  </div>
+
+ </section>
+
+ <aside class="account-card">
+
+  <div id="heroAvatar" class="avatar">👤</div>
+
+  <h3 id="welcomeName">Welcome to OWINO</h3>
+
+  <p id="welcomeText">
+   One account for international shopping,
+   selling and business.
+  </p>
+
+  <button class="primary"
+  onclick="openAuth('signup')">
+   Join free
+  </button>
+
+  <button class="secondary"
+  onclick="openAuth('login')">
+   Sign in
+  </button>
+
+  <div class="account-links">
+
+   <button onclick="openAuth('profile')">
+    👤 My profile
+   </button>
+
+   <button onclick="openAuth('business')">
+    🏪 Business centre
+   </button>
+
+   <button onclick="openAuth('subscriptions')">
+    💎 My subscriptions
+   </button>
+
+   <button onclick="openAuth('notifications')">
+    🔔 Notifications
+   </button>
+
+  </div>
+
+ </aside>
+
+</div>
+
+<!-- BENEFITS -->
+
+<section class="section benefits">
+
+ <div class="benefit">
+  <b>🌍 International marketplace</b>
+  <small>Connect across countries and industries.</small>
+ </div>
+
+ <div class="benefit">
+  <b>🏭 Source from suppliers</b>
+  <small>Discover businesses and wholesale products.</small>
+ </div>
+
+ <div class="benefit">
+  <b>📦 Retail and wholesale</b>
+  <small>Shop individual items or bulk quantities.</small>
+ </div>
+
+ <div class="benefit">
+  <b>🏪 Grow your business</b>
+  <small>Create a business presence and publish listings.</small>
+ </div>
+
+</section>
+
+<!-- DEPARTMENTS -->
+
+<section class="section" id="departmentSection">
+
+ <div class="section-heading">
+  <h2>Explore business departments</h2>
+
+  <button onclick="openAuth('departments')">
+   All categories →
+  </button>
+ </div>
+
+ <div class="departments-grid"
+ id="departmentsGrid"></div>
+
+</section>
+
+<!-- MARKETPLACE -->
+
+<section class="section" id="marketplaceSection">
+
+ <div class="section-heading">
+  <h2>Discover products & services</h2>
+
+  <button onclick="openAuth('marketplace')">
+   View marketplace →
+  </button>
+ </div>
+
+ <div class="filters">
+
+  <button class="selected"
+  onclick="openAuth('filter','all')">
+   All
+  </button>
+
+  <button onclick="openAuth('filter','wholesale')">
+   Wholesale
+  </button>
+
+  <button onclick="openAuth('filter','retail')">
+   Retail
+  </button>
+
+  <button onclick="openAuth('filter','verified')">
+   Verified
+  </button>
+
+  <select id="sortSelect"
+  onchange="openAuth('sort')">
+
+   <option value="newest">Newest</option>
+
+   <option value="low">Price: low to high</option>
+
+   <option value="high">Price: high to low</option>
+
+   <option value="name">Name A–Z</option>
+
+  </select>
+
+ </div>
+
+ <div id="productsGrid" class="products">
+
+  <div class="empty">
+   Loading marketplace...
+  </div>
+
+ </div>
+
+</section>
+
+<!-- BUSINESS -->
+
+<section class="section business-banner">
+
+ <div>
+
+  <h2>Take your business worldwide.</h2>
+
+  <p>
+   Whether you are a farmer, manufacturer, retailer,
+   transporter, restaurant, hotel or service provider,
+   build your presence on OWINO GLOBAL.
+  </p>
+
+ </div>
+
+ <div class="banner-buttons">
+
+  <button class="primary"
+  onclick="openAuth('business')">
+   Register business
+  </button>
+
+  <button class="secondary"
+  onclick="openAuth('subscriptions')">
+   My subscriptions
+  </button>
+
+ </div>
+
+</section>
+
+<!-- SUBSCRIPTIONS -->
+
+<section class="section">
+
+ <div class="section-heading">
+
+  <h2>Business membership</h2>
+
+  <button onclick="openAuth('subscriptions')">
+   Manage subscriptions →
+  </button>
+
+ </div>
+
+ <div class="plans">
+
+  <article class="plan">
+
+   <h3>Buyer</h3>
+
+   <p>Free browsing</p>
+
+   <ul>
+    <li>Search marketplace</li>
+    <li>Save products</li>
+    <li>Build a shopping cart</li>
+   </ul>
+
+   <button class="secondary"
+   onclick="openAuth('signup')">
+    Create account
+   </button>
+
+  </article>
+
+  <article class="plan">
+
+   <h3>Seller</h3>
+
+   <p>Business subscription</p>
+
+   <ul>
+    <li>Register business</li>
+    <li>Publish eligible listings</li>
+    <li>Manage business profile</li>
+   </ul>
+
+   <button class="primary"
+   onclick="openAuth('subscriptions')">
+    View subscription
+   </button>
+
+  </article>
+
+  <article class="plan">
+
+   <h3>Wholesale supplier</h3>
+
+   <p>Business subscription</p>
+
+   <ul>
+    <li>Wholesale listings</li>
+    <li>Bulk pricing</li>
+    <li>Business visibility</li>
+   </ul>
+
+   <button class="primary"
+   onclick="openAuth('subscriptions')">
+    Explore membership
+   </button>
+
+  </article>
+
+  <article class="plan">
+
+   <h3>Manufacturer</h3>
+
+   <p>Business subscription</p>
+
+   <ul>
+    <li>Manufacturing business profile</li>
+    <li>Product discovery</li>
+    <li>International reach</li>
+   </ul>
+
+   <button class="primary"
+   onclick="openAuth('subscriptions')">
+    Explore membership
+   </button>
+
+  </article>
+
+ </div>
+
+</section>
+
+</main>
+
+<!-- FOOTER -->
+
+<footer>
+
+ <div class="container">
+
+  <div class="footer-grid">
+
+   <div>
+
+    <div class="logo">
+     OWINO<span> GLOBAL</span>
+    </div>
+
+    <p>The World in One Marketplace.</p>
+
+    <p>
+     Connecting people, products,
+     businesses and opportunities worldwide.
+    </p>
+
+    <p>☎ 0745666104</p>
+
+   </div>
+
+   <div>
+
+    <h4>Marketplace</h4>
+
+    <button onclick="openAuth('marketplace')">
+     Products
+    </button>
+
+    <button onclick="openAuth('wholesale')">
+     Wholesale
+    </button>
+
+    <button onclick="openAuth('manufacturers')">
+     Manufacturers
+    </button>
+
+    <button onclick="openAuth('departments')">
+     Departments
+    </button>
+
+   </div>
+
+   <div>
+
+    <h4>Business</h4>
+
+    <button onclick="openAuth('business')">
+     Register business
+    </button>
+
+    <button onclick="openAuth('publish')">
+     Add listing
+    </button>
+
+    <button onclick="openAuth('subscriptions')">
+     Subscriptions
+    </button>
+
+    <button onclick="openAuth('profile')">
+     Business profile
+    </button>
+
+   </div>
+
+   <div>
+
+    <h4>Support</h4>
+
+    <button onclick="openAuth('help')">
+     Help centre
+    </button>
+
+    <button onclick="openAuth('notifications')">
+     Notifications
+    </button>
+
+    <button onclick="openAuth('cart')">
+     Shopping cart
+    </button>
+
+    <button onclick="openAuth('logout')">
+     Sign out
+    </button>
+
+   </div>
+
+  </div>
+
+  <div class="footer-bottom">
+   © <span id="year"></span> OWINO GLOBAL.
+   All rights reserved.
+  </div>
+
+ </div>
+
+</footer>
+
+<!-- MOBILE NAVIGATION -->
+
+<div class="mobile-nav">
+
+ <button onclick="openAuth('home')">
+  <span>🏠</span>Home
+ </button>
+
+ <button onclick="openAuth('departments')">
+  <span>☰</span>Categories
+ </button>
+
+ <button onclick="openAuth('business')">
+  <span>🏪</span>Business
+ </button>
+
+ <button onclick="openAuth('cart')">
+  <span>🛒</span>Cart
+ </button>
+
+ <button onclick="openAuth('profile')">
+  <span>👤</span>Account
+ </button>
+
+</div>
+
+<!-- UNIVERSAL POPUP -->
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+
+ <div class="modal-card">
+
+  <div class="modal-head">
+
+   <h2 id="modalTitle">OWINO GLOBAL</h2>
+
+   <button onclick="openAuth('close')"
+   aria-label="Close">
+    ×
+   </button>
+
+  </div>
+
+  <div id="modalBody" class="modal-body"></div>
+
+ </div>
+
+</div>
+
+<div id="toast" role="status"></div>
+<script>document.addEventListener("DOMContentLoaded",()=>{const m=document.getElementById("modal");m.addEventListener("click",e=>{if(e.target===m)closeModal()});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&m.classList.contains("open")){e.preventDefault();closeModal()}if(e.key==="Tab"&&m.classList.contains("open")){const f=[...m.querySelectorAll("button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex=-1])")].filter(x=>x.getClientRects().length);if(!f.length)return;const first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}})});</script>
+
+<script>
+
+/* =====================================================
+   1. SUPABASE CONFIGURATION
+   Browser-safe publishable key only. Never put a secret/service-role key here.
+===================================================== */
+
+const SUPABASE_URL =
+'https://jaisfgmikxeeiqnaepan.supabase.co';
+
+const SUPABASE_ANON_KEY =
+'sb_publishable__sKs4zgBRourNCDTNoDdGg_g1h7c9jn';
+
+let db = null;
+
+if(
+ window.supabase &&
+ SUPABASE_URL.startsWith('https://') &&
+ SUPABASE_ANON_KEY.startsWith('sb_publishable_')
+){
+ db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+ );
+}
+
+/* =====================================================
+   2. APPLICATION STATE
+===================================================== */
+
+const state = {
+ user:null,
+ profile:null,
+ isAdmin:false,
+ products:[],
+ categories:[],
+ businesses:[],
+ filter:'all',
+ sort:'newest',
+ search:'',
+ currency:localStorage.getItem('og_currency') || 'USD',
+ country:'',
+ pendingAction:null,
+ pendingPayload:null,
+ searchTimer:null,
+ searchVersion:0
+};
+
+const $ = id => document.getElementById(id);
+
+const escapeHTML = value =>
+ String(value ?? '').replace(
+  /[&<>"']/g,
+  char => ({
+   '&':'&amp;',
+   '<':'&lt;',
+   '>':'&gt;',
+   '"':'&quot;',
+   "'":'&#39;'
+  })[char]
+ );
+
+function safeImage(value){
+ try{
+  const url = new URL(value);
+  if(['https:','http:'].includes(url.protocol)){
+   return url.href;
+  }
+ }catch(error){}
+ return '';
+}
+
+function imageHTML(url,alt='Product'){
+ const safe = safeImage(url);
+
+ if(!safe){
+  return '<div class="product-image" style="display:grid;place-items:center;font-size:45px">📦</div>';
+ }
+
+ return `<img class="product-image"
+ src="${escapeHTML(safe)}"
+ alt="${escapeHTML(alt)}"
+ loading="lazy">`;
+}
+
+function notify(message){
+ $('toast').textContent = message;
+ $('toast').style.display = 'block';
+
+ clearTimeout(window.ogToastTimer);
+
+ window.ogToastTimer = setTimeout(()=>{
+  $('toast').style.display = 'none';
+ },3500);
+}
+
+let panelEpoch=0;
+let panelFocus=null;
+function show(title,content,token=panelEpoch){
+ if(token!==panelEpoch)return;
+ const modal=$('modal');
+ if(!modal.classList.contains('open')) panelFocus=document.activeElement;
+ $('modalTitle').textContent = title;
+ $('modalBody').innerHTML = content;
+ $('modal').classList.add('open');
+ $('modal').setAttribute('aria-hidden','false');
+ document.body.classList.add('og-panel-open');
+ $('modalBody').scrollTop=0;
+ requestAnimationFrame(()=>{ if(token===panelEpoch) $('modal').querySelector('.modal-head button')?.focus({preventScroll:true}); });
+}
+
+function closeModal(){
+ panelEpoch++;
+ $('modal').classList.remove('open');
+ $('modal').setAttribute('aria-hidden','true');
+ $('modalBody').innerHTML='';
+ document.body.classList.remove('og-panel-open');
+ panelFocus?.focus?.({preventScroll:true});
+ panelFocus=null;
+}
+
+function requireDB(){
+ if(!db){
+  throw new Error(
+   'Supabase is not configured. Add your project URL and public anon key.'
+  );
+ }
+ return db;
+}
+
+function errorMessage(error){
+ return error?.message || 'Something went wrong.';
+}
+
+function scrollToSection(id){
+ document.getElementById(id)?.scrollIntoView({
+  behavior:'smooth',
+  block:'start'
+ });
+}
+
+/* =====================================================
+   3. INTERNATIONAL BUSINESS DEPARTMENTS
+===================================================== */
+
+const departments = [
+
+ ['electronics','📱','Electronics',[
+  'Mobile phones','Computers','Laptops','Tablets',
+  'Audio equipment','Televisions','Cameras',
+  'Smart watches','Gaming','Electronic components'
+ ]],
+
+ ['fashion','👕','Fashion & apparel',[
+  'Men clothing','Women clothing','Children clothing',
+  'Shoes','Bags','Jewellery','Watches','Textiles'
+ ]],
+
+ ['machinery','⚙️','Industrial machinery',[
+  'Manufacturing machinery','Food processing',
+  'Packaging machines','Construction machines',
+  'Agricultural machinery','Generators','Industrial tools'
+ ]],
+
+ ['agriculture','🌾','Agriculture',[
+  'Seeds','Fertilizers','Fresh produce','Grains',
+  'Livestock','Poultry','Animal feeds','Farm equipment'
+ ]],
+
+ ['food','🍔','Food & beverages',[
+  'Groceries','Fresh food','Restaurant food',
+  'Catering','Drinks','Food ingredients','Wholesale food'
+ ]],
+
+ ['home','🛋️','Home & furniture',[
+  'Furniture','Kitchenware','Home décor','Bedding',
+  'Lighting','Storage','Household appliances'
+ ]],
+
+ ['construction','🏗️','Construction',[
+  'Cement','Steel','Timber','Tiles','Plumbing',
+  'Electrical materials','Paint','Hardware','Tools'
+ ]],
+
+ ['vehicles','🚗','Vehicles & transport',[
+  'Cars','Trucks','Motorcycles','Bicycles',
+  'Spare parts','Tyres','Vehicle accessories'
+ ]],
+
+ ['beauty','💄','Beauty & personal care',[
+  'Skincare','Cosmetics','Hair products',
+  'Perfumes','Personal hygiene','Beauty equipment'
+ ]],
+
+ ['health','🏥','Medical & healthcare',[
+  'Medical equipment','Hospital supplies',
+  'Laboratory equipment','Wellness','First aid'
+ ]],
+
+ ['packaging','📦','Packaging & printing',[
+  'Boxes','Bottles','Labels','Bags',
+  'Containers','Printing services','Wrapping materials'
+ ]],
+
+ ['energy','☀️','Energy & electrical',[
+  'Solar panels','Batteries','Inverters',
+  'Electrical cables','Power equipment','Lighting'
+ ]],
+
+ ['logistics','🚚','Logistics & shipping',[
+  'Freight','Cargo','Delivery','Warehousing',
+  'Customs support','Transport services','Moving services'
+ ]],
+
+ ['education','🎓','Education & training',[
+  'Schools','Colleges','Training centres',
+  'Online courses','Tutoring','Learning materials'
+ ]],
+
+ ['hospitality','🏨','Hotels & hospitality',[
+  'Hotels','Accommodation','Restaurants',
+  'Event venues','Tourism','Catering'
+ ]],
+
+ ['property','🏠','Real estate & property',[
+  'Houses','Apartments','Commercial property',
+  'Land','Rentals','Property management'
+ ]],
+
+ ['services','🛠️','Professional services',[
+  'Business consulting','Marketing','Design',
+  'Software','Accounting','Cleaning','Repairs'
+ ]],
+
+ ['sports','⚽','Sports & entertainment',[
+  'Sports equipment','Fitness','Outdoor products',
+  'Games','Musical instruments','Entertainment'
+ ]],
+
+ ['office','📚','Office & school supplies',[
+  'Stationery','Printers','Office furniture',
+  'Computers','Paper','School supplies'
+ ]],
+
+ ['chemicals','🧪','Chemicals & raw materials',[
+  'Industrial materials','Plastics','Rubber',
+  'Metals','Paper','Textiles','Commercial raw materials'
+ ]],
+
+ ['telecom','📡','Telecommunications',[
+  'Networking','Internet equipment',
+  'Communication devices','Cables','Accessories'
+ ]],
+
+ ['security','🔒','Security & safety',[
+  'CCTV','Access control','Safety equipment',
+  'Protective clothing','Commercial security services'
+ ]],
+
+ ['environment','♻️','Environment & recycling',[
+  'Recycling services','Waste management',
+  'Reusable materials','Water treatment','Environmental services'
+ ]],
+
+ ['arts','🎨','Arts, gifts & crafts',[
+  'Handmade products','Gifts','Craft supplies','Artwork','Decorations','Souvenirs'
+ ]],
+ ['jobs','💼','Jobs & recruitment',['Full-time jobs','Part-time jobs','Remote jobs','Internships','Apprenticeships','Domestic work','Construction jobs','Technology jobs','Healthcare jobs','Recruitment agencies']],
+ ['rentals','🔑','Rentals & leasing',['House rentals','Apartment rentals','Office rentals','Shop rentals','Car hire','Truck hire','Equipment hire','Furniture hire','Holiday rentals','Event equipment']],
+ ['restaurants','🍽️','Restaurants & catering',['Restaurants','Cafes','Takeaway','Food delivery','Catering','Bakeries','Butcheries','Seafood','Fresh produce','Food wholesalers']],
+ ['travel','✈️','Travel & tourism',['Flights','Tours','Safaris','Car hire','Travel agents','Tour guides','Holiday packages','Cruises','Airport transfers','Travel insurance']],
+ ['events','🎪','Events & weddings',['Wedding venues','Event planning','Photography','Videography','Catering services','Decorations','Sound and lighting','Tents and chairs','Entertainment','Conference services']],
+ ['pets','🐾','Pets & animal care',['Pet food','Pet accessories','Veterinary services','Pet grooming','Pet boarding','Livestock services','Poultry supplies','Aquaculture','Animal shelters','Pet adoption']],
+ ['baby','🍼','Baby & maternity',['Baby clothing','Prams and strollers','Car seats','Baby food','Toys','Maternity wear','Nursery furniture','Diapers','Feeding supplies','Baby care']],
+ ['books','📖','Books & media',['Books','E-books','Magazines','Newspapers','Educational publishing','Office printing','Music','Movies','Digital media','Publishing services']],
+ ['finance','💳','Finance & insurance',['Accounting services','Bookkeeping','Insurance agencies','Microfinance services','Business funding information','Tax services','Auditing','Payment services','Financial consulting','Remittance services']],
+ ['automotive','🛞','Automotive services',['Vehicle repair','Car wash','Tyre services','Auto detailing','Vehicle inspection','Towing','Car dealerships','Motorcycle repair','Spare parts dealers','Fleet management']],
+ ['beautyservices','💇','Beauty & wellness services',['Barbers','Hair salons','Nail salons','Spas','Massage services','Fitness trainers','Yoga studios','Personal care','Makeup artists','Wellness centres']],
+ ['legal','⚖️','Legal & compliance',['Law firms','Legal consultation','Company registration','Trademark services','Immigration assistance','Notary services','Compliance consulting','Mediation','Intellectual property','Document services']],
+ ['itservices','💻','Technology & digital services',['Web development','Mobile apps','IT support','Cloud services','Cybersecurity','Data services','AI services','Software licensing','Digital marketing','Technical training']],
+ ['manufacturing','🏭','Manufacturing & factories',['Contract manufacturing','Textile factories','Food factories','Metal fabrication','Plastic manufacturing','Furniture factories','Packaging factories','Assembly services','OEM suppliers','Industrial production']],
+ ['water','💧','Water & sanitation',['Bottled water','Water delivery','Water tanks','Water filters','Pumps','Water treatment','Sanitation services','Irrigation','Borehole services','Plumbing services']],
+ ['agencies','🤝','Agents & business opportunities',['Distributors','Import agents','Export agents','Franchise opportunities','Sales representatives','Commission agents','Sourcing agents','Business partnerships','Tender opportunities','Trade consultants']],
+ ['community','🌐','Community & local services',['Cleaning','Laundry','Home repairs','Gardening','Pest control','Childcare','Elder care','Moving services','Local delivery','Community organisations']]
+];
+
+// Real category photography from Unsplash. Images are illustrative category imagery;
+// actual seller product photos remain attached to each live listing.
+const departmentPhotos = {
+ electronics:'photo-1518770660439-4636190af475', fashion:'photo-1483985988355-763728e1935b',
+ machinery:'photo-1581092160562-40aa08e78837', agriculture:'photo-1500382017468-9049fed747ef',
+ food:'photo-1542838132-92c53300491e', home:'photo-1600210492486-724fe5c67fb0',
+ construction:'photo-1504307651254-35680f356dfd', vehicles:'photo-1492144534655-ae79c964c9d7',
+ beauty:'photo-1596462502278-27bfdc403348', health:'photo-1576091160399-112ba8d25d1d',
+ packaging:'photo-1605600659873-d808a13e4d9a', energy:'photo-1509391366360-2e959784a276',
+ logistics:'photo-1586528116311-ad8dd3c8310d', education:'photo-1503676260728-1c00da094a0b',
+ hospitality:'photo-1566073771259-6a8506099945', property:'photo-1600599889964-ae2f4e7a2c1c',
+ services:'photo-1521737711867-e3b97375f902', sports:'photo-1461896836934-ffe607ba8211',
+ office:'photo-1497366754035-f200968a6e72', chemicals:'photo-1532094349884-543bc11b234d',
+ telecom:'photo-1519389950473-47ba0277781c', security:'photo-1557597774-9d273605dfa9',
+ environment:'photo-1470071459604-3b5ec3a7fe05', arts:'photo-1452860606245-08befc0ff44b',
+ jobs:'photo-1521737711867-e3b97375f902', rentals:'photo-1507089947368-19c1da9775ae',
+ restaurants:'photo-1517248135467-4c7edcad34c4', travel:'photo-1464822759023-fed622ff2c3b',
+ events:'photo-1511795409834-ef04bbd61622', pets:'photo-1548199973-03cce0bbc87b',
+ baby:'photo-1519689680058-324335c77eba', books:'photo-1507842217343-583bb7270b66',
+ finance:'photo-1460925895917-afdab827c52f', automotive:'photo-1486262715619-67b85e0b08d3',
+ beautyservices:'photo-1560066984-138dadb4c035', legal:'photo-1589829545856-d10d557cf95f',
+ itservices:'photo-1519389950473-47ba0277781c', manufacturing:'photo-1567789884554-0b844b597180',
+ water:'photo-1530053969600-caed2596d242', agencies:'photo-1521737711867-e3b97375f902',
+ community:'photo-1511632765486-a01980e01a18'
+};
+function departmentPhotoUrl(code){
+ const id=departmentPhotos[code];
+ if(!id || id.includes('placeholder')) return 'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=520&q=80';
+ return `https://images.unsplash.com/${id}?auto=format&fit=crop&w=520&q=82`;
+}
+
+function renderDepartments(){
+
+ $('sidebarDepartments').innerHTML =
+ departments.slice(0,12).map(d=>`
+ <button onclick="openAuth('department','${d[0]}')">
+  <img class="department-thumb" src="${departmentPhotoUrl(d[0])}" alt="" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=120&q=70'">
+  <span>${escapeHTML(d[2])}</span>
+ </button>
+ `).join('');
+
+ $('departmentsGrid').innerHTML =
+ departments.map(d=>`
+ <button class="department-card" onclick="openAuth('department','${d[0]}')">
+  <img class="department-photo" src="${departmentPhotoUrl(d[0])}" alt="${escapeHTML(d[2])}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=520&q=75'">
+  <strong>${escapeHTML(d[2])}</strong>
+ </button>
+ `).join('');
+}
+
+function showDepartments(){
+
+ show('All business departments',
+
+ departments.map(d=>`
+
+ <div class="list-row">
+
+  <img class="department-list-photo" src="${departmentPhotoUrl(d[0])}" alt="" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=160&q=70'">
+
+  <div class="details">
+
+   <b>${escapeHTML(d[2])}</b>
+
+   <small>${d[3].length} example subcategories</small>
+
+  </div>
+
+  <button onclick="openAuth('department','${d[0]}')">
+   Open →
+  </button>
+
+ </div>
+
+ `).join(''));
+}
+
+function showDepartment(code){
+
+ const d = departments.find(x=>x[0]===code);
+
+ if(!d)return;
+
+ show(d[2],
+
+ d[3].map(category=>`
+
+ <div class="list-row">
+
+  <div class="details">
+
+   ${escapeHTML(category)}
+
+  </div>
+
+  <button onclick="openAuth('categorySearch',
+  ${JSON.stringify(category)})">
+
+   Explore →
+  </button>
+
+ </div>
+
+ `).join('')+
+
+ `<button class="primary"
+ onclick="openAuth('categorySearch',
+ ${JSON.stringify(d[2])})">
+ View department marketplace
+ </button>`
+
+ );
+}
+
+/* =====================================================
+   4. COUNTRY AND CURRENCY
+===================================================== */
+
+const currencies = [
+ 'USD','KES','UGX','TZS','RWF','NGN','GHS',
+ 'ZAR','ETB','EGP','EUR','GBP','AED','SAR',
+ 'CNY','INR','JPY','CAD','AUD','BRL'
+];
+
+function setupInternational(){
+
+ let countries = [];
+
+ try{
+
+  const names = new Intl.DisplayNames(
+   ['en'],
+   {type:'region'}
+  );
+
+  for(let a=65;a<=90;a++){
+   for(let b=65;b<=90;b++){
+
+    const code =
+     String.fromCharCode(a)+
+     String.fromCharCode(b);
+
+    const name = names.of(code);
+
+    if(name && name!==code){
+     countries.push({code,name});
+    }
+   }
+  }
+
+  countries.sort((a,b)=>
+   a.name.localeCompare(b.name)
+  );
+
+ }catch(error){
+  countries=[
+   {code:'KE',name:'Kenya'},
+   {code:'UG',name:'Uganda'},
+   {code:'TZ',name:'Tanzania'},
+   {code:'US',name:'United States'},
+   {code:'GB',name:'United Kingdom'}
+  ];
+ }
+
+ $('currencySelect').innerHTML =
+  currencies.map(c=>
+   `<option value="${c}">${c}</option>`
+  ).join('');
+
+ $('currencySelect').value=state.currency;
+}
+
+function money(value,currency='USD'){
+
+ const amount=Number(value);
+
+ if(!Number.isFinite(amount))return 'Contact supplier';
+
+ try{
+  return new Intl.NumberFormat('en',{
+   style:'currency',
+   currency:currency || 'USD',
+   maximumFractionDigits:2
+  }).format(amount);
+ }catch(error){
+  return `${escapeHTML(currency)} ${amount.toFixed(2)}`;
+ }
+}
+
+/* =====================================================
+   5. LIVE SEARCH AND TYPO MATCHING
+===================================================== */
+
+function normalize(value){
+
+ return String(value||'')
+ .toLowerCase()
+ .normalize('NFD')
+ .replace(/[\u0300-\u036f]/g,'')
+ .replace(/[^a-z0-9\s]/g,' ')
+ .replace(/\s+/g,' ')
+ .trim();
+}
+
+function levenshtein(a,b){
+
+ a=normalize(a);
+ b=normalize(b);
+
+ if(!a.length)return b.length;
+ if(!b.length)return a.length;
+
+ if(a.length>100 || b.length>100)return 100;
+
+ let previous=Array.from(
+  {length:b.length+1},
+  (_,i)=>i
+ );
+
+ for(let i=1;i<=a.length;i++){
+
+  const current=[i];
+
+  for(let j=1;j<=b.length;j++){
+
+   current[j]=Math.min(
+    current[j-1]+1,
+    previous[j]+1,
+    previous[j-1]+(
+     a[i-1]===b[j-1]?0:1
+    )
+   );
+  }
+
+  previous=current;
+ }
+
+ return previous[b.length];
+}
+
+function productScore(product,query){
+
+ const q=normalize(query);
+
+ if(!q)return 1;
+
+ const text=normalize([
+  product.name,
+  product.description,
+  product.category,
+  product.kind,
+  product.business,
+  product.location,
+  product.country
+ ].join(' '));
+
+ if(text.includes(q))return 100;
+
+ const words=text.split(' ');
+ const terms=q.split(' ');
+
+ let score=0;
+
+ for(const term of terms){
+
+  if(words.some(w=>w.startsWith(term))){
+   score+=25;
+   continue;
+  }
+
+  const closest=Math.min(
+   ...words.map(w=>levenshtein(w,term))
+  );
+
+  if(closest<=1)score+=18;
+  else if(closest<=2)score+=8;
+ }
+
+ return score;
+}
+
+function liveSearch(value){
+ state.search=value;
+ const version=++state.searchVersion;
+ clearTimeout(state.searchTimer);
+ if(!value.trim()){
+  $('searchResults').hidden=true;
+  renderProducts();
+  return;
+ }
+ showSearchSuggestions(value);
+ renderProducts();
+ state.searchTimer=setTimeout(async()=>{
+  if(!db)return;
+  const safeQuery=String(value).trim().slice(0,80);
+  if(!safeQuery)return;
+  try{
+   // The database search RPC covers all active, approved listing kinds.
+   let result=await db.rpc('og_catalog_search',{
+    p_query:safeQuery,p_kind:'all',p_country:state.country||'',p_limit:100
+   });
+   // Compatibility fallback for projects where the RPC is not installed.
+   if(result.error){
+    const tokens=safeQuery.replace(/[^\p{L}\p{N} ]/gu,' ').split(/\s+/).filter(Boolean).slice(0,5);
+    let query=db.from('og_listings')
+     .select('id,owner_id,kind,name,description,category,business,location,price,unit,image_url,verified,wholesale_price,wholesale_minimum,currency,market_type,country')
+     .eq('active',true).eq('moderation_status','approved');
+    if(state.country) query=query.eq('country',state.country);
+    if(tokens.length){
+     const clauses=tokens.map(t=>`name.ilike.%${t}%,description.ilike.%${t}%,category.ilike.%${t}%,business.ilike.%${t}%,location.ilike.%${t}%,country.ilike.%${t}%`);
+     query=query.or(clauses.join(','));
+    }
+    result=await query.order('created_at',{ascending:false}).limit(100);
+   }
+   if(version!==state.searchVersion)return;
+   if(result.error)throw result.error;
+   const byId=new Map(state.products.map(p=>[p.id,p]));
+   for(const p of (result.data||[])) byId.set(p.id,p);
+   state.products=Array.from(byId.values());
+   showSearchSuggestions(value);
+   renderProducts();
+  }catch(error){
+   console.warn('Live marketplace search:',error.message);
+   // Keep local typo-tolerant results visible if the remote search is unavailable.
+   showSearchSuggestions(value);
+   renderProducts();
+  }
+ },220);
+}
+
+function showSearchSuggestions(query){
+
+ const matches=state.products
+  .map(p=>({
+   product:p,
+   score:productScore(p,query)
+  }))
+  .filter(x=>x.score>0)
+  .sort((a,b)=>b.score-a.score)
+  .slice(0,8);
+
+ $('searchResults').hidden=false;
+
+ if(!matches.length){
+
+  $('searchResults').innerHTML=
+   `<div class="loading">
+   No matching loaded products.
+   </div>`;
+
+  return;
+ }
+
+ $('searchResults').innerHTML=
+  matches.map(({product:p})=>`
+
+  <button class="search-result"
+  onclick="openAuth('product','${escapeHTML(p.id)}')">
+
+   ${safeImage(p.image_url)
+    ? `<img src="${escapeHTML(safeImage(p.image_url))}" alt="">`
+    : '<span>📦</span>'}
+
+   <div>
+
+    <b>${escapeHTML(p.name)}</b>
+
+    <small style="display:block;color:#777">
+     ${escapeHTML(p.business||p.category||'Marketplace')}
+    </small>
+
+   </div>
+
+  </button>
+
+  `).join('');
+}
+
+function searchKeyboard(event){
+
+ if(event.key==='Enter'){
+
+  event.preventDefault();
+
+  $('searchResults').hidden=true;
+
+  openAuth('search');
+ }
+
+ if(event.key==='Escape'){
+  $('searchResults').hidden=true;
+ }
+}
+
+/* =====================================================
+   5B. GLOBAL STARTER CATALOGUE
+   Curated starter catalogue for browsing while seller inventory grows.
+===================================================== */
+const cataloguePhotos = [
+ 'photo-1498049794561-7780e7231661','photo-1523275335684-37898b6baf30','photo-1505740420928-5e560c06d30e',
+ 'photo-1542291026-7eec264c27ff','photo-1523275335684-37898b6baf30','photo-1515886657613-9f3515b0c78f',
+ 'photo-1542291026-7eec264c27ff','photo-1556228578-0d85b1a4d571','photo-1547887538-e3a2f32cb1cc',
+ 'photo-1560343090-f0409e92791a','photo-1501004318641-b39e6451bec6','photo-1542838132-92c53300491e',
+ 'photo-1546549032-9571cd6b27df','photo-1555041469-a586c61ea9bc','photo-1503602642458-232111445657',
+ 'photo-1504307651254-35680f356dfd','photo-1492144534655-ae79c964c9d7','photo-1526170375885-4d8ecf77b99f',
+ 'photo-1524504388940-b1c1722653e1','photo-1576091160399-112ba8d25d1d','photo-1581091226825-a6a2a5aee158',
+ 'photo-1509391366360-2e959784a276','photo-1497366754035-f200968a6e72','photo-1540575467063-178a50c2df87',
+ 'photo-1560472354-b33ff0c44a43','photo-1516321318423-f06f85e504b3','photo-1556761175-b413da4baf72',
+ 'photo-1558618666-fcd25c85cd64','photo-1519682337058-a94d519337bc','photo-1517248135467-4c7edcad34c4'
+];
+const catalogueLocations = ['Nairobi, Kenya','Mombasa, Kenya','Lagos, Nigeria','Accra, Ghana','Johannesburg, South Africa','Cairo, Egypt','Dubai, UAE','Mumbai, India','Shenzhen, China','London, United Kingdom','New York, USA','São Paulo, Brazil'];
+const catalogueNameSets = {
+ electronics:['Smartphone','Laptop computer','Wireless headphones','4K television','Digital camera','Smart watch','Bluetooth speaker','Tablet device','Computer monitor','Power bank'],
+ fashion:['Cotton T-shirt','Casual sneakers','Leather handbag','Denim jacket','Wrist watch','Sportswear set','Travel backpack','Formal shoes','Summer dress','Textile fabric roll'],
+ machinery:['Industrial generator','Packaging machine','Water pump','Electric motor','Welding machine','Air compressor','Food mixer','Workshop drill','Agricultural machine','Factory conveyor'],
+ agriculture:['Fresh maize grain','Certified vegetable seeds','Organic fertilizer','Fresh avocado','Rice wholesale sack','Animal feed','Farm irrigation kit','Fresh tomatoes','Poultry equipment','Greenhouse supplies'],
+ food:['Packaged cooking oil','Rice and grains bundle','Fresh fruit box','Bottled drinking water','Coffee beans','Tea products','Spice assortment','Bakery flour','Canned food carton','Restaurant meal service'],
+ home:['Modern sofa set','Dining table','Kitchen cookware set','Cotton bedding set','LED home lighting','Storage cabinet','Office chair','Ceramic dinnerware','Home décor set','Mattress'],
+ construction:['Cement bags','Steel reinforcement bars','Roofing sheets','Ceramic floor tiles','PVC plumbing pipes','Interior paint','Power tool kit','Timber planks','Bathroom fittings','Safety workwear'],
+ vehicles:['Used passenger vehicle','Commercial pickup truck','Motorcycle','Bicycle','Vehicle tyre','Car battery','Engine spare parts','Vehicle seat covers','Motorcycle helmet','Fleet maintenance service'],
+ beauty:['Skincare starter set','Cosmetic kit','Hair care products','Perfume collection','Personal hygiene pack','Salon hair dryer','Natural body lotion','Makeup brushes','Nail care kit','Beauty salon service'],
+ health:['Digital thermometer','First aid kit','Clinic examination bed','Protective medical gloves','Blood pressure monitor','Laboratory glassware','Wheelchair','Medical uniform','Dental supplies','Healthcare consultation'],
+ packaging:['Corrugated cartons','Reusable glass bottles','Printed product labels','Paper shopping bags','Food containers','Shipping envelopes','Flexible packaging rolls','Gift boxes','Packaging tape carton','Commercial printing service'],
+ energy:['Solar panel module','Solar home kit','Lithium battery pack','Power inverter','Electrical cable roll','LED lighting kit','Solar water pump','Charge controller','Backup power system','Energy installation service'],
+ logistics:['Local parcel delivery','International freight service','Cargo handling','Warehouse storage','Moving service','Customs clearance support','Refrigerated transport','Last-mile delivery','Container transport','Supply chain consulting'],
+ education:['School textbook bundle','Online learning course','Classroom desks','Science lab kit','School uniforms','Language tutoring','Computer training','Early learning toys','Exam preparation course','Professional certification training'],
+ hospitality:['Hotel room booking','Guest house stay','Restaurant catering','Conference venue hire','Tour package','Holiday apartment','Event dining package','Safari accommodation','Hotel linen set','Hospitality management service'],
+ property:['Two-bedroom apartment rental','Family house rental','Office space lease','Retail shop rental','Commercial land listing','Warehouse rental','Holiday villa stay','Property management','Studio apartment rental','Meeting room hire'],
+ services:['Business consulting session','Digital marketing package','Logo design service','Bookkeeping service','Office cleaning','Website development','Professional photography','Home repair service','Translation service','Business plan preparation'],
+ sports:['Football training ball','Fitness dumbbell set','Gym equipment','Running shoes','Camping tent','Bicycle accessories','Sports jersey','Yoga mat','Outdoor adventure kit','Sports coaching'],
+ office:['A4 printing paper carton','Office stationery pack','Laser printer','Executive office desk','School backpack','Filing cabinet','Whiteboard','Computer accessories','Office supplies bundle','Document printing service'],
+ chemicals:['Industrial plastic resin','Rubber sheet roll','Stainless steel stock','Commercial textile roll','Industrial adhesive','Raw material sample pack','Paper stock bundle','Protective coating','Industrial lubricant','Material testing service'],
+ telecom:['Wi-Fi router','Network switch','Fibre optic cable','Business telephone system','Network rack','Ethernet cable carton','Communication antenna','Telecom accessories kit','Internet installation','Network support service'],
+ security:['CCTV camera kit','Access control system','Fire safety equipment','Reflective safety vest','Smoke detector','Security alarm kit','Protective helmet','Safety boots','Workplace safety audit','Security installation service'],
+ environment:['Recycling collection service','Waste sorting bins','Reusable packaging','Water filtration unit','Compost supplies','Water testing service','Solar waste collection','Environmental audit','Rainwater tank','Waste management service'],
+ arts:['Handmade gift set','Original wall artwork','Craft materials kit','Decorative vase','Custom souvenir pack','Handwoven basket','Artisan jewellery','Ceramic pottery','Event decoration','Custom gift printing'],
+ jobs:['Warehouse assistant vacancy','Sales representative vacancy','Remote customer support role','Graduate internship opportunity','Delivery rider opportunity','Accountant vacancy','Software developer vacancy','Hospitality staff vacancy','Construction technician vacancy','Recruitment and placement service'],
+ rentals:['Furnished apartment rental','Office desk rental','Daily car hire','Commercial truck hire','Construction equipment hire','Event tent rental','Holiday home rental','Retail shop lease','Warehouse space rental','Camera equipment rental'],
+ restaurants:['Family restaurant meal','Fresh seafood platter','Bakery pastry box','Office lunch catering','Coffee shop service','Fresh juice pack','Wedding catering package','Grocery delivery basket','Wholesale cooking ingredients','Restaurant table reservation'],
+ travel:['City tour package','Airport transfer service','Safari day trip','Hotel and flight package','Guided heritage tour','Car rental package','Beach holiday stay','Business travel support','Travel planning service','Local tour guide'],
+ events:['Wedding planning package','Event photography','Conference hall rental','Sound system hire','Party decoration set','Corporate catering','Stage and lighting hire','Tent and chair package','Live music booking','Event videography'],
+ pets:['Premium pet food pack','Pet carrier','Veterinary consultation','Pet grooming service','Dog bedding','Poultry feed sack','Aquaculture supplies','Pet toys bundle','Animal health supplies','Pet boarding service'],
+ baby:['Baby clothing bundle','Stroller','Infant car seat','Baby care kit','Educational baby toys','Maternity clothing','Nursery cot','Diaper carton','Baby feeding set','Maternity support service'],
+ books:['Business book collection','School revision books','Children storybook set','E-book bundle','Office printing service','Learning workbook pack','Magazine subscription','Educational publishing','Language learning materials','Book distribution service'],
+ finance:['Bookkeeping package','Tax preparation service','Business insurance consultation','Audit service','Payroll management','Financial planning session','Company accounting support','Insurance brokerage service','Business compliance review','Remittance support service'],
+ automotive:['Vehicle service package','Car wash subscription','Tyre replacement service','Vehicle inspection','Motorcycle repair','Auto detailing package','Vehicle towing service','Fleet maintenance plan','Spare parts bundle','Car dealership listing'],
+ beautyservices:['Barber appointment','Hair salon service','Nail care appointment','Spa treatment','Makeup artist booking','Personal fitness coaching','Massage appointment','Yoga class package','Beauty consultation','Wellness membership'],
+ legal:['Business legal consultation','Company registration support','Trademark filing support','Contract review service','Notary appointment','Immigration document support','Mediation service','Compliance consultation','Intellectual property advice','Legal document preparation'],
+ itservices:['Website development package','Mobile app development','Computer repair service','Cloud hosting setup','Cybersecurity assessment','Data analysis service','AI workflow consulting','IT helpdesk support','Software training','Digital transformation service'],
+ manufacturing:['Custom garment production','Metal fabrication service','Food contract manufacturing','Furniture production','Plastic moulding service','Packaging production','OEM product sourcing','Factory assembly service','Textile production run','Industrial fabrication'],
+ water:['Bottled water carton','Water storage tank','Water filtration system','Water pump','Borehole drilling service','Water delivery subscription','Irrigation equipment','Water testing service','Sanitation installation','Plumbing maintenance'],
+ agencies:['Wholesale distribution partnership','Import sourcing agent','Export documentation service','Regional sales agent','Franchise information listing','Product sourcing service','Commission sales representative','Trade consultancy','Business partnership listing','Distributor application opportunity'],
+ community:['Home cleaning service','Laundry collection','Garden maintenance','Pest control service','Home plumbing repair','Moving assistance','Childcare service listing','Elder support service','Local courier service','Home electrical repair']
+};
+function makeStarterCatalogue(){
+ const out=[]; let n=0;
+ departments.forEach((dept,di)=>{
+  const names=catalogueNameSets[dept[0]]||dept[3].slice(0,10);
+  for(let i=0;i<10;i++){
+   const name=names[i%names.length];
+   const priceBands={electronics:[5,55],fashion:[2,18],machinery:[18,145],agriculture:[1,16],food:[0.5,9],home:[3,48],construction:[1,35],vehicles:[12,160],beauty:[1,18],health:[2,32],packaging:[1,32],energy:[5,90],logistics:[3,48],education:[1,16],hospitality:[3,38],realestate:[12,95],professional:[3,42],sports:[2,28],office:[1,25],chemicals:[2,48],telecom:[3,52],security:[2,48],environment:[1,38],arts:[2,28],jobs:[3,25],rentals:[5,65],restaurants:[1,18],travel:[5,75],events:[3,55],pets:[1,22],baby:[2,28],books:[1,15],finance:[3,38],automotive:[2,48],beautyservices:[3,32],legal:[5,55],itservices:[5,65],manufacturing:[10,110],water:[1,35],agencies:[3,38],community:[2,28]};
+   const band=priceBands[dept[0]]||[3,60];
+   const wholesale=Number((band[0]+(((di*13+i*7)%17)/16)*(band[1]-band[0])).toFixed(2));
+   const retail=Number((wholesale*1.12).toFixed(2));
+   const photoGroups={
+ electronics:['photo-1498049794561-7780e7231661','photo-1511707171634-5f897ff02aa9','photo-1523275335684-37898b6baf30'],
+ fashion:['photo-1515886657613-9f3515b0c78f','photo-1529139574466-a303027c1d8b','photo-1483985988355-763728e1935b'],
+ machinery:['photo-1581091226825-a6a2a5aee158','photo-1581092160562-40aa08e78837','photo-1567789884554-0b844b597180'],
+ agriculture:['photo-1500382017468-9049fed747ef','photo-1500595046743-cd271d694d30','photo-1464226184884-fa280b87c399'],
+ food:['photo-1542838132-92c53300491e','photo-1509440159596-0249088772ff','photo-1547592180-85f173990554'],
+ home:['photo-1555041469-a586c61ea9bc','photo-1503602642458-232111445657','photo-1556911220-e15b29be8c8f'],
+ construction:['photo-1504307651254-35680f356dfd','photo-1503387762-592deb58ef4e','photo-1511818966892-d7d671e672a2'],
+ vehicles:['photo-1492144534655-ae79c964c9d7','photo-1503376780353-7e6692767b70','photo-1558981806-ec527fa84c39'],
+ beauty:['photo-1556228578-0d85b1a4d571','photo-1596462502278-27bfdc403348','photo-1608248543803-ba4f8c70ae0b'],
+ health:['photo-1576091160399-112ba8d25d1d','photo-1584982751601-97dcc096659c','photo-1579684385127-1ef15d508118'],
+ packaging:['photo-1605600659873-d808a13e4d9a','photo-1602143407151-7111542de6e8','photo-1586528116311-ad8dd3c8310d'],
+ energy:['photo-1509391366360-2e959784a276','photo-1473341304170-971dccb5ac1e','photo-1497435334941-8c899ee9e8e9'],
+ education:['photo-1503676260728-1c00da094a0b','photo-1509062522246-3755977927d7','photo-1523050854058-8df90110c9f1'],
+ logistics:['photo-1586528116311-ad8dd3c8310d','photo-1566576912321-d58ddd7a6088','photo-1580674285054-bed31e145f59'],
+ property:['photo-1600585154340-be6161a56a0c','photo-1600607687939-ce8a6c25118c','photo-1600566753086-00f18fb6b3ea'],
+ restaurants:['photo-1517248135467-4c7edcad34c4','photo-1555396273-367ea4eb4db5','photo-1414235077428-338989a2e8c0'],
+ travel:['photo-1464822759023-fed622ff2c3b','photo-1500530855697-b586d89ba3ee','photo-1516483638261-f4dbaf036963']
+ };
+ const group=photoGroups[dept[0]]||cataloguePhotos;
+ const photo=group[i%group.length];
+   const isService=/service|vacancy|opportunity|rental|hire|booking|consultation|support|training|tour|stay|lease|appointment|package|listing|course|reservation|coaching|planning|cleaning|repair|delivery|freight|storage|transport|inspection|management|installation|advice|filing|audit|tutoring|recruitment|internship|role|job/i.test(name);
+   out.push({
+    id:`catalogue-${dept[0]}-${i+1}`,owner_id:null,kind:isService?'service':'product',
+    name,description:`Explore ${name.toLowerCase()} options in ${dept[2].toLowerCase()}. Specifications, final quotation, availability and delivery terms are confirmed by the seller before an order is accepted.`,
+    category:dept[2],business:'OWINO GLOBAL Catalogue',location:'Supplier location on request', 
+    price:retail,unit:isService?'per service':'per unit',image_url:`https://images.unsplash.com/${photo}?auto=format&fit=crop&w=900&q=82`,
+    verified:false,wholesale_price:wholesale,wholesale_minimum:Math.max(2,(i+1)*2),currency:'USD',market_type:'both',country:'',catalogue:true
+   });
+  }
+ });
+ return out;
+}
+const STARTER_CATALOGUE=makeStarterCatalogue();
+
+/* =====================================================
+   6. SUPABASE MARKETPLACE
+===================================================== */
+
+async function loadMarketplace(){
+
+ if(!db){
+
+  $('productsGrid').innerHTML=`
+
+  <div class="empty">
+
+   Marketplace listings are temporarily unavailable. Please refresh or try again.
+
+  </div>`;
+
+  return;
+ }
+
+ try{
+
+  let query=db
+   .from('og_listings')
+   .select(
+    'id,owner_id,kind,name,description,category,business,location,price,unit,image_url,verified,wholesale_price,wholesale_minimum,currency,market_type,country'
+   )
+   .eq('active',true)
+   .eq('moderation_status','approved')
+   .order('created_at',{ascending:false})
+   .limit(300);
+
+  if(state.country){
+   query=query.eq('country',state.country);
+  }
+
+  const result=await query;
+
+  if(result.error)throw result.error;
+
+  state.products=[...(result.data||[]),...STARTER_CATALOGUE];
+
+  renderProducts();
+
+ }catch(error){
+
+  state.products=[...STARTER_CATALOGUE];
+  renderProducts();
+  console.warn('Marketplace unavailable; displaying the product catalogue:',error.message);
+  notify('Marketplace connection unavailable. The starter catalogue remains available.');
+
+ }
+}
+
+function filteredProducts(){
+
+ let products=[...state.products];
+
+ if(state.filter==='wholesale'){
+  products=products.filter(p=>
+   ['wholesale','both'].includes(String(p.market_type).toLowerCase())
+  );
+ }
+
+ if(state.filter==='retail'){
+  products=products.filter(p=>
+   ['retail','both'].includes(String(p.market_type).toLowerCase())
+  );
+ }
+
+ if(state.filter==='verified'){
+  products=products.filter(p=>p.verified===true);
+ }
+
+ if(state.search.trim()){
+
+  products=products
+   .map(p=>({
+    p,
+    score:productScore(p,state.search)
+   }))
+   .filter(x=>x.score>0)
+   .sort((a,b)=>b.score-a.score)
+   .map(x=>x.p);
+
+ }
+
+ if(state.sort==='low'){
+  products.sort((a,b)=>
+   Number(a.price||0)-Number(b.price||0)
+  );
+ }
+
+ if(state.sort==='high'){
+  products.sort((a,b)=>
+   Number(b.price||0)-Number(a.price||0)
+  );
+ }
+
+ if(state.sort==='name'){
+  products.sort((a,b)=>
+   String(a.name).localeCompare(String(b.name))
+  );
+ }
+
+ return products;
+}
+
+function renderProducts(){
+
+ const products=filteredProducts();
+
+ if(!products.length){
+
+  $('productsGrid').innerHTML=`
+
+  <div class="empty">
+
+   No matching listings found.
+
+   <p>Try another search or department.</p>
+
+  </div>`;
+
+  return;
+ }
+
+ $('productsGrid').innerHTML=
+  products.map(p=>`
+
+  <article class="product-card">
+
+   <div onclick="openAuth('product','${escapeHTML(p.id)}')">
+
+    ${imageHTML(p.image_url,p.name)}
+
+   </div>
+
+   <div class="product-info">
+
+    ${p.verified ? '<span class="tag">✓ Verified listing</span>' : ''}
+
+    <h3>${escapeHTML(p.name)}</h3>
+
+    <small class="product-description">${escapeHTML(p.description||'')}</small>
+
+    <div class="price">
+
+     ${p.price===null
+      ? 'Contact supplier'
+      : money(p.price,p.currency)}
+
+    </div>
+
+    ${p.wholesale_price!==null
+     ? `<small>Wholesale indicative: ${money(p.wholesale_price,p.currency)}</small>`
+     : ''}
+    
+
+    ${p.wholesale_minimum
+     ? `<small>Minimum order:
+       ${escapeHTML(p.wholesale_minimum)}</small>`
+     : ''}
+
+    <small>
+
+     🏪 ${escapeHTML(p.business||'OWINO Seller')}
+
+    </small>
+
+    <small>
+
+     📍 ${escapeHTML(p.location||p.country||'International')}
+
+    </small>
+
+    <div class="product-actions">
+
+     <button onclick="openAuth('save','${escapeHTML(p.id)}')">
+      ♡ Save
+     </button>
+
+     <button class="cart-button"
+     onclick="openAuth('addCart','${escapeHTML(p.id)}')">
+
+      Add to cart
+
+     </button>
+
+    </div>
+
+   </div>
+
+  </article>
+
+  `).join('');
+}
+
+function showProduct(id){
+
+ const p=state.products.find(x=>x.id===id);
+
+ if(!p){
+
+  notify('Product is not loaded.');
+  return;
+ }
+
+ show(p.name,`
+
+ ${imageHTML(p.image_url,p.name)}
+
+ <h2>
+ ${p.price===null
+  ? 'Contact supplier'
+  : money(p.price,p.currency)}
+ </h2>
+
+ <p>${escapeHTML(p.description||'')}</p>
+
+ <p>
+ <b>Supplier:</b>
+ ${escapeHTML(p.business||'Seller')}
+ </p>
+
+ <p>
+ <b>Location:</b>
+ ${escapeHTML(p.location||p.country||'International')}
+ </p>
+
+ <button class="primary"
+ onclick="openAuth('addCart','${escapeHTML(p.id)}')">
+
+ Add to cart
+
+ </button>
+
+ <button class="secondary"
+ onclick="openAuth('save','${escapeHTML(p.id)}')">
+
+ Save listing
+
+ </button>
+
+ `);
+}
+
+/* =====================================================
+   7. AUTHENTICATION
+===================================================== */
+
+async function loadSession(){
+
+ if(!db)return;
+
+ try{
+
+  const result=await db.auth.getSession();
+
+  if(result.error)throw result.error;
+
+  state.user=result.data.session?.user||null;
+
+  if(state.user){
+   mergeGuestCart();
+   await loadProfile();
+   await refreshAdminAccess();
+  }
+
+  updateAccountUI();
+
+ }catch(error){
+
+  console.warn(error);
+ }
+
+}
+
+function authScreen(mode='login'){
+
+ const signup=mode==='signup';
+
+ show(
+
+ signup?'Create your account':'Welcome back',
+
+ `
+
+ <div class="tabs">
+
+  <button class="${!signup?'active':''}"
+  onclick="openAuth('login')">
+   Sign in
+  </button>
+
+  <button class="${signup?'active':''}"
+  onclick="openAuth('signup')">
+   Register
+  </button>
+
+ </div>
+
+ <form class="form"
+ onsubmit="submitAuth(event,'${mode}')">
+
+  ${signup?`
+
+  <label>Full name
+
+   <input name="name"
+   autocomplete="name"
+   required>
+
+  </label>
+
+  `:''}
+
+  <label>Email
+
+   <input name="email"
+   type="email"
+   autocomplete="email"
+   required>
+
+  </label>
+
+  <label>Password
+
+   <input name="password"
+   type="password"
+   minlength="6"
+   autocomplete="${signup?'new-password':'current-password'}"
+   required>
+
+  </label>
+
+  <button class="primary" type="submit">
+
+   ${signup?'Create account':'Sign in'}
+
+  </button>
+
+ </form>
+
+ ${!signup?`
+
+ <p class="form-note">
+
+  <button class="secondary"
+  onclick="openAuth('resetPassword')">
+
+   Forgot password?
+
+  </button>
+
+ </p>
+
+ `:''}
+
+ `);
+}
+
+async function submitAuth(event,mode){
+ const panelToken=panelEpoch;
+
+ event.preventDefault();
+
+ const form=event.currentTarget;
+ const data=new FormData(form);
+ const button=form.querySelector('[type=submit]');
+
+ button.disabled=true;
+
+ try{
+
+  requireDB();
+
+  let result;
+
+  if(mode==='signup'){
+
+   result=await db.auth.signUp({
+
+    email:String(data.get('email')).trim(),
+
+    password:String(data.get('password')),
+
+    options:{
+     data:{
+      full_name:String(data.get('name')).trim()
+     }
+    }
+
+   });
+ if(panelToken!==panelEpoch)return;
+
+  }else{
+
+   result=await db.auth.signInWithPassword({
+
+    email:String(data.get('email')).trim(),
+
+    password:String(data.get('password'))
+
+   });
+ if(panelToken!==panelEpoch)return;
+
+  }
+
+  if(result.error)throw result.error;
+
+  if(result.data.session){
+
+   state.user=result.data.session.user;
+
+   await loadProfile();
+ if(panelToken!==panelEpoch)return;
+
+   updateAccountUI();
+
+   const action=state.pendingAction;
+   const payload=state.pendingPayload;
+
+   state.pendingAction=null;
+   state.pendingPayload=null;
+
+   closeModal();
+
+   notify('Successfully signed in.');
+
+   if(action && !['login','signup'].includes(action)){
+    await openAuth(action,payload);
+ if(panelToken!==panelEpoch)return;
+   }
+
+  }else{
+
+   notify(
+    'Check your email to confirm your account.'
+   );
+
+  }
+
+ }catch(error){
+
+  notify(errorMessage(error));
+
+ }finally{
+
+  button.disabled=false;
+ }
+
+}
+
+async function resetPassword(){
+
+ const email=prompt(
+  'Enter your account email'
+ );
+
+ if(!email)return;
+
+ try{
+
+  requireDB();
+
+  const result=await db.auth.resetPasswordForEmail(
+   email.trim(),
+   {redirectTo:window.location.href.split('#')[0]}
+  );
+
+  if(result.error)throw result.error;
+
+  notify('Password reset email requested.');
+
+ }catch(error){
+
+  notify(errorMessage(error));
+
+ }
+
+}
+
+async function signOut(){
+ const panelToken=panelEpoch;
+
+ if(!db)return;
+
+ const result=await db.auth.signOut();
+ if(panelToken!==panelEpoch)return;
+
+ if(result.error){
+  notify(result.error.message);
+  return;
+ }
+
+ state.user=null;
+ state.profile=null;
+ state.isAdmin=false;
+
+ closeModal();
+ updateAccountUI();
+
+ notify('Signed out.');
+}
+
+/* =====================================================
+   8. USER PROFILE
+===================================================== */
+
+async function loadProfile(){
+
+ if(!state.user || !db)return;
+
+ const result=await db
+ .from('profiles')
+ .select(
+  'id,full_name,email,phone,avatar_url,bio,account_type,country,city,currency,language,current_plan,plan_expires_at,is_verified'
+ )
+ .eq('id',state.user.id)
+ .maybeSingle();
+
+ if(result.error){
+  console.warn(result.error);
+  return;
+ }
+
+ state.profile=result.data;
+}
+
+async function refreshAdminAccess(){
+ state.isAdmin=false;
+ if(!db || !state.user) return false;
+ try{
+  const result=await db.rpc('og_is_admin');
+  if(result.error) throw result.error;
+  state.isAdmin=result.data===true;
+ }catch(error){
+  console.warn('Admin permission check failed:',error.message);
+ }
+ return state.isAdmin;
+}
+
+function updateAccountUI(){
+
+ const profile=state.profile;
+ const adminButton=$('adminNavBtn');
+ if(adminButton) adminButton.hidden=!state.isAdmin;
+
+ $('accountLabel').textContent=
+  state.user?'Account':'Sign in';
+
+ $('welcomeName').textContent=
+  profile?.full_name
+  ? `Hello, ${profile.full_name}`
+  : state.user
+  ? 'Welcome back'
+  : 'Welcome to OWINO';
+
+ $('welcomeText').textContent=
+  profile?.account_type
+  ? `${profile.account_type} account`
+  : 'One account for shopping and business.';
+
+ if(profile?.avatar_url){
+
+  const url=safeImage(profile.avatar_url);
+
+  if(url){
+
+   $('heroAvatar').innerHTML=
+    `<img class="avatar"
+    src="${escapeHTML(url)}"
+    alt="Profile">`;
+
+  }
+
+ }else{
+
+  $('heroAvatar').textContent='👤';
+
+ }
+
+ updateCartCount();
+ updateNotificationCount();
+}
+
+function showProfile(){
+
+ const p=state.profile||{};
+
+ show('My OWINO profile',`
+
+ <form class="form"
+ onsubmit="saveProfile(event)">
+
+  <label>Full name
+
+   <input name="full_name"
+   value="${escapeHTML(p.full_name||'')}">
+
+  </label>
+
+  <label>Email
+
+   <input value="${escapeHTML(state.user.email||'')}"
+   disabled>
+
+  </label>
+
+  <label>Phone
+
+   <input name="phone"
+   value="${escapeHTML(p.phone||'')}">
+
+  </label>
+
+  <label>Account type
+
+   <select name="account_type">
+
+    ${[
+     'buyer','seller','business_owner',
+     'manufacturer','wholesaler','supplier',
+     'service_provider','farmer','transporter',
+     'restaurant','hotel','education_provider'
+    ].map(type=>`
+
+    <option value="${type}"
+    ${p.account_type===type?'selected':''}>
+
+     ${type.replaceAll('_',' ')}
+
+    </option>
+
+    `).join('')}
+
+   </select>
+
+  </label>
+
+  <label>Country
+
+   <input name="country"
+   value="${escapeHTML(p.country||'')}">
+
+  </label>
+
+  <label>City
+
+   <input name="city"
+   value="${escapeHTML(p.city||'')}">
+
+  </label>
+
+  <label>Profile picture URL
+
+   <input name="avatar_url"
+   type="url"
+   value="${escapeHTML(p.avatar_url||'')}">
+
+  </label>
+
+  <label>About me
+
+   <textarea name="bio">${escapeHTML(p.bio||'')}</textarea>
+
+  </label>
+
+  <p class="form-note">
+
+   Current plan:
+   ${escapeHTML(p.current_plan||'Not set')}
+
+  </p>
+
+  <button class="primary" type="submit">
+
+   Save profile
+
+  </button>
+
+ </form>
+
+ ${state.isAdmin?`<button class="primary admin-entry" onclick="openAuth('admin')">Open Super Admin Control Centre</button>`:''}
+
+ <button class="secondary"
+ onclick="openAuth('business')">
+
+  My businesses
+
+ </button>
+
+ <button class="secondary"
+ onclick="openAuth('subscriptions')">
+
+  My subscriptions
+
+ </button>
+
+ <button class="secondary"
+ onclick="openAuth('logout')">
+
+  Sign out
+
+ </button>
+
+ `);
+}
+
+async function saveProfile(event){
+
+ event.preventDefault();
+
+ const data=new FormData(event.currentTarget);
+
+ const button=event.currentTarget
+ .querySelector('[type=submit]');
+
+ button.disabled=true;
+
+ try{
+
+  const payload={
+
+   id:state.user.id,
+
+   full_name:String(data.get('full_name')).trim(),
+
+   phone:String(data.get('phone')).trim(),
+
+   account_type:String(data.get('account_type')),
+
+   country:String(data.get('country')).trim(),
+
+   city:String(data.get('city')).trim(),
+
+   avatar_url:String(data.get('avatar_url')).trim()||null,
+
+   bio:String(data.get('bio')).trim()
+
+  };
+
+  const result=await requireDB()
+  .from('profiles')
+  .upsert(payload);
+
+  if(result.error)throw result.error;
+
+  await loadProfile();
+
+  updateAccountUI();
+
+  notify('Profile saved.');
+
+ }catch(error){
+
+  notify(errorMessage(error));
+
+ }finally{
+
+  button.disabled=false;
+
+ }
+
+}
+
+/* =====================================================
+   9. BUSINESS CENTRE
+===================================================== */
+
+async function loadBusinessCategories(){
+
+ const result=await requireDB()
+ .from('og_business_categories')
+ .select('id,code,name,description,icon')
+ .eq('active',true)
+ .order('sort_order');
+
+ if(result.error)throw result.error;
+
+ state.categories=result.data||[];
+
+ return state.categories;
+}
+
+async function showBusinessCentre(){
+ const panelToken=panelEpoch;
+
+ show('Business centre',
+
+ '<div class="loading">Loading your businesses...</div>',panelToken);
+
+ try{
+
+  const [businessResult]=await Promise.all([
+
+   requireDB()
+   .from('businesses')
+   .select('id,name,category,subscription_category,status,plan,country,city,description')
+   .eq('owner_id',state.user.id)
+   .order('created_at',{ascending:false}),
+
+   loadBusinessCategories()
+
+  ]);
+ if(panelToken!==panelEpoch)return;
+
+  if(businessResult.error)throw businessResult.error;
+
+  state.businesses=businessResult.data||[];
+
+  show('Business centre',`
+
+   <button class="primary"
+   onclick="openAuth('registerBusiness')">
+
+    + Register a business
+
+   </button>
+
+   <button class="secondary"
+   onclick="openAuth('publish')">
+
+    + Add product or listing
+
+   </button>
+
+   <button class="secondary"
+   onclick="openAuth('myListings')">
+
+    My listings
+
+   </button>
+
+   <button class="secondary"
+   onclick="openAuth('subscriptions')">
+
+    My subscriptions
+
+   </button>
+
+   <h3>My businesses</h3>
+
+   ${state.businesses.length
+
+    ?state.businesses.map(b=>`
+
+    <div class="list-row">
+
+     <span style="font-size:30px">🏪</span>
+
+     <div class="details">
+
+      <b>${escapeHTML(b.name)}</b>
+
+      <small>
+
+       ${escapeHTML(b.category||'Business')}
+
+      </small>
+
+      <small>
+
+       Status:
+       ${escapeHTML(b.status||'Not specified')}
+
+      </small>
+
+      <small>
+
+       ${escapeHTML(b.city||'')}
+       ${escapeHTML(b.country||'')}
+
+      </small>
+
+     </div>
+
+    </div>
+
+    `).join('')
+
+    :'<p>No business registered yet.</p>'
+
+   }
+
+  `,panelToken);
+
+ }catch(error){
+
+  show('Business centre',
+
+   `<p>${escapeHTML(errorMessage(error))}</p>`
+
+  ,panelToken);
+
+ }
+
+}
+
+/* =====================================================
+   10. SUBSCRIPTION CHECK
+===================================================== */
+
+async function hasSubscription(code){
+
+ const result=await requireDB()
+ .from('og_business_subscriptions')
+ .select('id,category_id,status,starts_at,expires_at')
+ .eq('user_id',state.user.id)
+ .eq('status','active')
+ .lte('starts_at',new Date().toISOString())
+ .gt('expires_at',new Date().toISOString());
+
+ if(result.error)throw result.error;
+
+ const category=state.categories.find(
+  c=>c.code===code
+ );
+
+ if(!category)return false;
+
+ return (result.data||[]).some(
+  subscription=>
+   subscription.category_id===category.id
+ );
+
+}
+
+async function showSubscriptions(){
+ const panelToken=panelEpoch;
+
+ show('My business subscriptions',
+
+ '<div class="loading">Checking subscriptions...</div>',panelToken);
+
+ try{
+
+  await loadBusinessCategories();
+ if(panelToken!==panelEpoch)return;
+
+  const result=await requireDB()
+  .from('og_business_subscriptions')
+  .select('id,category_id,status,starts_at,expires_at')
+  .eq('user_id',state.user.id)
+  .order('created_at',{ascending:false});
+ if(panelToken!==panelEpoch)return;
+
+  if(result.error)throw result.error;
+
+  const subscriptions=result.data||[];
+
+  show('My business subscriptions',`
+
+   <p class="form-note">
+
+    Business registration and publishing require
+    a matching active subscription.
+
+   </p>
+
+   ${subscriptions.length
+
+    ?subscriptions.map(s=>{
+
+     const category=state.categories.find(
+      c=>c.id===s.category_id
+     );
+
+     const active=
+      s.status==='active' &&
+      new Date(s.starts_at)<=new Date() &&
+      new Date(s.expires_at)>new Date();
+
+     return `
+
+     <div class="list-row">
+
+      <span style="font-size:26px">
+
+       ${active?'💎':'📄'}
+
+      </span>
+
+      <div class="details">
+
+       <b>
+
+        ${escapeHTML(category?.name||'Business category')}
+
+       </b>
+
+       <small>
+
+        ${active?'Active':'Not currently active'}
+
+       </small>
+
+       <small>
+
+        Expires:
+        ${new Date(s.expires_at).toLocaleDateString()}
+
+       </small>
+
+      </div>
+
+     </div>
+
+     `;
+
+    }).join('')
+
+    :'<p>No subscriptions found.</p>'
+
+   }
+
+   <h3>Business categories</h3>
+
+   ${state.categories.map(c=>`
+
+    <div class="list-row">
+
+     <div class="details">
+
+      <b>${escapeHTML(c.name)}</b>
+
+      <small>
+
+       ${escapeHTML(c.description||'Business subscription category')}
+
+      </small>
+
+     </div>
+
+     <button onclick="openAuth('subscriptionHelp',
+     '${escapeHTML(c.code)}')">
+
+      Enquire
+
+     </button>
+
+    </div>
+
+   `).join('')}
+
+  `,panelToken);
+
+ }catch(error){
+
+  show('My subscriptions',
+
+   `<p>${escapeHTML(errorMessage(error))}</p>`
+
+  ,panelToken);
+
+ }
+
+}
+
+function subscriptionHelp(code){
+
+ const category=state.categories.find(
+  c=>c.code===code
+ );
+
+ const message=encodeURIComponent(
+  'Hello OWINO GLOBAL. I want a business subscription for '+
+  (category?.name||code)+'.'
+ );
+
+ show('Business subscription',`
+
+ <p>
+
+  Category:
+  <b>${escapeHTML(category?.name||code)}</b>
+
+ </p>
+
+ <p>
+
+  Your payment request and activation must be
+  processed through your configured payment system
+  or administrator.
+
+ </p>
+
+ <button class="primary"
+ onclick="openAuth('whatsapp',
+ ${JSON.stringify(message)})">
+
+  Contact subscription support
+
+ </button>
+
+ `);
+
+}
+
+/* =====================================================
+   11. REGISTER BUSINESS
+===================================================== */
+
+async function registerBusiness(){
+ const panelToken=panelEpoch;
+
+ try{
+
+  await loadBusinessCategories();
+ if(panelToken!==panelEpoch)return;
+
+  show('Register your business',`
+
+  <form class="form"
+  onsubmit="submitBusiness(event)">
+
+   <label>Subscription category
+
+    <select name="subscription_category"
+    onchange="openAuth('checkBusinessSubscription')"
+    required>
+
+     <option value="">Choose category</option>
+
+     ${state.categories.map(c=>`
+
+     <option value="${escapeHTML(c.code)}">
+
+      ${escapeHTML(c.name)}
+
+     </option>
+
+     `).join('')}
+
+    </select>
+
+   </label>
+
+   <div id="businessSubscriptionStatus"
+   class="form-status">
+
+    Select a category to check your subscription.
+
+   </div>
+
+   <label>Business name
+
+    <input name="name" required>
+
+   </label>
+
+   <label>Owner name
+
+    <input name="owner_name" required>
+
+   </label>
+
+   <label>Business type
+
+    <select name="business_type">
+
+     <option>Retailer</option>
+
+     <option>Wholesaler</option>
+
+     <option>Manufacturer</option>
+
+     <option>Supplier</option>
+
+     <option>Farmer</option>
+
+     <option>Service provider</option>
+
+     <option>Transport company</option>
+
+     <option>Restaurant</option>
+
+     <option>Hotel</option>
+
+     <option>Education provider</option>
+
+     <option>Other</option>
+
+    </select>
+
+   </label>
+
+   <label>Phone
+
+    <input name="phone" type="tel" required>
+
+   </label>
+
+   <label>Business email
+
+    <input name="email" type="email" required>
+
+   </label>
+
+   <label>Country
+
+    <input name="country" required>
+
+   </label>
+
+   <label>City
+
+    <input name="city" required>
+
+   </label>
+
+   <label>Business description
+
+    <textarea name="description" required></textarea>
+
+   </label>
+
+   <label>Logo URL
+
+    <input name="logo_url" type="url">
+
+   </label>
+
+   <button id="businessSubmitButton"
+   class="primary"
+   type="submit"
+   disabled>
+
+    Submit business
+
+   </button>
+
+  </form>
+
+  `,panelToken);
+
+ }catch(error){
+
+  notify(errorMessage(error));
+
+ }
+
+}
+
+async function checkBusinessSubscription(){
+
+ const select=document.querySelector(
+  '[name=subscription_category]'
+ );
+
+ const status=$('businessSubscriptionStatus');
+
+ const button=$('businessSubmitButton');
+
+ if(!select || !status || !button)return;
+
+ const code=select.value;
+
+ button.disabled=true;
+
+ if(!code){
+
+  status.textContent='Choose a business category.';
+
+  return;
+
+ }
+
+ status.textContent='Checking subscription...';
+
+ try{
+
+  const active=await hasSubscription(code);
+
+  if(select.value!==code)return;
+
+  button.disabled=!active;
+
+  status.textContent=active
+
+   ?'✓ Active subscription found.'
+
+   :'No active subscription for this category. Open subscriptions first.';
+
+ }catch(error){
+
+  status.textContent=errorMessage(error);
+
+ }
+
+}
+
+async function submitBusiness(event){
+
+ event.preventDefault();
+
+ const form=event.currentTarget;
+
+ const data=new FormData(form);
+
+ const button=$('businessSubmitButton');
+
+ button.disabled=true;
+
+ try{
+
+  const code=String(
+   data.get('subscription_category')
+  );
+
+  if(!await hasSubscription(code)){
+
+   throw new Error(
+    'An active subscription is required.'
+   );
+
+  }
+
+  const result=await requireDB()
+  .from('businesses')
+  .insert({
+
+   owner_id:state.user.id,
+
+   subscription_category:code,
+
+   category:code,
+
+   name:String(data.get('name')).trim(),
+
+   owner_name:String(data.get('owner_name')).trim(),
+
+   phone:String(data.get('phone')).trim(),
+
+   email:String(data.get('email')).trim(),
+
+   country:String(data.get('country')).trim(),
+
+   city:String(data.get('city')).trim(),
+
+   description:
+
+    'Business type: '+
+    String(data.get('business_type'))+
+    '\n'+
+    String(data.get('description')).trim(),
+
+   logo_url:
+    String(data.get('logo_url')).trim()||null
+
+  });
+
+  if(result.error)throw result.error;
+
+  notify('Business submitted successfully.');
+
+  await showBusinessCentre();
+
+ }catch(error){
+
+  notify(errorMessage(error));
+
+  button.disabled=false;
+
+ }
+
+}
+
+/* =====================================================
+   12. PRODUCT PUBLISHING
+===================================================== */
+
+async function showPublish(){
+ const panelToken=panelEpoch;
+
+ try{
+
+  await loadBusinessCategories();
+ if(panelToken!==panelEpoch)return;
+
+  const businesses=await requireDB()
+  .from('businesses')
+  .select('id,name,subscription_category')
+  .eq('owner_id',state.user.id);
+ if(panelToken!==panelEpoch)return;
+
+  if(businesses.error)throw businesses.error;
+
+  state.businesses=businesses.data||[];
+
+  if(!state.businesses.length){
+
+   show('Publish listing',`
+
+   <p>Register a business first.</p>
+
+   <button class="primary"
+   onclick="openAuth('registerBusiness')">
+
+    Register business
+
+   </button>
+
+   `,panelToken);
+
+   return;
+
+  }
+
+  show('Publish product',`
+
+  <form class="form"
+  onsubmit="submitListing(event)">
+
+   <label>Business
+
+    <select name="business_id" required>
+
+     ${state.businesses.map(b=>`
+
+     <option value="${escapeHTML(b.id)}">
+
+      ${escapeHTML(b.name)}
+
+     </option>
+
+     `).join('')}
+
+    </select>
+
+   </label>
+
+   <label>Product name
+
+    <input name="name" required>
+
+   </label>
+
+   <label>Marketplace category
+
+    <input name="category"
+    placeholder="Example: Electronics"
+    required>
+
+   </label>
+
+   <label>Retail price
+
+    <input name="price"
+    type="number"
+    min="0"
+    step="0.01">
+
+   </label>
+
+   <label>Wholesale price
+
+    <input name="wholesale_price"
+    type="number"
+    min="0"
+    step="0.01">
+
+   </label>
+
+   <label>Minimum wholesale quantity
+
+    <input name="wholesale_minimum"
+    type="number"
+    min="1">
+
+   </label>
+
+   <label>Currency
+
+    <select name="currency">
+
+     ${currencies.map(c=>`
+
+     <option ${c===state.currency?'selected':''}>
+
+      ${c}
+
+     </option>
+
+     `).join('')}
+
+    </select>
+
+   </label>
+
+   <label>Market type
+
+    <select name="market_type">
+
+     <option value="retail">Retail</option>
+
+     <option value="wholesale">Wholesale</option>
+
+    </select>
+
+   </label>
+
+   <label>Country code
+
+    <input name="country"
+    placeholder="Example: KE"
+    maxlength="2">
+
+   </label>
+
+   <label>Location
+
+    <input name="location">
+
+   </label>
+
+   <label>Image URL
+
+    <input name="image_url" type="url">
+
+   </label>
+
+   <label>Description
+
+    <textarea name="description" required></textarea>
+
+   </label>
+
+   <button class="primary" type="submit">
+
+    Publish listing
+
+   </button>
+
+  </form>
+
+  `,panelToken);
+
+ }catch(error){
+
+  notify(errorMessage(error));
+
+ }
+
+}
+
+async function submitListing(event){
+
+ event.preventDefault();
+
+ const form=event.currentTarget;
+
+ const data=new FormData(form);
+
+ const button=form.querySelector('[type=submit]');
+
+ button.disabled=true;
+
+ try{
+
+  const business=state.businesses.find(
+   b=>b.id===data.get('business_id')
+  );
+
+  if(!business){
+   throw new Error('Business not found.');
+  }
+
+  if(!await hasSubscription(
+   business.subscription_category
+  )){
+
+   throw new Error(
+    'Active business subscription required.'
+   );
+
+  }
+
+  const result=await requireDB()
+  .from('og_listings')
+  .insert({
+
+   owner_id:state.user.id,
+
+   kind:'product',
+
+   name:String(data.get('name')).trim(),
+
+   category:String(data.get('category')).trim(),
+
+   business:business.name,
+
+   subscription_category:
+    business.subscription_category,
+
+   description:String(
+    data.get('description')
+   ).trim(),
+
+   price:data.get('price')===''
+    ?null:Number(data.get('price')),
+
+   wholesale_price:
+    data.get('wholesale_price')===''
+    ?null:Number(data.get('wholesale_price')),
+
+   wholesale_minimum:
+    data.get('wholesale_minimum')===''
+    ?null:Number(data.get('wholesale_minimum')),
+
+   currency:String(data.get('currency')),
+
+   market_type:String(data.get('market_type')),
+
+   country:String(data.get('country'))
+    .trim().toUpperCase()||null,
+
+   location:String(data.get('location')).trim(),
+
+   image_url:
+    String(data.get('image_url')).trim()||null
+
+  });
+
+  if(result.error)throw result.error;
+
+  notify('Listing submitted.');
+
+  await loadMarketplace();
+
+  await showMyListings();
+
+ }catch(error){
+
+  notify(errorMessage(error));
+
+  button.disabled=false;
+
+ }
+
+}
+
+async function showMyListings(){
+ const panelToken=panelEpoch;
+
+ show('My listings',
+
+ '<div class="loading">Loading listings...</div>',panelToken);
+
+ try{
+
+  const result=await requireDB()
+  .from('og_listings')
+  .select('id,name,price,currency,moderation_status,active,created_at')
+  .eq('owner_id',state.user.id)
+  .order('created_at',{ascending:false});
+ if(panelToken!==panelEpoch)return;
+
+  if(result.error)throw result.error;
+
+  const listings=result.data||[];
+
+  show('My listings',
+
+  listings.length
+
+   ?listings.map(p=>`
+
+   <div class="list-row">
+
+    <span>📦</span>
+
+    <div class="details">
+
+     <b>${escapeHTML(p.name)}</b>
+
+     <small>
+
+      ${money(p.price,p.currency)}
+
+     </small>
+
+     <small>
+
+      Status:
+      ${escapeHTML(p.moderation_status||'Not specified')}
+
+     </small>
+
+    </div>
+
+   </div>
+
+   `).join('')
+
+   :'<p>No listings yet.</p>'
+
+  ,panelToken);
+
+ }catch(error){
+
+  show('My listings',
+
+   `<p>${escapeHTML(errorMessage(error))}</p>`
+
+  ,panelToken);
+
+ }
+
+}
+
+/* =====================================================
+   13. SHOPPING CART
+===================================================== */
+
+function storageKey(type){
+
+ return 'og_'+type+'_'+(
+  state.user?.id||'guest'
+ );
+
+}
+
+function readStorage(type){
+
+ try{
+
+  return JSON.parse(
+   localStorage.getItem(storageKey(type))||'[]'
+  );
+
+ }catch(error){
+
+  return [];
+
+ }
+
+}
+
+function writeStorage(type,value){
+
+ localStorage.setItem(
+  storageKey(type),
+  JSON.stringify(value)
+ );
+
+}
+
+function getCart(){
+
+ return readStorage('cart');
+
+}
+
+function mergeGuestCart(){
+ if(!state.user)return;
+ let guest=[];
+ try{guest=JSON.parse(localStorage.getItem('og_cart_guest')||'[]');}catch(e){}
+ if(!Array.isArray(guest)||!guest.length)return;
+ const userCart=getCart();
+ guest.forEach(item=>{
+  if(!item||!item.id)return;
+  const existing=userCart.find(x=>x.id===item.id);
+  if(existing)existing.quantity+=Math.max(1,Number(item.quantity)||1);
+  else userCart.push({...item,quantity:Math.max(1,Number(item.quantity)||1)});
+ });
+ writeStorage('cart',userCart);
+ localStorage.removeItem('og_cart_guest');
+ updateCartCount();
+}
+
+function addCart(id){
+
+ const product=state.products.find(
+  p=>p.id===id
+ );
+
+ if(!product)return;
+
+ const cart=getCart();
+
+ const existing=cart.find(
+  item=>item.id===id
+ );
+
+ if(existing){
+
+  existing.quantity+=1;
+
+ }else{
+
+  cart.push({
+   id:product.id,
+   name:product.name,
+   price:product.price,
+   currency:product.currency,
+   image_url:product.image_url,
+   quantity:1
+  });
+
+ }
+
+ writeStorage('cart',cart);
+
+ updateCartCount();
+
+ notify('Added to cart.');
+
+}
+
+function updateCartCount(){
+
+ const count=getCart().reduce(
+  (total,item)=>total+item.quantity,
+  0
+ );
+
+ $('cartCount').textContent=count;
+
+}
+
+function changeCart(id,amount){
+
+ const cart=getCart();
+
+ const item=cart.find(x=>x.id===id);
+
+ if(!item)return;
+
+ item.quantity+=amount;
+
+ writeStorage(
+  'cart',
+  cart.filter(x=>x.quantity>0)
+ );
+
+ updateCartCount();
+
+ showCart();
+
+}
+
+function showCart(){
+
+ const cart=getCart();
+
+ const totals={};
+
+ cart.forEach(item=>{
+
+  if(item.price===null)return;
+
+  const currency=item.currency||'USD';
+
+  totals[currency]=
+   (totals[currency]||0)+
+   Number(item.price)*item.quantity;
+
+ });
+
+ show('Shopping cart',`
+
+ ${cart.length
+
+  ?cart.map(item=>`
+
+  <div class="list-row">
+
+   ${safeImage(item.image_url)
+    ?`<img src="${escapeHTML(safeImage(item.image_url))}" alt="">`
+    :'<span>📦</span>'}
+
+   <div class="details">
+
+    <b>${escapeHTML(item.name)}</b>
+
+    <small>
+
+     ${money(item.price,item.currency)}
+
+    </small>
+
+    <small>Quantity: ${item.quantity}</small>
+
+   </div>
+
+   <button onclick="openAuth('cartChange',
+
+   {id:'${escapeHTML(item.id)}',amount:-1})">
+
+    −
+
+   </button>
+
+   <button onclick="openAuth('cartChange',
+
+   {id:'${escapeHTML(item.id)}',amount:1})">
+
+    +
+
+   </button>
+
+  </div>
+
+  `).join('')
+
+  :'<p>Your cart is empty.</p>'
+
+ }
+
+ ${Object.entries(totals).map(([currency,total])=>`
+
+ <p>
+
+  <b>${money(total,currency)}</b>
+
+ </p>
+
+ `).join('')}
+
+ <p class="form-note">
+
+  Items without a price require a supplier quote.
+  Currency totals are shown separately.
+
+ </p>
+
+ ${cart.length?`
+
+ <button class="primary"
+ onclick="openAuth('checkout')">
+
+  Continue to checkout
+
+ </button>
+
+ `:''}
+
+ `);
+
+}
+
+function showCheckout(){
+ const cart=getCart();
+ if(!cart.length){ notify('Your cart is empty.'); return; }
+ show('Secure checkout',`
+  <div class="notice-card">
+   <b>OWINO GLOBAL order protection</b>
+   <p>Customer, seller, rider/transporter and platform verification will use one shared order reference. The reference alone never authorizes collection or release of goods.</p>
+  </div>
+  <p>Your cart is ready. Before orders can be submitted, the existing Supabase project needs a verified order-creation RPC that stores delivery date, transport choice and payment option, plus the WhatsApp Business connection. This page will not pretend an order or payment has succeeded.</p>
+  <p><b>Items in cart:</b> ${cart.length}</p>
+  <button class="secondary" onclick="openAuth('cart')">Return to cart</button>
+ `);
+}
+
+/* =====================================================
+   14. SAVED PRODUCTS
+===================================================== */
+
+function saveProduct(id){
+
+ const saved=readStorage('saved');
+
+ if(!saved.includes(id)){
+  saved.push(id);
+ }
+
+ writeStorage('saved',saved);
+
+ notify('Listing saved.');
+
+}
+
+function showSaved(){
+
+ const ids=readStorage('saved');
+
+ const products=state.products.filter(
+  p=>ids.includes(p.id)
+ );
+
+ show('Saved listings',
+
+ products.length
+
+  ?products.map(p=>`
+
+  <div class="list-row">
+
+   ${safeImage(p.image_url)
+    ?`<img src="${escapeHTML(safeImage(p.image_url))}" alt="">`
+    :'<span>📦</span>'}
+
+   <div class="details">
+
+    <b>${escapeHTML(p.name)}</b>
+
+    <small>
+
+     ${money(p.price,p.currency)}
+
+    </small>
+
+   </div>
+
+   <button onclick="openAuth('product','${escapeHTML(p.id)}')">
+
+    View
+
+   </button>
+
+  </div>
+
+  `).join('')
+
+  :'<p>No saved listings in the current loaded marketplace.</p>'
+
+ );
+
+}
+
+/* =====================================================
+   15. NOTIFICATIONS
+===================================================== */
+
+function getNotifications(){
+
+ return readStorage('notifications');
+
+}
+
+function updateNotificationCount(){
+
+ $('notificationCount').textContent=
+  getNotifications().filter(n=>!n.read).length;
+
+}
+
+function showNotifications(){
+
+ const notifications=getNotifications();
+
+ show('Notifications',`
+
+ ${notifications.length
+
+  ?notifications.map((n,i)=>`
+
+  <div class="list-row">
+
+   <span>${n.read?'📄':'🔔'}</span>
+
+   <div class="details">
+
+    ${escapeHTML(n.message)}
+
+    <small>
+
+     ${new Date(n.date).toLocaleString()}
+
+    </small>
+
+   </div>
+
+   <button onclick="openAuth('readNotification',${i})">
+
+    Mark read
+
+   </button>
+
+  </div>
+
+  `).join('')
+
+  :'<p>No notifications yet.</p>'
+
+ }
+
+ `);
+
+}
+
+function markNotificationRead(index){
+
+ const notifications=getNotifications();
+
+ if(notifications[index]){
+  notifications[index].read=true;
+ }
+
+ writeStorage('notifications',notifications);
+
+ updateNotificationCount();
+
+ showNotifications();
+
+}
+
+
+/* =====================================================
+   16. SUPER ADMIN CONTROL CENTRE
+   Every data operation is checked by the existing database admin policy.
+===================================================== */
+function adminShell(active,body){
+ const tabs=[['overview','Overview'],['products','Products'],['businesses','Sellers & businesses'],['customers','Customers'],['orders','Orders'],['deliveries','Deliveries']];
+ return `<div class="admin-workspace">
+  <aside class="admin-side"><div class="admin-brand">OWINO GLOBAL<br>CONTROL CENTRE</div>
+   ${tabs.map(([key,label])=>`<button class="${active===key?'active':''}" onclick="openAuth('adminTab','${key}')">${label}</button>`).join('')}
+  </aside><section class="admin-main">${body}</section></div>`;
+}
+async function ensureAdmin(){
+ if(!state.user) throw new Error('Please sign in with your administrator account.');
+ await refreshAdminAccess();
+ if(!state.isAdmin) throw new Error('Access denied. This account does not have an active administrator role.');
+}
+async function showAdminDashboard(section='overview'){
+ const panelToken=panelEpoch;
+ try{
+  await ensureAdmin();
+ if(panelToken!==panelEpoch)return;
+  show('Super Admin Control Centre','<div class="loading">Loading secure administration workspace…</div>',panelToken);
+  if(section==='overview'){
+   const [products,businesses,customers,orders]=await Promise.all([
+    db.from('og_listings').select('id',{count:'exact',head:true}),
+    db.from('businesses').select('id',{count:'exact',head:true}),
+    db.from('profiles').select('id',{count:'exact',head:true}),
+    db.from('orders').select('id',{count:'exact',head:true})
+   ]);
+ if(panelToken!==panelEpoch)return;
+   const errors=[products,businesses,customers,orders].filter(x=>x.error);
+   if(errors.length) console.warn('Some admin overview counts unavailable:',errors.map(x=>x.error.message));
+   const stat=(label,result)=>`<div class="admin-stat"><small>${label}</small><strong>${result.count??'—'}</strong></div>`;
+   const body=`<div class="admin-heading"><div><h3>Marketplace overview</h3><p>Administrator access verified for this signed-in session.</p></div><span class="admin-pill good">SUPER ADMIN</span></div>
+    <div class="admin-stat-grid">${stat('Product listings',products)}${stat('Businesses',businesses)}${stat('Customer profiles',customers)}${stat('Orders',orders)}</div>
+    <div class="admin-note"><b>Security:</b> Customer profile details are available only through the existing administrator policy. Permanent Auth-account deletion and account suspension require a protected server-side function; this dashboard will not pretend a profile edit disables login.</div>
+    <h4>Management areas</h4><p>Choose Products, Sellers & businesses, Customers, Orders or Deliveries from the control menu.</p>`;
+   show('Super Admin Control Centre',adminShell(section,body),panelToken);
+  }else if(section==='products') await adminLoadProducts();
+  else if(section==='businesses') await adminLoadBusinesses();
+  else if(section==='customers') await adminLoadCustomers();
+  else if(section==='orders') await adminLoadOrders();
+  else if(section==='deliveries') await adminLoadDeliveries();
+ }catch(error){notify(errorMessage(error));}
+}
+async function adminLoadProducts(){
+ const panelToken=panelEpoch;
+ await ensureAdmin();
+ if(panelToken!==panelEpoch)return;
+ const r=await db.from('og_listings').select('id,name,category,business,price,wholesale_price,currency,active,moderation_status,created_at').order('created_at',{ascending:false}).limit(150);
+ if(panelToken!==panelEpoch)return;
+ if(r.error)throw r.error;
+ const rows=(r.data||[]).map(x=>`<tr><td><b>${escapeHTML(x.name)}</b><br><small>${escapeHTML(x.category||'Uncategorised')}</small></td><td>${escapeHTML(x.business||'—')}</td><td>${escapeHTML(x.currency||'USD')} ${Number(x.price||0).toLocaleString()}</td><td><span class="admin-pill ${x.active?'good':'warn'}">${x.active?'Active':'Inactive'}</span></td><td><div class="admin-actions"><button onclick="openAuth('adminEditProduct','${x.id}')">Edit</button><button onclick="openAuth('adminRemoveProduct','${x.id}')">Remove</button></div></td></tr>`).join('');
+ const body=`<div class="admin-heading"><div><h3>Product management</h3><p>Edit supplier listings, prices, images and publication status.</p></div><span class="admin-pill">${r.data?.length||0} loaded</span></div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Listing</th><th>Seller</th><th>Retail price</th><th>Status</th><th>Actions</th></tr></thead><tbody>${rows||'<tr><td colspan="5" class="admin-empty">No listings found.</td></tr>'}</tbody></table></div>`;
+ show('Super Admin · Products',adminShell('products',body),panelToken);
+}
+async function adminEditProduct(id){
+ const panelToken=panelEpoch;
+ await ensureAdmin();
+ if(panelToken!==panelEpoch)return;
+ const r=await db.from('og_listings').select('id,name,description,category,business,location,price,unit,image_url,wholesale_price,wholesale_minimum,currency,market_type,active').eq('id',id).single();
+ if(panelToken!==panelEpoch)return;
+ if(r.error)throw r.error; const p=r.data;
+ show('Edit product listing',`<form class="admin-form" onsubmit="adminSaveProduct(event,'${p.id}')">
+ <label>Product / service name<input name="name" required value="${escapeHTML(p.name)}"></label><label>Category<input name="category" value="${escapeHTML(p.category)}"></label>
+ <label>Retail price<input name="price" type="number" min="0" step="0.01" value="${p.price??''}"></label><label>Wholesale price<input name="wholesale_price" type="number" min="0" step="0.01" value="${p.wholesale_price??''}"></label>
+ <label>Currency<input name="currency" value="${escapeHTML(p.currency||'USD')}"></label><label>Unit<input name="unit" value="${escapeHTML(p.unit||'per unit')}"></label>
+ <label>Business name<input name="business" value="${escapeHTML(p.business)}"></label><label>Location<input name="location" value="${escapeHTML(p.location)}"></label>
+ <label class="wide">Image URL<input name="image_url" type="url" value="${escapeHTML(p.image_url)}"></label>
+ <label class="wide">Description<textarea name="description" rows="3">${escapeHTML(p.description)}</textarea></label>
+ <label>Market type<select name="market_type"><option value="both" ${p.market_type==='both'?'selected':''}>Retail & wholesale</option><option value="retail" ${p.market_type==='retail'?'selected':''}>Retail</option><option value="wholesale" ${p.market_type==='wholesale'?'selected':''}>Wholesale</option></select></label>
+ <label>Listing status<select name="active"><option value="true" ${p.active?'selected':''}>Active</option><option value="false" ${!p.active?'selected':''}>Inactive</option></select></label>
+ <div class="wide"><button class="primary" type="submit">Save listing</button> <button class="secondary" type="button" onclick="openAuth('adminTab','products')">Cancel</button></div></form>`,panelToken);
+}
+async function adminSaveProduct(event,id){
+ event.preventDefault(); await ensureAdmin(); const f=new FormData(event.currentTarget);
+ const payload={name:String(f.get('name')).trim(),category:String(f.get('category')||'').trim(),price:Number(f.get('price')||0),wholesale_price:f.get('wholesale_price')===''?null:Number(f.get('wholesale_price')),currency:String(f.get('currency')||'USD').trim().toUpperCase(),unit:String(f.get('unit')||'per unit').trim(),business:String(f.get('business')||'').trim(),location:String(f.get('location')||'').trim(),image_url:String(f.get('image_url')||'').trim(),description:String(f.get('description')||'').trim(),market_type:String(f.get('market_type')),active:f.get('active')==='true'};
+ const r=await db.from('og_listings').update(payload).eq('id',id); if(r.error)throw r.error; notify('Product listing updated.'); await loadMarketplace(); await adminLoadProducts();
+}
+async function adminRemoveProduct(id){
+ if(!confirm('Remove this listing from the active marketplace? It will be deactivated, not permanently erased.'))return;
+ await ensureAdmin(); const r=await db.from('og_listings').update({active:false}).eq('id',id); if(r.error)throw r.error; notify('Listing deactivated.'); await loadMarketplace(); await adminLoadProducts();
+}
+async function adminLoadBusinesses(){
+ const panelToken=panelEpoch;
+ await ensureAdmin();
+ if(panelToken!==panelEpoch)return; const r=await db.from('businesses').select('id,name,category,owner_name,phone,email,country,city,status,plan').order('created_at',{ascending:false}).limit(150);
+ if(panelToken!==panelEpoch)return; if(r.error)throw r.error;
+ const rows=(r.data||[]).map(x=>`<tr><td><b>${escapeHTML(x.name)}</b><br><small>${escapeHTML(x.category||'')}</small></td><td>${escapeHTML(x.owner_name||'—')}</td><td>${escapeHTML([x.city,x.country].filter(Boolean).join(', ')||'—')}</td><td><span class="admin-pill ${String(x.status).toLowerCase()==='approved'?'good':'warn'}">${escapeHTML(x.status||'Pending')}</span></td><td><button class="admin-small-btn" onclick="openAuth('adminEditBusiness','${x.id}')">Edit / review</button></td></tr>`).join('');
+ show('Super Admin · Sellers',adminShell('businesses',`<div class="admin-heading"><div><h3>Sellers & businesses</h3><p>Review business details and approval status.</p></div></div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Business</th><th>Owner</th><th>Location</th><th>Status</th><th>Action</th></tr></thead><tbody>${rows||'<tr><td colspan="5" class="admin-empty">No businesses found.</td></tr>'}</tbody></table></div>`),panelToken);
+}
+async function adminEditBusiness(id){
+ const panelToken=panelEpoch;
+ await ensureAdmin();
+ if(panelToken!==panelEpoch)return; const r=await db.from('businesses').select('id,name,category,owner_name,phone,email,country,city,description,status,plan').eq('id',id).single();
+ if(panelToken!==panelEpoch)return; if(r.error)throw r.error; const b=r.data;
+ show('Edit business',`<form class="admin-form" onsubmit="adminSaveBusiness(event,'${b.id}')"><label>Business name<input name="name" required value="${escapeHTML(b.name)}"></label><label>Category<input name="category" value="${escapeHTML(b.category)}"></label><label>Owner name<input name="owner_name" value="${escapeHTML(b.owner_name)}"></label><label>Phone<input name="phone" value="${escapeHTML(b.phone)}"></label><label>Email<input name="email" type="email" value="${escapeHTML(b.email)}"></label><label>Country<input name="country" value="${escapeHTML(b.country)}"></label><label>City<input name="city" value="${escapeHTML(b.city)}"></label><label>Plan<input name="plan" value="${escapeHTML(b.plan)}"></label><label>Status<select name="status">${['Pending','Approved','Rejected','Suspended'].map(v=>`<option ${String(b.status).toLowerCase()===v.toLowerCase()?'selected':''}>${v}</option>`).join('')}</select></label><label class="wide">Description<textarea name="description" rows="3">${escapeHTML(b.description)}</textarea></label><div class="wide"><button class="primary" type="submit">Save business</button> <button class="secondary" type="button" onclick="openAuth('adminTab','businesses')">Cancel</button></div></form>`,panelToken);
+}
+async function adminSaveBusiness(event,id){event.preventDefault();await ensureAdmin();const f=new FormData(event.currentTarget);const payload={};['name','category','owner_name','phone','email','country','city','description','status','plan'].forEach(k=>payload[k]=String(f.get(k)||'').trim());const r=await db.from('businesses').update(payload).eq('id',id);if(r.error)throw r.error;notify('Business record updated.');await adminLoadBusinesses();}
+async function adminLoadCustomers(){
+ const panelToken=panelEpoch;
+ await ensureAdmin();
+ if(panelToken!==panelEpoch)return; const r=await db.from('profiles').select('id,full_name,email,phone,account_type,country,city,is_verified,created_at').order('created_at',{ascending:false}).limit(150);
+ if(panelToken!==panelEpoch)return; if(r.error)throw r.error;
+ const rows=(r.data||[]).map(x=>`<tr><td><b>${escapeHTML(x.full_name||'Unnamed customer')}</b><br><small>${escapeHTML(x.email||'')}</small></td><td>${escapeHTML(x.phone||'—')}</td><td>${escapeHTML([x.city,x.country].filter(Boolean).join(', ')||'—')}</td><td>${escapeHTML(x.account_type||'buyer')}</td><td><button class="admin-small-btn" onclick="openAuth('adminEditCustomer','${x.id}')">Edit profile</button></td></tr>`).join('');
+ show('Super Admin · Customers',adminShell('customers',`<div class="admin-heading"><div><h3>Customer accounts</h3><p>View and edit customer profile information.</p></div></div><div class="admin-note">This area edits profile records only. Suspending sign-in or permanently deleting an Auth account needs a protected Supabase Edge Function.</div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Customer</th><th>Phone</th><th>Location</th><th>Account</th><th>Action</th></tr></thead><tbody>${rows||'<tr><td colspan="5" class="admin-empty">No customer profiles found.</td></tr>'}</tbody></table></div>`),panelToken);
+}
+async function adminEditCustomer(id){
+ const panelToken=panelEpoch;await ensureAdmin();
+ if(panelToken!==panelEpoch)return;const r=await db.from('profiles').select('id,full_name,email,phone,account_type,country,city,is_verified,bio').eq('id',id).single();
+ if(panelToken!==panelEpoch)return;if(r.error)throw r.error;const c=r.data;show('Edit customer profile',`<form class="admin-form" onsubmit="adminSaveCustomer(event,'${c.id}')"><label>Full name<input name="full_name" value="${escapeHTML(c.full_name)}"></label><label>Email (display only)<input value="${escapeHTML(c.email)}" disabled></label><label>Phone<input name="phone" value="${escapeHTML(c.phone)}"></label><label>Account type<input name="account_type" value="${escapeHTML(c.account_type)}"></label><label>Country<input name="country" value="${escapeHTML(c.country)}"></label><label>City<input name="city" value="${escapeHTML(c.city)}"></label><label>Verified<select name="is_verified"><option value="true" ${c.is_verified?'selected':''}>Yes</option><option value="false" ${!c.is_verified?'selected':''}>No</option></select></label><label class="wide">Bio<textarea name="bio" rows="3">${escapeHTML(c.bio)}</textarea></label><div class="wide"><button class="primary" type="submit">Save profile</button> <button class="secondary" type="button" onclick="openAuth('adminTab','customers')">Cancel</button></div></form>`,panelToken);}
+async function adminSaveCustomer(event,id){event.preventDefault();await ensureAdmin();const f=new FormData(event.currentTarget);const payload={};['full_name','phone','account_type','country','city','bio'].forEach(k=>payload[k]=String(f.get(k)||'').trim());payload.is_verified=f.get('is_verified')==='true';const r=await db.from('profiles').update(payload).eq('id',id);if(r.error)throw r.error;notify('Customer profile updated.');await adminLoadCustomers();}
+async function adminLoadOrders(){
+ const panelToken=panelEpoch;
+ await ensureAdmin();
+ if(panelToken!==panelEpoch)return; const r=await db.from('orders').select('id,ref,buyer_name,buyer_phone,country,city,total,status,payment_method,payment_for,created_at').order('created_at',{ascending:false}).limit(150);
+ if(panelToken!==panelEpoch)return;if(r.error)throw r.error;
+ const rows=(r.data||[]).map(x=>`<tr><td><b>${escapeHTML(x.ref||x.id)}</b><br><small>${escapeHTML(x.buyer_name||'Customer')}</small></td><td>${escapeHTML(x.buyer_phone||'—')}</td><td>${escapeHTML([x.city,x.country].filter(Boolean).join(', ')||'—')}</td><td>${escapeHTML(x.payment_method||'—')}</td><td>${escapeHTML(x.status||'Pending')}</td><td>${x.total==null?'—':Number(x.total).toLocaleString()}</td></tr>`).join('');
+ show('Super Admin · Orders',adminShell('orders',`<div class="admin-heading"><div><h3>Order oversight</h3><p>Review order references, customer contact and order status.</p></div></div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Order reference</th><th>Phone</th><th>Location</th><th>Payment</th><th>Status</th><th>Total</th></tr></thead><tbody>${rows||'<tr><td colspan="6" class="admin-empty">No orders found.</td></tr>'}</tbody></table></div>`),panelToken);
+}
+async function adminUpdateOrder(id){await ensureAdmin();notify('Order editing is not enabled until the order status and payment workflow constraints are verified.');}
+async function adminLoadDeliveries(){
+ const panelToken=panelEpoch;await ensureAdmin();
+ if(panelToken!==panelEpoch)return;const r=await db.from('og_deliveries').select('*').order('updated_at',{ascending:false}).limit(150);
+ if(panelToken!==panelEpoch)return;if(r.error)throw r.error;const rows=(r.data||[]).map(x=>`<tr><td>${escapeHTML(x.order_id)}</td><td>${escapeHTML(x.rider_id||'Unassigned')}</td><td>${escapeHTML(x.status||'—')}</td><td>${escapeHTML(x.updated_at?new Date(x.updated_at).toLocaleString():'—')}</td></tr>`).join('');show('Super Admin · Deliveries',adminShell('deliveries',`<div class="admin-heading"><div><h3>Transport & deliveries</h3><p>Monitor rider assignments and delivery progress.</p></div></div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Order ID</th><th>Rider ID</th><th>Status</th><th>Updated</th></tr></thead><tbody>${rows||'<tr><td colspan="4" class="admin-empty">No delivery records found.</td></tr>'}</tbody></table></div>`),panelToken);}
+
+
+/* =====================================================
+   17. CENTRAL BUTTON CONTROLLER
+   ALL MAIN ACTION BUTTONS USE openAuth()
+===================================================== */
+
+const publicActions=new Set([
+
+ 'home',
+ 'marketplace',
+ 'explore',
+ 'contact',
+ 'departments',
+ 'product',
+ 'addCart',
+ 'cart',
+ 'cartChange',
+ 'notifications',
+ 'readNotification',
+ 'wholesale',
+ 'manufacturers',
+ 'services',
+ 'department',
+ 'categorySearch',
+ 'search',
+ 'filter',
+ 'sort',
+ 'country',
+ 'currency',
+ 'close',
+ 'login',
+ 'signup',
+ 'resetPassword',
+ 'help',
+ 'whatsapp'
+
+]);
+
+async function openAuth(action='login',payload=null){
+ panelEpoch++;
+ if($('modal').classList.contains('open')){ $('modalBody').innerHTML=''; $('modalTitle').textContent='Loading…'; }
+
+ try{
+
+  if(
+   !state.user &&
+   !publicActions.has(action)
+  ){
+
+   state.pendingAction=action;
+   state.pendingPayload=payload;
+
+   authScreen('login');
+
+   return;
+
+  }
+
+  switch(action){
+
+   case 'close':
+
+    closeModal();
+
+    break;
+
+   case 'home':
+
+    closeModal();
+
+    window.scrollTo({
+     top:0,
+     behavior:'smooth'
+    });
+
+    break;
+
+   case 'login':
+
+    authScreen('login');
+
+    break;
+
+   case 'signup':
+
+    authScreen('signup');
+
+    break;
+
+   case 'resetPassword':
+
+    await resetPassword();
+
+    break;
+
+   case 'marketplace':
+ case 'explore':
+
+    closeModal();
+    state.filter='all';
+    renderProducts();
+    scrollToSection('marketplaceSection');
+    break;
+
+   case 'contact':
+    show('Contact OWINO GLOBAL', `
+     <p class="contact-intro">Talk to our support team using one of the official channels below.</p>
+     <div class="contact-list">
+      <a class="contact-row" href="https://wa.me/254745666104" target="_blank" rel="noopener">
+       <span class="contact-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.7A8.5 8.5 0 1 1 20.5 11.5Z"/><path d="M8.5 8.5c.5 2.5 2.5 4.5 5 5l1.2-1.2 2 .8"/></svg></span>
+       <span><strong>WhatsApp support</strong><small>0745 666 104 · Start a chat</small></span>
+      </a>
+      <a class="contact-row" href="tel:+254745666104">
+       <span class="contact-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.8a15 15 0 0 0 5.7 5.7L16 13l5 2v4c0 1.1-.9 2-2 2C10 21 3 14 3 5c0-1.1.9-2 2-2Z"/></svg></span>
+       <span><strong>Call our team</strong><small>0745 666 104 · Telephone support</small></span>
+      </a>
+      <a class="contact-row" href="mailto:michaelowino323@gmail.com">
+       <span class="contact-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span>
+       <span><strong>Email support</strong><small>michaelowino323@gmail.com · Send an email</small></span>
+      </a>
+     </div>
+     <p class="contact-security">Security reminder: use only these official contact details and approved OWINO GLOBAL payment channels.</p>
+    `);
+    break;
+
+   case 'departments':
+
+    showDepartments();
+
+    break;
+
+   case 'department':
+
+    showDepartment(payload);
+
+    break;
+
+   case 'categorySearch':
+
+    closeModal();
+
+    $('globalSearch').value=payload;
+
+    liveSearch(payload);
+
+    $('searchResults').hidden=true;
+
+    scrollToSection('marketplaceSection');
+
+    break;
+
+   case 'search':
+
+    closeModal();
+    const searchTerm=$('globalSearch').value.trim();
+    if(searchTerm){ state.search=searchTerm; liveSearch(searchTerm); }
+    $('searchResults').hidden=true;
+    scrollToSection('marketplaceSection');
+    break;
+
+   case 'filter':
+
+    state.filter=payload;
+
+    document.querySelectorAll(
+     '.filters button'
+    ).forEach(button=>
+     button.classList.remove('selected')
+    );
+
+    if(typeof window!=='undefined' && window.event?.currentTarget?.classList){
+     window.event.currentTarget.classList.add('selected');
+    }
+
+    renderProducts();
+
+    break;
+
+   case 'sort':
+
+    state.sort=$('sortSelect').value;
+
+    renderProducts();
+
+    break;
+
+   case 'country':
+
+    state.country=$('countrySelect')?.value || '';
+
+    localStorage.setItem(
+     'og_country',
+     state.country
+    );
+
+    await loadMarketplace();
+
+    break;
+
+   case 'currency':
+
+    state.currency=$('currencySelect').value;
+
+    localStorage.setItem(
+     'og_currency',
+     state.currency
+    );
+
+    notify(
+     'Currency preference saved. Existing listing prices remain in their original currency.'
+    );
+
+    break;
+
+   case 'admin':
+
+    await showAdminDashboard('overview');
+
+    break;
+
+   case 'adminTab':
+
+    await showAdminDashboard(payload||'overview');
+
+    break;
+
+   case 'adminEditProduct':
+
+    await adminEditProduct(payload);
+
+    break;
+
+   case 'adminRemoveProduct':
+
+    await adminRemoveProduct(payload);
+
+    break;
+
+   case 'adminEditBusiness':
+
+    await adminEditBusiness(payload);
+
+    break;
+
+   case 'adminEditCustomer':
+
+    await adminEditCustomer(payload);
+
+    break;
+
+   case 'profile':
+
+    showProfile();
+
+    break;
+
+   case 'logout':
+
+    await signOut();
+
+    break;
+
+   case 'business':
+
+    await showBusinessCentre();
+
+    break;
+
+   case 'registerBusiness':
+
+    await registerBusiness();
+
+    break;
+
+   case 'checkBusinessSubscription':
+
+    await checkBusinessSubscription();
+
+    break;
+
+   case 'publish':
+
+    await showPublish();
+
+    break;
+
+   case 'myListings':
+
+    await showMyListings();
+
+    break;
+
+   case 'subscriptions':
+
+    await showSubscriptions();
+
+    break;
+
+   case 'subscriptionHelp':
+
+    subscriptionHelp(payload);
+
+    break;
+
+   case 'product':
+
+    showProduct(payload);
+
+    break;
+
+   case 'addCart':
+
+    addCart(payload);
+
+    break;
+
+   case 'cart':
+
+    showCart();
+
+    break;
+
+   case 'cartChange':
+
+    changeCart(payload.id,payload.amount);
+
+    break;
+
+   case 'checkout':
+
+    showCheckout();
+
+    break;
+
+   case 'save':
+
+    saveProduct(payload);
+
+    break;
+
+   case 'saved':
+
+    showSaved();
+
+    break;
+
+   case 'notifications':
+
+    showNotifications();
+
+    break;
+
+   case 'readNotification':
+
+    markNotificationRead(payload);
+
+    break;
+
+   case 'wholesale':
+
+    state.filter='wholesale';
+
+    closeModal();
+
+    renderProducts();
+
+    scrollToSection('marketplaceSection');
+
+    break;
+
+   case 'manufacturers':
+
+    $('globalSearch').value='manufacturer';
+
+    liveSearch('manufacturer');
+
+    $('searchResults').hidden=true;
+
+    closeModal();
+
+    scrollToSection('marketplaceSection');
+
+    break;
+
+   case 'services':
+
+    $('globalSearch').value='services';
+
+    liveSearch('services');
+
+    $('searchResults').hidden=true;
+
+    closeModal();
+
+    scrollToSection('marketplaceSection');
+
+    break;
+
+   case 'help':
+
+    show('OWINO GLOBAL support',`
+
+     <p>Telephone: 0745666104</p>
+
+     <p>Business registration, subscriptions,
+     marketplace and account support.</p>
+
+     <button class="primary"
+     onclick="openAuth('whatsapp')">
+
+      Contact WhatsApp
+
+     </button>
+
+    `);
+
+    break;
+
+   case 'whatsapp':
+
+    window.open(
+
+     'https://wa.me/254745666104'+
+
+     (payload?'?text='+payload:''),
+
+     '_blank',
+
+     'noopener'
+
+    );
+
+    break;
+
+   default:
+
+    notify('Feature is not configured yet.');
+
+  }
+
+ }catch(error){
+
+  notify(errorMessage(error));
+
+ }
+
+}
+
+/* =====================================================
+   17. INITIALIZE WEBSITE
+===================================================== */
+
+async function initialize(){
+
+ $('year').textContent=
+  new Date().getFullYear();
+
+ if(!db){ notify('Supabase client could not initialize. Check the connection and browser console.'); }
+
+ setupInternational();
+
+ renderDepartments();
+
+ await loadSession();
+
+ updateAccountUI();
+
+ await loadMarketplace();
+
+ if(db){
+
+  db.auth.onAuthStateChange(
+   async(event,session)=>{
+
+    if(event==='SIGNED_IN'){
+
+     state.user=session?.user||null;
+
+     mergeGuestCart();
+     await loadProfile();
+     await refreshAdminAccess();
+
+     updateAccountUI();
+
+    }
+
+    if(event==='SIGNED_OUT'){
+
+     state.user=null;
+
+     state.profile=null;
+     state.isAdmin=false;
+
+     updateAccountUI();
+
+    }
+
+   }
+  );
+
+ }
+
+}
+
+// Guard any future non-submit button added to the homepage: all navigation/actions
+// must pass through the central authentication and authorization router.
+document.addEventListener('click',function(e){
+ const button=e.target.closest('button');
+ if(!button || button.type==='submit' || button.hasAttribute('onclick')) return;
+ e.preventDefault();
+ openAuth('login');
+});
+
+document.addEventListener(
+ 'DOMContentLoaded',
+ initialize
+);
+
+</script>
+
+</body><!-- ========================================= -->
+<!-- OWINO GLOBAL SECURE CHECKOUT BODY FIX      -->
+<!-- Paste immediately above </body>           -->
+<!-- ========================================= -->
+
+<style>
+#ogCheckoutFix {
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:999999;
+    background:rgba(3,12,28,.72);
+    align-items:center;
+    justify-content:center;
+    padding:12px;
+    box-sizing:border-box;
+}
+
+#ogCheckoutFix * {
+    box-sizing:border-box;
+}
+
+#ogCheckoutFix .og-checkout-card {
+    width:100%;
+    max-width:550px;
+    max-height:92vh;
+    overflow-y:auto;
+    background:#ffffff;
+    color:#172238;
+    border-radius:20px;
+    box-shadow:0 20px 80px rgba(0,0,0,.3);
+    font-family:Arial,sans-serif;
+}
+
+#ogCheckoutFix .og-checkout-head {
+    position:sticky;
+    top:0;
+    z-index:2;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:#071a35;
+    color:#fff;
+    padding:18px;
+}
+
+#ogCheckoutFix .og-checkout-head h2 {
+    margin:0;
+    font-size:21px;
+}
+
+#ogCheckoutFix .og-checkout-close {
+    border:0;
+    background:transparent;
+    color:white;
+    font-size:30px;
+    cursor:pointer;
+}
+
+#ogCheckoutFix .og-checkout-body {
+    padding:20px;
+}
+
+#ogCheckoutFix .og-checkout-logo {
+    color:#d49b20;
+    font-weight:900;
+    font-size:13px;
+    letter-spacing:2px;
+    margin-bottom:7px;
+}
+
+#ogCheckoutFix .og-checkout-body h3 {
+    margin:10px 0;
+    font-size:17px;
+}
+
+#ogCheckoutFix label {
+    display:block;
+    margin-top:13px;
+    margin-bottom:5px;
+    font-size:13px;
+    font-weight:700;
+}
+
+#ogCheckoutFix input,
+#ogCheckoutFix select,
+#ogCheckoutFix textarea {
+    display:block;
+    width:100%;
+    min-height:46px;
+    border:1px solid #d6dce6;
+    border-radius:10px;
+    padding:12px;
+    font-size:15px;
+    background:#fff;
+    color:#172238;
+    outline:none;
+}
+
+#ogCheckoutFix input:focus,
+#ogCheckoutFix select:focus,
+#ogCheckoutFix textarea:focus {
+    border-color:#c99932;
+    box-shadow:0 0 0 3px rgba(201,153,50,.15);
+}
+
+#ogCheckoutFix .og-checkout-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+}
+
+#ogCheckoutFix .og-checkout-note {
+    background:#f5f7fb;
+    border-radius:12px;
+    padding:13px;
+    font-size:13px;
+    line-height:1.6;
+    margin:14px 0;
+}
+
+#ogCheckoutFix .og-checkout-submit {
+    width:100%;
+    min-height:50px;
+    background:#d5a128;
+    color:#071a35;
+    border:0;
+    border-radius:11px;
+    font-size:16px;
+    font-weight:800;
+    cursor:pointer;
+    margin-top:15px;
+}
+
+#ogCheckoutFix .og-checkout-submit:disabled {
+    opacity:.6;
+    cursor:not-allowed;
+}
+
+#ogCheckoutFix .og-checkout-message {
+    display:none;
+    padding:12px;
+    border-radius:9px;
+    margin-top:12px;
+    font-size:14px;
+    line-height:1.5;
+}
+
+#ogCheckoutFix .og-error {
+    display:block;
+    background:#fff0f0;
+    color:#a31919;
+    border:1px solid #efbaba;
+}
+
+#ogCheckoutFix .og-success {
+    display:block;
+    background:#ecfaf2;
+    color:#17653b;
+    border:1px solid #b7e5ca;
+}
+
+#ogCheckoutFix .og-reference {
+    background:#071a35;
+    color:#ffd675;
+    padding:18px 10px;
+    border-radius:12px;
+    text-align:center;
+    font-size:clamp(16px,4vw,23px);
+    font-weight:900;
+    overflow-wrap:anywhere;
+    margin:14px 0;
+}
+
+#ogCheckoutFix .og-secondary {
+    width:100%;
+    padding:13px;
+    background:white;
+    border:1px solid #071a35;
+    color:#071a35;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:700;
+    margin-top:10px;
+}
+
+@media(max-width:480px){
+    #ogCheckoutFix {
+        padding:7px;
+    }
+
+    #ogCheckoutFix .og-checkout-card {
+        max-height:96vh;
+        border-radius:15px;
+    }
+
+    #ogCheckoutFix .og-checkout-body {
+        padding:15px;
+    }
+
+    #ogCheckoutFix .og-checkout-grid {
+        grid-template-columns:1fr;
+        gap:0;
+    }
+}
+</style>
+
+
+<div id="ogCheckoutFix"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="ogCheckoutTitle">
+
+    <div class="og-checkout-card">
+
+        <div class="og-checkout-head">
+            <h2 id="ogCheckoutTitle">Secure Checkout</h2>
+
+            <button type="button"
+                    class="og-checkout-close"
+                    id="ogCheckoutClose"
+                    aria-label="Close checkout">
+                &times;
+            </button>
+        </div>
+
+        <div class="og-checkout-body">
+
+            <div class="og-checkout-logo">
+                OWINO GLOBAL
+            </div>
+
+            <div id="ogCheckoutContent">
+
+                <h3>Delivery information</h3>
+
+                <form id="ogSecureCheckoutForm">
+
+                    <label for="ogBuyerName">
+                        Full name
+                    </label>
+
+                    <input id="ogBuyerName"
+                           autocomplete="name"
+                           placeholder="Your full name"
+                           required>
+
+
+                    <label for="ogBuyerPhone">
+                        Phone / WhatsApp number
+                    </label>
+
+                    <input id="ogBuyerPhone"
+                           type="tel"
+                           autocomplete="tel"
+                           placeholder="+254 7XX XXX XXX"
+                           required>
+
+
+                    <div class="og-checkout-grid">
+
+                        <div>
+                            <label for="ogBuyerCountry">
+                                Country
+                            </label>
+
+                            <input id="ogBuyerCountry"
+                                   value="Kenya"
+                                   autocomplete="country-name"
+                                   required>
+                        </div>
+
+                        <div>
+                            <label for="ogBuyerCity">
+                                City / Town
+                            </label>
+
+                            <input id="ogBuyerCity"
+                                   placeholder="Your city"
+                                   autocomplete="address-level2"
+                                   required>
+                        </div>
+
+                    </div>
+
+
+                    <label for="ogBuyerAddress">
+                        Delivery address
+                    </label>
+
+                    <textarea id="ogBuyerAddress"
+                              rows="3"
+                              placeholder="Street, estate, building or pickup location"
+                              autocomplete="street-address"
+                              required></textarea>
+
+
+                    <label for="ogDeliveryDate">
+                        Expected delivery date
+                    </label>
+
+                    <input id="ogDeliveryDate"
+                           type="date"
+                           required>
+
+
+                    <label for="ogTransportType">
+                        Transport method
+                    </label>
+
+                    <select id="ogTransportType" required>
+                        <option value="">
+                            Select transport
+                        </option>
+
+                        <option value="rider">
+                            Rider / Motorcycle
+                        </option>
+
+                        <option value="pickup">
+                            Pickup vehicle
+                        </option>
+
+                        <option value="truck">
+                            Truck
+                        </option>
+
+                        <option value="collection">
+                            Customer collection
+                        </option>
+
+                        <option value="other">
+                            Other transport
+                        </option>
+                    </select>
+
+
+                    <label for="ogPaymentMethod">
+                        Payment option
+                    </label>
+
+                    <select id="ogPaymentMethod" required>
+
+                        <option value="">
+                            Select payment option
+                        </option>
+
+                        <option value="mpesa">
+                            M-Pesa
+                        </option>
+
+                        <option value="card">
+                            Debit / Credit card
+                        </option>
+
+                        <option value="bank">
+                            Bank transfer
+                        </option>
+
+                        <option value="other_approved">
+                            Other approved payment
+                        </option>
+
+                    </select>
+
+
+                    <label for="ogBuyerNotes">
+                        Additional instructions (optional)
+                    </label>
+
+                    <textarea id="ogBuyerNotes"
+                              rows="3"
+                              maxlength="1000"
+                              placeholder="Additional delivery instructions"></textarea>
+
+
+                    <div class="og-checkout-note">
+                        <strong>Order protection</strong>
+
+                        <p>
+                            After successful submission, OWINO GLOBAL
+                            will generate your unique order reference.
+                            Keep it safe for verification.
+                        </p>
+
+                        Never pay through unauthorized channels.
+                        Submitting this form does not confirm payment.
+                    </div>
+
+
+                    <div id="ogCheckoutMessage"
+                         class="og-checkout-message"
+                         aria-live="polite">
+                    </div>
+
+
+                    <button type="submit"
+                            class="og-checkout-submit"
+                            id="ogPlaceOrderBtn">
+
+                        Submit Secure Order
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+/* ==========================================
+   OWINO GLOBAL — SECURE CHECKOUT ENGINE
+   ========================================== */
+
+(function(){
+
+    "use strict";
+
+    const overlay =
+        document.getElementById("ogCheckoutFix");
+
+    const form =
+        document.getElementById("ogSecureCheckoutForm");
+
+    const content =
+        document.getElementById("ogCheckoutContent");
+
+    const message =
+        document.getElementById("ogCheckoutMessage");
+
+    const submitButton =
+        document.getElementById("ogPlaceOrderBtn");
+
+    let processing = false;
+    let currentItems = [];
+
+
+    /* --------------------------------------
+       SUPABASE CONNECTION
+       Uses the existing client if detected.
+       -------------------------------------- */
+
+    function getCheckoutDB(){
+
+        if(typeof db !== "undefined" &&
+           db &&
+           typeof db.rpc === "function"){
+            return db;
+        }
+
+        if(typeof supabaseClient !== "undefined" &&
+           supabaseClient &&
+           typeof supabaseClient.rpc === "function"){
+            return supabaseClient;
+        }
+
+        if(window.owinoCheckoutDB){
+            return window.owinoCheckoutDB;
+        }
+
+        if(window.supabase &&
+           typeof window.supabase.createClient === "function"){
+
+            window.owinoCheckoutDB =
+                window.supabase.createClient(
+
+                    "https://jaisfgmikxeeiqnaepan.supabase.co",
+
+                    "sb_publishable__sKs4zgBRourNCDTNoDdGg_g1h7c9jn"
+
+                );
+
+            return window.owinoCheckoutDB;
+        }
+
+        throw new Error(
+            "Supabase connection not found."
+        );
+    }
+
+
+    /* --------------------------------------
+       CART READER
+       -------------------------------------- */
+
+    function readCheckoutCart(){
+
+        if(typeof getCart !== "function"){
+            throw new Error(
+                "Cart connection not found. " +
+                "Please use your existing OWINO GLOBAL cart."
+            );
+        }
+
+        const raw = getCart();
+
+        if(!Array.isArray(raw)){
+            throw new Error(
+                "Cart format is not supported."
+            );
+        }
+
+        const combined = new Map();
+
+        for(const item of raw){
+
+            const id =
+                item.id ??
+                item.listing_id ??
+                item.product_id ??
+                item.product?.id;
+
+            const quantity = Number(
+                item.quantity ??
+                item.qty ??
+                item.product?.quantity ??
+                1
+            );
+
+            if(!id){
+                throw new Error(
+                    "A cart item has no product ID."
+                );
+            }
+
+            const uuidPattern =
+                /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+            if(!uuidPattern.test(String(id))){
+
+                throw new Error(
+                    "This cart contains a sample or " +
+                    "unverified product. Remove it and " +
+                    "select an available marketplace product."
+                );
+            }
+
+            if(!Number.isInteger(quantity) ||
+               quantity < 1 ||
+               quantity > 10000){
+
+                throw new Error(
+                    "A cart item has an invalid quantity."
+                );
+            }
+
+            combined.set(
+                String(id),
+                (combined.get(String(id)) || 0) + quantity
+            );
+        }
+
+        if(combined.size === 0){
+
+            throw new Error(
+                "Your cart is empty. Add products before checkout."
+            );
+        }
+
+        return Array.from(
+            combined,
+            ([id,quantity]) => ({id,quantity})
+        );
+    }
+
+
+    /* --------------------------------------
+       DISPLAY MESSAGE
+       -------------------------------------- */
+
+    function showMessage(text,isError){
+
+        message.textContent = text;
+
+        message.className =
+            "og-checkout-message " +
+            (isError ? "og-error" : "og-success");
+
+        message.scrollIntoView({
+            behavior:"smooth",
+            block:"nearest"
+        });
+    }
+
+
+    /* --------------------------------------
+       SAFE TEXT
+       -------------------------------------- */
+
+    function escapeText(value){
+
+        const node = document.createElement("div");
+
+        node.textContent = String(value ?? "");
+
+        return node.innerHTML;
+    }
+
+
+    /* --------------------------------------
+       LOCAL DATE
+       -------------------------------------- */
+
+    function localDate(){
+
+        const now = new Date();
+
+        return [
+            now.getFullYear(),
+            String(now.getMonth()+1).padStart(2,"0"),
+            String(now.getDate()).padStart(2,"0")
+        ].join("-");
+    }
+
+
+    document.getElementById(
+        "ogDeliveryDate"
+    ).min = localDate();
+
+
+    /* --------------------------------------
+       OPEN CHECKOUT
+       -------------------------------------- */
+
+    window.ogOpenSecureCheckout = async function(){
+
+        if(processing){
+            return;
+        }
+
+        overlay.style.display = "flex";
+
+        document.body.style.overflow = "hidden";
+
+        message.textContent = "";
+        message.className = "og-checkout-message";
+
+        try{
+
+            const client = getCheckoutDB();
+
+            const {data,error} =
+                await client.auth.getSession();
+
+            if(error){
+                throw error;
+            }
+
+            if(!data.session){
+
+                overlay.style.display = "none";
+                document.body.style.overflow = "";
+
+                if(typeof openAuth === "function"){
+                    openAuth("login");
+                }else{
+
+                    alert(
+                        "Please log in before checkout."
+                    );
+                }
+
+                return;
+            }
+
+            currentItems = readCheckoutCart();
+
+            const user = data.session.user;
+
+            const nameField =
+                document.getElementById("ogBuyerName");
+
+            const phoneField =
+                document.getElementById("ogBuyerPhone");
+
+            if(!nameField.value){
+
+                nameField.value =
+                    user.user_metadata?.full_name ||
+                    user.user_metadata?.name ||
+                    "";
+            }
+
+            if(!phoneField.value){
+
+                phoneField.value =
+                    user.phone ||
+                    user.user_metadata?.phone ||
+                    "";
+            }
+
+        }catch(error){
+
+            showMessage(
+                error.message ||
+                "Unable to open checkout.",
+                true
+            );
+        }
+    };
+
+
+    /* --------------------------------------
+       CLOSE CHECKOUT
+       -------------------------------------- */
+
+    window.ogCloseSecureCheckout = function(){
+
+        if(processing){
+            return;
+        }
+
+        overlay.style.display = "none";
+        document.body.style.overflow = "";
+    };
+
+
+    document.getElementById(
+        "ogCheckoutClose"
+    ).addEventListener(
+        "click",
+        window.ogCloseSecureCheckout
+    );
+
+
+    overlay.addEventListener("click",function(event){
+
+        if(event.target === overlay){
+
+            window.ogCloseSecureCheckout();
+        }
+    });
+
+
+    document.addEventListener(
+        "keydown",
+        function(event){
+
+            if(event.key === "Escape" &&
+               overlay.style.display === "flex"){
+
+                window.ogCloseSecureCheckout();
+            }
+        }
+    );
+
+
+    /* --------------------------------------
+       SUBMIT REAL DATABASE ORDER
+       -------------------------------------- */
+
+    form.addEventListener(
+        "submit",
+        async function(event){
+
+            event.preventDefault();
+
+            if(processing){
+                return;
+            }
+
+            processing = true;
+
+            submitButton.disabled = true;
+
+            submitButton.textContent =
+                "Submitting order...";
+
+            try{
+
+                const client = getCheckoutDB();
+
+                const {data:sessionData,error:sessionError} =
+                    await client.auth.getSession();
+
+                if(sessionError){
+                    throw sessionError;
+                }
+
+                if(!sessionData.session){
+                    throw new Error(
+                        "Your session has expired. Please log in again."
+                    );
+                }
+
+                currentItems = readCheckoutCart();
+
+                const deliveryDate =
+                    document.getElementById(
+                        "ogDeliveryDate"
+                    ).value;
+
+                if(deliveryDate < localDate()){
+
+                    throw new Error(
+                        "Select today or a future delivery date."
+                    );
+                }
+
+                showMessage(
+                    "Sending your order securely. Please wait...",
+                    false
+                );
+
+
+                const {data,error} =
+                    await client.rpc(
+                        "owino_create_checkout",
+                        {
+
+                            p_items:currentItems,
+
+                            p_customer_name:
+                                document.getElementById(
+                                    "ogBuyerName"
+                                ).value.trim(),
+
+                            p_phone:
+                                document.getElementById(
+                                    "ogBuyerPhone"
+                                ).value.trim(),
+
+                            p_country:
+                                document.getElementById(
+                                    "ogBuyerCountry"
+                                ).value.trim(),
+
+                            p_city:
+                                document.getElementById(
+                                    "ogBuyerCity"
+                                ).value.trim(),
+
+                            p_address:
+                                document.getElementById(
+                                    "ogBuyerAddress"
+                                ).value.trim(),
+
+                            p_delivery_date:deliveryDate,
+
+                            p_transport:
+                                document.getElementById(
+                                    "ogTransportType"
+                                ).value,
+
+                            p_payment_method:
+                                document.getElementById(
+                                    "ogPaymentMethod"
+                                ).value,
+
+                            p_notes:
+                                document.getElementById(
+                                    "ogBuyerNotes"
+                                ).value.trim()
+
+                        }
+                    );
+
+
+                if(error){
+                    throw error;
+                }
+
+                const result =
+                    Array.isArray(data) ? data[0] : data;
+
+                if(!result ||
+                   result.success !== true ||
+                   !result.reference){
+
+                    throw new Error(
+                        result?.message ||
+                        "Order confirmation was not received."
+                    );
+                }
+
+
+                /* ----------------------------------
+                   SUCCESS — ONLY AFTER SERVER CONFIRMATION
+                   ---------------------------------- */
+
+                const reference =
+                    escapeText(result.reference);
+
+                const currency =
+                    escapeText(result.currency || "");
+
+                const total = Number(result.total);
+
+                const displayTotal =
+                    Number.isFinite(total)
+                    ? total.toLocaleString(
+                        undefined,
+                        {
+                            minimumFractionDigits:2,
+                            maximumFractionDigits:2
+                        }
+                      )
+                    : "See order details";
+
+
+                content.innerHTML = `
+
+                    <div style="text-align:center;padding:12px 0">
+
+                        <div style="
+                            font-size:52px;
+                            color:#20834e;
+                            margin-bottom:10px">
+                            ✓
+                        </div>
+
+                        <h2 style="color:#17653b">
+                            Order Submitted Successfully
+                        </h2>
+
+                        <p>
+                            Your order has been received.
+                        </p>
+
+                    </div>
+
+
+                    <h3>Your unique order reference</h3>
+
+                    <div class="og-reference"
+                         id="ogGeneratedReference">
+
+                        ${reference}
+
+                    </div>
+
+
+                    <div class="og-checkout-note">
+
+                        <p>
+                            <strong>Order total:</strong>
+                            ${currency} ${displayTotal}
+                        </p>
+
+                        <p>
+                            <strong>Order status:</strong>
+                            Pending
+                        </p>
+
+                        <p>
+                            <strong>Payment status:</strong>
+                            Unpaid
+                        </p>
+
+                    </div>
+
+
+                    <div class="og-checkout-note">
+
+                        <strong>Important security notice</strong>
+
+                        <p>
+                            Keep this reference safe.
+                            You may need it for product verification
+                            together with the platform's identity
+                            and delivery verification requirements.
+                        </p>
+
+                        Never pay through unauthorized channels.
+
+                    </div>
+
+
+                    <button type="button"
+                            class="og-checkout-submit"
+                            id="ogCopyReference">
+
+                        Copy Order Reference
+
+                    </button>
+
+
+                    <button type="button"
+                            class="og-secondary"
+                            id="ogFinishCheckout">
+
+                        Continue Shopping
+
+                    </button>
+
+                `;
+
+
+                document.getElementById(
+                    "ogCopyReference"
+                ).addEventListener(
+                    "click",
+                    async function(){
+
+                        try{
+
+                            await navigator.clipboard.writeText(
+                                result.reference
+                            );
+
+                            this.textContent =
+                                "Reference copied";
+
+                        }catch{
+
+                            window.prompt(
+                                "Copy your order reference:",
+                                result.reference
+                            );
+                        }
+                    }
+                );
+
+
+                document.getElementById(
+                    "ogFinishCheckout"
+                ).addEventListener(
+                    "click",
+                    function(){
+
+                        window.location.reload();
+                    }
+                );
+
+
+                content.scrollIntoView({
+                    behavior:"smooth",
+                    block:"start"
+                });
+
+
+            }catch(error){
+
+                showMessage(
+
+                    error.message ||
+                    "Order submission could not be confirmed. " +
+                    "Check your order history before retrying.",
+
+                    true
+
+                );
+
+            }finally{
+
+                processing = false;
+
+                if(document.body.contains(submitButton)){
+
+                    submitButton.disabled = false;
+
+                    submitButton.textContent =
+                        "Submit Secure Order";
+                }
+            }
+        }
+    );
+
+
+    /* --------------------------------------
+       CONNECT EXISTING CHECKOUT BUTTONS
+       -------------------------------------- */
+
+    window.showCheckout =
+        window.ogOpenSecureCheckout;
+
+    window.owinoCheckout =
+        window.ogOpenSecureCheckout;
+
+
+    /* Existing inline checkout buttons */
+
+    document.addEventListener(
+        "click",
+        function(event){
+
+            const target =
+                event.target.closest(
+                    "button,a,[role='button']"
+                );
+
+            if(!target ||
+               overlay.contains(target)){
+                return;
+            }
+
+            const action =
+                target.getAttribute("onclick") || "";
+
+            const explicit =
+                target.dataset.action || "";
+
+            const checkoutAction =
+                /openAuth\s*\(\s*['"]checkout['"]\s*\)/i
+                .test(action) ||
+
+                /showCheckout\s*\(/i
+                .test(action) ||
+
+                /ogOpenSecureCheckout\s*\(/i
+                .test(action) ||
+
+                explicit === "checkout";
+
+            if(checkoutAction){
+
+                event.preventDefault();
+                event.stopImmediatePropagation();
+
+                window.ogOpenSecureCheckout();
+            }
+        },
+        true
+    );
+
+    console.log(
+        "OWINO GLOBAL secure checkout body fix loaded."
+    );
+
+})();
+</script>
+
+<!-- END OWINO GLOBAL CHECKOUT BODY FIX -->
+</html>
