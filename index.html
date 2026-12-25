@@ -5195,7 +5195,74 @@ document.addEventListener(
 
 </script>
 
-</body><!-- ========================================= -->
+</body><!-- OWINO GLOBAL: CONNECT SUBSCRIPTION PAYMENT METHODS -->
+<script>
+(function(){
+
+  const methods = [
+    {
+      value: "mpesa",
+      label: "M-Pesa"
+    },
+    {
+      value: "card",
+      label: "Debit / Credit Card"
+    },
+    {
+      value: "bank",
+      label: "Bank Transfer"
+    }
+  ];
+
+  function connectMethods(){
+
+    const select =
+      document.getElementById("ogSubMethod");
+
+    if(!select) return false;
+
+    select.innerHTML =
+      '<option value="">Select payment method</option>';
+
+    methods.forEach(method => {
+
+      const option =
+        document.createElement("option");
+
+      option.value = method.value;
+      option.textContent = method.label;
+
+      select.appendChild(option);
+
+    });
+
+    select.disabled = false;
+    select.required = true;
+
+    return true;
+
+  }
+
+  if(!connectMethods()){
+
+    const observer = new MutationObserver(() => {
+
+      if(connectMethods()){
+        observer.disconnect();
+      }
+
+    });
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true
+    });
+
+  }
+
+})();
+</script>
+<!-- END SUBSCRIPTION PAYMENT CONNECTION --><!-- ========================================= -->
 <!-- OWINO GLOBAL SUBSCRIPTION PAYMENT SYSTEM  -->
 <!-- ========================================= -->
 
