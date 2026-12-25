@@ -4022,7 +4022,2473 @@ if(db){db.auth.onAuthStateChange((_e,s)=>setTimeout(()=>session(s),0));db.auth.g
 </script>
 
 <!-- END OWINO MASTER ADMIN -->
-</html><!-- ========================================= -->
+</html><!-- ===================================== -->
+<!-- OWINO GLOBAL MASTER BUSINESS ADMIN V1 -->
+<!-- ===================================== -->
+
+<style>
+
+#owMasterBusinessEntry{
+
+    position:fixed;
+
+    left:14px;
+
+    bottom:18px;
+
+    z-index:99990;
+
+    background:#102c46;
+
+    color:#fff;
+
+    border:1px solid #e8b93c;
+
+    padding:12px 16px;
+
+    border-radius:30px;
+
+    font-weight:800;
+
+    box-shadow:0 8px 30px #0003;
+
+    cursor:pointer;
+
+}
+
+
+#owMasterBusinessAdmin{
+
+    position:fixed;
+
+    inset:0;
+
+    z-index:99999;
+
+    background:#eef3f8;
+
+    color:#102c46;
+
+    overflow:auto;
+
+    display:none;
+
+    font-family:Arial,sans-serif;
+
+}
+
+
+#owMasterBusinessAdmin *{
+
+    box-sizing:border-box;
+
+}
+
+
+.owma-header{
+
+    background:#102c46;
+
+    color:white;
+
+    padding:20px;
+
+    position:sticky;
+
+    top:0;
+
+    z-index:10;
+
+}
+
+
+.owma-header-row{
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:space-between;
+
+    gap:12px;
+
+}
+
+
+.owma-header h2{
+
+    margin:0;
+
+    font-size:20px;
+
+}
+
+
+.owma-header small{
+
+    color:#d8b958;
+
+}
+
+
+.owma-close{
+
+    background:#ffffff18;
+
+    color:white;
+
+    border:0;
+
+    border-radius:10px;
+
+    padding:10px 15px;
+
+    font-size:20px;
+
+}
+
+
+.owma-content{
+
+    width:min(1250px,100%);
+
+    margin:auto;
+
+    padding:16px;
+
+}
+
+
+.owma-stats{
+
+    display:grid;
+
+    grid-template-columns:
+
+    repeat(auto-fit,minmax(140px,1fr));
+
+    gap:12px;
+
+    margin-bottom:20px;
+
+}
+
+
+.owma-stat{
+
+    background:white;
+
+    border-radius:14px;
+
+    padding:18px;
+
+    border:1px solid #dbe4ed;
+
+    box-shadow:0 5px 18px #102c4608;
+
+}
+
+
+.owma-stat small{
+
+    color:#63758a;
+
+    display:block;
+
+    margin-bottom:10px;
+
+}
+
+
+.owma-stat strong{
+
+    font-size:32px;
+
+    color:#102c46;
+
+}
+
+
+.owma-tabs{
+
+    display:flex;
+
+    gap:8px;
+
+    overflow:auto;
+
+    margin-bottom:16px;
+
+}
+
+
+.owma-tabs button{
+
+    white-space:nowrap;
+
+    background:white;
+
+    color:#102c46;
+
+    border:1px solid #dbe4ed;
+
+    border-radius:10px;
+
+    padding:12px 16px;
+
+    font-weight:700;
+
+}
+
+
+.owma-tabs button.active{
+
+    background:#102c46;
+
+    color:white;
+
+}
+
+
+.owma-tools{
+
+    display:flex;
+
+    gap:8px;
+
+    flex-wrap:wrap;
+
+    margin-bottom:15px;
+
+}
+
+
+.owma-tools input,
+
+.owma-tools select{
+
+    flex:1;
+
+    min-width:150px;
+
+    padding:13px;
+
+    border:1px solid #cbd6e2;
+
+    border-radius:10px;
+
+    background:white;
+
+    color:#102c46;
+
+}
+
+
+.owma-button{
+
+    padding:12px 15px;
+
+    border:0;
+
+    border-radius:9px;
+
+    font-weight:700;
+
+    cursor:pointer;
+
+}
+
+
+.owma-primary{
+
+    background:#102c46;
+
+    color:white;
+
+}
+
+
+.owma-gold{
+
+    background:#e8b93c;
+
+    color:#102c46;
+
+}
+
+
+.owma-danger{
+
+    background:#b52e3a;
+
+    color:white;
+
+}
+
+
+.owma-success{
+
+    background:#16834d;
+
+    color:white;
+
+}
+
+
+.owma-panel{
+
+    background:white;
+
+    border:1px solid #dbe4ed;
+
+    border-radius:16px;
+
+    overflow:hidden;
+
+    margin-bottom:20px;
+
+}
+
+
+.owma-panel-title{
+
+    padding:18px;
+
+    border-bottom:1px solid #dbe4ed;
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    gap:10px;
+
+}
+
+
+.owma-panel-title h3{
+
+    margin:0;
+
+    font-size:17px;
+
+}
+
+
+.owma-scroll{
+
+    overflow-x:auto;
+
+}
+
+
+.owma-table{
+
+    width:100%;
+
+    border-collapse:collapse;
+
+    min-width:680px;
+
+}
+
+
+.owma-table th{
+
+    background:#f4f7fa;
+
+    text-align:left;
+
+    font-size:12px;
+
+    color:#60758b;
+
+    text-transform:uppercase;
+
+    padding:14px;
+
+}
+
+
+.owma-table td{
+
+    padding:14px;
+
+    border-bottom:1px solid #e8edf3;
+
+    font-size:13px;
+
+    vertical-align:top;
+
+}
+
+
+.owma-table tr:last-child td{
+
+    border-bottom:0;
+
+}
+
+
+.owma-status{
+
+    display:inline-block;
+
+    padding:6px 10px;
+
+    border-radius:20px;
+
+    font-size:11px;
+
+    font-weight:800;
+
+    text-transform:uppercase;
+
+}
+
+
+.owma-pending{
+
+    background:#fff1c7;
+
+    color:#856000;
+
+}
+
+
+.owma-active,
+
+.owma-approved,
+
+.owma-paid,
+
+.owma-completed{
+
+    background:#dcf7e7;
+
+    color:#17633b;
+
+}
+
+
+.owma-expired,
+
+.owma-rejected,
+
+.owma-suspended,
+
+.owma-cancelled,
+
+.owma-failed{
+
+    background:#fde1e4;
+
+    color:#9e2533;
+
+}
+
+
+.owma-actions{
+
+    display:flex;
+
+    gap:6px;
+
+    flex-wrap:wrap;
+
+}
+
+
+.owma-actions button{
+
+    padding:8px 10px;
+
+    font-size:12px;
+
+}
+
+
+.owma-empty{
+
+    padding:35px;
+
+    text-align:center;
+
+    color:#63758a;
+
+}
+
+
+.owma-notice{
+
+    background:#fff5d9;
+
+    border-left:4px solid #e8b93c;
+
+    padding:15px;
+
+    border-radius:8px;
+
+    margin-bottom:15px;
+
+    font-size:13px;
+
+}
+
+
+.owma-error{
+
+    background:#fde1e4;
+
+    color:#8c2330;
+
+    padding:15px;
+
+    border-radius:10px;
+
+    margin-bottom:15px;
+
+}
+
+
+.owma-details{
+
+    position:fixed;
+
+    inset:0;
+
+    z-index:20;
+
+    background:#0008;
+
+    display:none;
+
+    align-items:center;
+
+    justify-content:center;
+
+    padding:15px;
+
+}
+
+
+.owma-details-card{
+
+    background:white;
+
+    border-radius:16px;
+
+    padding:20px;
+
+    width:min(650px,100%);
+
+    max-height:85vh;
+
+    overflow:auto;
+
+}
+
+
+.owma-detail-row{
+
+    padding:10px 0;
+
+    border-bottom:1px solid #e6edf4;
+
+    display:grid;
+
+    grid-template-columns:140px 1fr;
+
+    gap:12px;
+
+    overflow-wrap:anywhere;
+
+}
+
+
+.owma-detail-row strong{
+
+    font-size:13px;
+
+    color:#60758b;
+
+}
+
+
+.owma-muted{
+
+    color:#63758a;
+
+    font-size:12px;
+
+}
+
+
+@media(max-width:600px){
+
+    .owma-content{
+
+        padding:10px;
+
+    }
+
+    .owma-stats{
+
+        grid-template-columns:repeat(2,1fr);
+
+    }
+
+    .owma-stat strong{
+
+        font-size:26px;
+
+    }
+
+    .owma-header h2{
+
+        font-size:16px;
+
+    }
+
+    .owma-detail-row{
+
+        grid-template-columns:1fr;
+
+        gap:4px;
+
+    }
+
+}
+
+</style>
+
+
+<script>
+
+(function(){
+
+'use strict';
+
+
+/* =====================================
+   MASTER ADMIN STATE
+   ===================================== */
+
+const OWMA = {
+
+    payments:[],
+
+    subscriptions:[],
+
+    tab:'overview',
+
+    status:'all',
+
+    query:'',
+
+    selected:null,
+
+    loading:false,
+
+    entry:null
+
+};
+
+
+function owmaEscape(value){
+
+    return String(value ?? '')
+
+    .replace(/[&<>"']/g,c=>({
+
+        '&':'&amp;',
+
+        '<':'&lt;',
+
+        '>':'&gt;',
+
+        '"':'&quot;',
+
+        "'":'&#39;'
+
+    })[c]);
+
+}
+
+
+function owmaValue(row,keys,fallback='—'){
+
+    for(const key of keys){
+
+        if(row[key] !== undefined &&
+
+           row[key] !== null){
+
+            return row[key];
+
+        }
+
+    }
+
+    return fallback;
+
+}
+
+
+function owmaStatus(row){
+
+    return String(
+
+        owmaValue(row,[
+
+            'status',
+
+            'payment_status',
+
+            'subscription_status'
+
+        ],'unknown')
+
+    ).toLowerCase();
+
+}
+
+
+function owmaID(row){
+
+    return String(
+
+        owmaValue(row,[
+
+            'id',
+
+            'payment_id',
+
+            'subscription_id'
+
+        ],'')
+
+    );
+
+}
+
+
+function owmaCategory(row){
+
+    return owmaValue(row,[
+
+        'category_name',
+
+        'category_code',
+
+        'subscription_category',
+
+        'category',
+
+        'business_type'
+
+    ],'Business');
+
+}
+
+
+function owmaPlan(row){
+
+    return owmaValue(row,[
+
+        'plan_name',
+
+        'plan_code',
+
+        'subscription_plan',
+
+        'plan'
+
+    ],'—');
+
+}
+
+
+function owmaOwner(row){
+
+    return owmaValue(row,[
+
+        'business_name',
+
+        'user_name',
+
+        'user_id',
+
+        'owner_id',
+
+        'customer_id'
+
+    ],'—');
+
+}
+
+
+function owmaDate(value){
+
+    if(!value)return '—';
+
+    const date = new Date(value);
+
+    if(isNaN(date.getTime())){
+
+        return String(value);
+
+    }
+
+    return date.toLocaleString();
+
+}
+
+
+function owmaMoney(row){
+
+    const amount = owmaValue(row,[
+
+        'amount',
+
+        'price',
+
+        'amount_paid',
+
+        'payment_amount'
+
+    ],null);
+
+    if(amount === null ||
+
+       amount === '—')return '—';
+
+    const currency = owmaValue(row,[
+
+        'currency',
+
+        'currency_code'
+
+    ],'');
+
+    return owmaEscape(
+
+        currency + ' ' + amount
+
+    );
+
+}
+
+
+function owmaStatusBadge(status){
+
+    const safeStatus =
+
+        owmaEscape(status);
+
+    return `
+
+        <span class="owma-status
+
+        owma-${safeStatus}">
+
+            ${safeStatus}
+
+        </span>
+
+    `;
+
+}
+
+
+/* =====================================
+   DATABASE CLIENT
+   ===================================== */
+
+function owmaDB(){
+
+    if(typeof db === 'undefined' || !db){
+
+        throw new Error(
+
+            'Supabase database not connected.'
+
+        );
+
+    }
+
+    return db;
+
+}
+
+
+/* =====================================
+   INSTALL DASHBOARD HTML
+   ===================================== */
+
+function owmaInstall(){
+
+    if(document.getElementById(
+
+        'owMasterBusinessAdmin'
+
+    ))return;
+
+    const panel =
+
+        document.createElement('section');
+
+    panel.id = 'owMasterBusinessAdmin';
+
+
+    panel.innerHTML = `
+
+        <header class="owma-header">
+
+            <div class="owma-header-row">
+
+                <div>
+
+                    <small>
+
+                        OWINO GLOBAL
+
+                    </small>
+
+                    <h2>
+
+                        MASTER BUSINESS ADMIN
+
+                    </h2>
+
+                    <small>
+
+                        Payments · Subscriptions · Businesses
+
+                    </small>
+
+                </div>
+
+                <button
+
+                    id="owmaClose"
+
+                    class="owma-close"
+
+                    aria-label="Close"
+
+                >
+
+                    ✕
+
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <main class="owma-content">
+
+            <div id="owmaError"></div>
+
+            <div class="owma-notice">
+
+                🔐 Secure admin dashboard.
+
+                Payment requests are not proof
+
+                of payment. Subscription activation
+
+                must use verified server-side
+
+                authorization.
+
+            </div>
+
+            <div
+
+                id="owmaStats"
+
+                class="owma-stats"
+
+            ></div>
+
+            <nav
+
+                class="owma-tabs"
+
+                id="owmaTabs"
+
+            >
+
+                <button data-tab="overview">
+
+                    Overview
+
+                </button>
+
+                <button data-tab="payments">
+
+                    Payments
+
+                </button>
+
+                <button data-tab="subscriptions">
+
+                    Subscriptions
+
+                </button>
+
+            </nav>
+
+            <div class="owma-tools">
+
+                <input
+
+                    id="owmaSearch"
+
+                    type="search"
+
+                    placeholder="Search business, user, ID, plan..."
+
+                >
+
+                <select id="owmaFilter">
+
+                    <option value="all">
+
+                        All statuses
+
+                    </option>
+
+                    <option value="pending">
+
+                        Pending
+
+                    </option>
+
+                    <option value="active">
+
+                        Active
+
+                    </option>
+
+                    <option value="approved">
+
+                        Approved
+
+                    </option>
+
+                    <option value="paid">
+
+                        Paid
+
+                    </option>
+
+                    <option value="expired">
+
+                        Expired
+
+                    </option>
+
+                    <option value="suspended">
+
+                        Suspended
+
+                    </option>
+
+                    <option value="rejected">
+
+                        Rejected
+
+                    </option>
+
+                    <option value="failed">
+
+                        Failed
+
+                    </option>
+
+                </select>
+
+                <button
+
+                    class="owma-button owma-gold"
+
+                    id="owmaRefresh"
+
+                >
+
+                    ↻ Refresh
+
+                </button>
+
+            </div>
+
+            <div id="owmaResults">
+
+                <div class="owma-empty">
+
+                    Loading business data...
+
+                </div>
+
+            </div>
+
+        </main>
+
+
+        <div
+
+            id="owmaDetails"
+
+            class="owma-details"
+
+        >
+
+            <div class="owma-details-card">
+
+                <div class="owma-header-row">
+
+                    <h3 id="owmaDetailTitle">
+
+                        Business details
+
+                    </h3>
+
+                    <button
+
+                        class="owma-button owma-primary"
+
+                        id="owmaDetailClose"
+
+                    >
+
+                        Close
+
+                    </button>
+
+                </div>
+
+                <div id="owmaDetailBody"></div>
+
+                <div
+
+                    id="owmaDetailActions"
+
+                    class="owma-actions"
+
+                    style="margin-top:18px"
+
+                ></div>
+
+            </div>
+
+        </div>
+
+    `;
+
+
+    document.body.appendChild(panel);
+
+
+    document.getElementById(
+
+        'owmaClose'
+
+    ).onclick = owmaClose;
+
+
+    document.getElementById(
+
+        'owmaRefresh'
+
+    ).onclick = owmaLoad;
+
+
+    document.getElementById(
+
+        'owmaDetailClose'
+
+    ).onclick = ()=>{
+
+        document.getElementById(
+
+            'owmaDetails'
+
+        ).style.display = 'none';
+
+    };
+
+
+    document.getElementById(
+
+        'owmaSearch'
+
+    ).oninput = event=>{
+
+        OWMA.query =
+
+            event.target.value.toLowerCase();
+
+        owmaRender();
+
+    };
+
+
+    document.getElementById(
+
+        'owmaFilter'
+
+    ).onchange = event=>{
+
+        OWMA.status = event.target.value;
+
+        owmaRender();
+
+    };
+
+
+    document.getElementById(
+
+        'owmaTabs'
+
+    ).addEventListener(
+
+        'click',
+
+        event=>{
+
+            const button =
+
+                event.target.closest('[data-tab]');
+
+            if(!button)return;
+
+            OWMA.tab = button.dataset.tab;
+
+            owmaRender();
+
+        }
+
+    );
+
+
+    document.getElementById(
+
+        'owmaResults'
+
+    ).addEventListener(
+
+        'click',
+
+        event=>{
+
+            const button =
+
+                event.target.closest('[data-view]');
+
+            if(!button)return;
+
+            const type = button.dataset.view;
+
+            const index =
+
+                Number(button.dataset.index);
+
+            owmaOpenDetails(type,index);
+
+        }
+
+    );
+
+}
+
+
+/* =====================================
+   OPEN / CLOSE
+   ===================================== */
+
+async function owmaOpen(){
+
+    owmaInstall();
+
+    document.getElementById(
+
+        'owMasterBusinessAdmin'
+
+    ).style.display = 'block';
+
+    await owmaLoad();
+
+}
+
+
+function owmaClose(){
+
+    document.getElementById(
+
+        'owMasterBusinessAdmin'
+
+    ).style.display = 'none';
+
+}
+
+
+/* =====================================
+   SECURE DATABASE LOADING
+   ===================================== */
+
+async function owmaLoad(){
+
+    if(OWMA.loading)return;
+
+    OWMA.loading = true;
+
+    const errorBox =
+
+        document.getElementById(
+
+            'owmaError'
+
+        );
+
+    const results =
+
+        document.getElementById(
+
+            'owmaResults'
+
+        );
+
+    if(errorBox)errorBox.innerHTML = '';
+
+    if(results){
+
+        results.innerHTML = `
+
+            <div class="owma-empty">
+
+                Loading secure business data...
+
+            </div>
+
+        `;
+
+    }
+
+
+    try{
+
+        const client = owmaDB();
+
+        const auth =
+
+            await client.auth.getUser();
+
+        if(auth.error)throw auth.error;
+
+        if(!auth.data.user){
+
+            throw new Error(
+
+                'Please sign in with an admin account.'
+
+            );
+
+        }
+
+
+        const result = await client.rpc(
+
+            'og_master_admin_business_data'
+
+        );
+
+
+        if(result.error){
+
+            throw result.error;
+
+        }
+
+
+        const data = result.data || {};
+
+
+        OWMA.payments =
+
+            Array.isArray(data.payments)
+
+            ? data.payments
+
+            : [];
+
+
+        OWMA.subscriptions =
+
+            Array.isArray(data.subscriptions)
+
+            ? data.subscriptions
+
+            : [];
+
+
+        owmaRender();
+
+    }catch(error){
+
+        OWMA.payments = [];
+
+        OWMA.subscriptions = [];
+
+        owmaRender();
+
+
+        if(errorBox){
+
+            errorBox.innerHTML = `
+
+                <div class="owma-error">
+
+                    <strong>
+
+                        Admin connection unavailable
+
+                    </strong>
+
+                    <p>
+
+                        ${owmaEscape(error.message)}
+
+                    </p>
+
+                </div>
+
+            `;
+
+        }
+
+    }finally{
+
+        OWMA.loading = false;
+
+    }
+
+}
+
+
+/* =====================================
+   STATISTICS
+   ===================================== */
+
+function owmaRenderStats(){
+
+    const payments = OWMA.payments;
+
+    const subscriptions =
+
+        OWMA.subscriptions;
+
+
+    const pending = payments.filter(
+
+        item => owmaStatus(item) === 'pending'
+
+    ).length;
+
+
+    const active = subscriptions.filter(
+
+        item => {
+
+            if(owmaStatus(item) !== 'active'){
+
+                return false;
+
+            }
+
+            const expiry = owmaValue(item,[
+
+                'expires_at',
+
+                'end_date',
+
+                'valid_until'
+
+            ],null);
+
+            return !expiry ||
+
+                new Date(expiry).getTime() >
+
+                Date.now();
+
+        }
+
+    ).length;
+
+
+    const expired = subscriptions.filter(
+
+        item=>{
+
+            const status = owmaStatus(item);
+
+            const expiry = owmaValue(item,[
+
+                'expires_at',
+
+                'end_date',
+
+                'valid_until'
+
+            ],null);
+
+            return status === 'expired' ||
+
+                (
+
+                    status === 'active' &&
+
+                    expiry &&
+
+                    new Date(expiry).getTime()
+
+                    <= Date.now()
+
+                );
+
+        }
+
+    ).length;
+
+
+    const suspended = subscriptions.filter(
+
+        item=>owmaStatus(item)==='suspended'
+
+    ).length;
+
+
+    const stats = [
+
+        ['Payment requests',payments.length],
+
+        ['Pending payments',pending],
+
+        ['Active subscriptions',active],
+
+        ['Expired subscriptions',expired],
+
+        ['Suspended businesses',suspended],
+
+        ['Total subscriptions',subscriptions.length]
+
+    ];
+
+
+    document.getElementById(
+
+        'owmaStats'
+
+    ).innerHTML = stats.map(item=>`
+
+        <div class="owma-stat">
+
+            <small>
+
+                ${owmaEscape(item[0])}
+
+            </small>
+
+            <strong>
+
+                ${item[1]}
+
+            </strong>
+
+        </div>
+
+    `).join('');
+
+}
+
+
+/* =====================================
+   FILTERING
+   ===================================== */
+
+function owmaFiltered(rows){
+
+    return rows.filter(row=>{
+
+        const status = owmaStatus(row);
+
+        const statusMatch =
+
+            OWMA.status === 'all' ||
+
+            status === OWMA.status;
+
+
+        const searchMatch =
+
+            !OWMA.query ||
+
+            JSON.stringify(row)
+
+            .toLowerCase()
+
+            .includes(OWMA.query);
+
+
+        return statusMatch && searchMatch;
+
+    });
+
+}
+
+
+/* =====================================
+   PAYMENT TABLE
+   ===================================== */
+
+function owmaPaymentsTable(){
+
+    const rows =
+
+        owmaFiltered(OWMA.payments);
+
+
+    if(!rows.length){
+
+        return `
+
+            <div class="owma-empty">
+
+                No matching payment requests.
+
+            </div>
+
+        `;
+
+    }
+
+
+    return `
+
+        <div class="owma-scroll">
+
+            <table class="owma-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Business</th>
+
+                        <th>Plan</th>
+
+                        <th>Amount</th>
+
+                        <th>Method</th>
+
+                        <th>Status</th>
+
+                        <th>Date</th>
+
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    ${rows.map(row=>{
+
+                        const index =
+
+                            OWMA.payments.indexOf(row);
+
+                        return `
+
+                            <tr>
+
+                                <td>
+
+                                    <strong>
+
+                                        ${owmaEscape(
+
+                                            owmaCategory(row)
+
+                                        )}
+
+                                    </strong>
+
+                                    <div class="owma-muted">
+
+                                        ${owmaEscape(
+
+                                            owmaOwner(row)
+
+                                        )}
+
+                                    </div>
+
+                                </td>
+
+                                <td>
+
+                                    ${owmaEscape(
+
+                                        owmaPlan(row)
+
+                                    )}
+
+                                </td>
+
+                                <td>
+
+                                    ${owmaMoney(row)}
+
+                                </td>
+
+                                <td>
+
+                                    ${owmaEscape(
+
+                                        owmaValue(row,[
+
+                                            'method',
+
+                                            'payment_method'
+
+                                        ])
+
+                                    )}
+
+                                </td>
+
+                                <td>
+
+                                    ${owmaStatusBadge(
+
+                                        owmaStatus(row)
+
+                                    )}
+
+                                </td>
+
+                                <td>
+
+                                    ${owmaEscape(
+
+                                        owmaDate(
+
+                                            row.created_at
+
+                                        )
+
+                                    )}
+
+                                </td>
+
+                                <td>
+
+                                    <button
+
+                                        class="owma-button
+
+                                        owma-primary"
+
+                                        data-view="payment"
+
+                                        data-index="${index}"
+
+                                    >
+
+                                        Review
+
+                                    </button>
+
+                                </td>
+
+                            </tr>
+
+                        `;
+
+                    }).join('')}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    `;
+
+}
+
+
+/* =====================================
+   SUBSCRIPTION TABLE
+   ===================================== */
+
+function owmaSubscriptionsTable(){
+
+    const rows =
+
+        owmaFiltered(OWMA.subscriptions);
+
+
+    if(!rows.length){
+
+        return `
+
+            <div class="owma-empty">
+
+                No matching subscriptions.
+
+            </div>
+
+        `;
+
+    }
+
+
+    return `
+
+        <div class="owma-scroll">
+
+            <table class="owma-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Business</th>
+
+                        <th>Plan</th>
+
+                        <th>Status</th>
+
+                        <th>Started</th>
+
+                        <th>Expires</th>
+
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    ${rows.map(row=>{
+
+                        const index =
+
+                            OWMA.subscriptions
+
+                            .indexOf(row);
+
+                        return `
+
+                            <tr>
+
+                                <td>
+
+                                    <strong>
+
+                                        ${owmaEscape(
+
+                                            owmaCategory(row)
+
+                                        )}
+
+                                    </strong>
+
+                                    <div class="owma-muted">
+
+                                        ${owmaEscape(
+
+                                            owmaOwner(row)
+
+                                        )}
+
+                                    </div>
+
+                                </td>
+
+                                <td>
+
+                                    ${owmaEscape(
+
+                                        owmaPlan(row)
+
+                                    )}
+
+                                </td>
+
+                                <td>
+
+                                    ${owmaStatusBadge(
+
+                                        owmaStatus(row)
+
+                                    )}
+
+                                </td>
+
+                                <td>
+
+                                    ${owmaEscape(
+
+                                        owmaDate(
+
+                                            owmaValue(row,[
+
+                                                'starts_at',
+
+                                                'start_date',
+
+                                                'created_at'
+
+                                            ],null)
+
+                                        )
+
+                                    )}
+
+                                </td>
+
+                                <td>
+
+                                    ${owmaEscape(
+
+                                        owmaDate(
+
+                                            owmaValue(row,[
+
+                                                'expires_at',
+
+                                                'end_date',
+
+                                                'valid_until'
+
+                                            ],null)
+
+                                        )
+
+                                    )}
+
+                                </td>
+
+                                <td>
+
+                                    <button
+
+                                        class="owma-button
+
+                                        owma-primary"
+
+                                        data-view="subscription"
+
+                                        data-index="${index}"
+
+                                    >
+
+                                        Manage
+
+                                    </button>
+
+                                </td>
+
+                            </tr>
+
+                        `;
+
+                    }).join('')}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    `;
+
+}
+
+
+/* =====================================
+   MAIN DASHBOARD RENDERING
+   ===================================== */
+
+function owmaRender(){
+
+    owmaRenderStats();
+
+
+    document.querySelectorAll(
+
+        '#owmaTabs [data-tab]'
+
+    ).forEach(button=>{
+
+        button.classList.toggle(
+
+            'active',
+
+            button.dataset.tab === OWMA.tab
+
+        );
+
+    });
+
+
+    const area =
+
+        document.getElementById(
+
+            'owmaResults'
+
+        );
+
+
+    if(OWMA.tab === 'payments'){
+
+        area.innerHTML = `
+
+            <section class="owma-panel">
+
+                <div class="owma-panel-title">
+
+                    <h3>💳 Business payments</h3>
+
+                </div>
+
+                ${owmaPaymentsTable()}
+
+            </section>
+
+        `;
+
+        return;
+
+    }
+
+
+    if(OWMA.tab === 'subscriptions'){
+
+        area.innerHTML = `
+
+            <section class="owma-panel">
+
+                <div class="owma-panel-title">
+
+                    <h3>🏪 Business subscriptions</h3>
+
+                </div>
+
+                ${owmaSubscriptionsTable()}
+
+            </section>
+
+        `;
+
+        return;
+
+    }
+
+
+    area.innerHTML = `
+
+        <section class="owma-panel">
+
+            <div class="owma-panel-title">
+
+                <h3>
+
+                    🔔 Recent payment requests
+
+                </h3>
+
+            </div>
+
+            ${owmaPaymentsTable()}
+
+        </section>
+
+
+        <section class="owma-panel">
+
+            <div class="owma-panel-title">
+
+                <h3>
+
+                    🌍 Business subscriptions
+
+                </h3>
+
+            </div>
+
+            ${owmaSubscriptionsTable()}
+
+        </section>
+
+    `;
+
+}
+
+
+/* =====================================
+   VIEW FULL BUSINESS / PAYMENT DETAILS
+   ===================================== */
+
+function owmaOpenDetails(type,index){
+
+    const row = type === 'payment'
+
+        ? OWMA.payments[index]
+
+        : OWMA.subscriptions[index];
+
+
+    if(!row)return;
+
+
+    OWMA.selected = {
+
+        type:type,
+
+        row:row
+
+    };
+
+
+    document.getElementById(
+
+        'owmaDetailTitle'
+
+    ).textContent =
+
+        type === 'payment'
+
+        ? 'Payment verification details'
+
+        : 'Business subscription details';
+
+
+    const fields = Object.entries(row);
+
+
+    document.getElementById(
+
+        'owmaDetailBody'
+
+    ).innerHTML = fields.map(([key,value])=>`
+
+        <div class="owma-detail-row">
+
+            <strong>
+
+                ${owmaEscape(
+
+                    key.replace(/_/g,' ')
+
+                )}
+
+            </strong>
+
+            <span>
+
+                ${owmaEscape(
+
+                    typeof value === 'object'
+
+                    ? JSON.stringify(value)
+
+                    : value
+
+                )}
+
+            </span>
+
+        </div>
+
+    `).join('');
+
+
+    const actions =
+
+        document.getElementById(
+
+            'owmaDetailActions'
+
+        );
+
+
+    actions.innerHTML = `
+
+        <button
+
+            class="owma-button owma-gold"
+
+            id="owmaCopyReference"
+
+        >
+
+            Copy reference
+
+        </button>
+
+        <button
+
+            class="owma-button owma-primary"
+
+            id="owmaCloseDetailsButton"
+
+        >
+
+            Done
+
+        </button>
+
+        <p class="owma-muted">
+
+            Activation, rejection and suspension
+
+            controls require the verified
+
+            database action functions.
+
+        </p>
+
+    `;
+
+
+    document.getElementById(
+
+        'owmaCopyReference'
+
+    ).onclick = async()=>{
+
+        const reference = owmaID(row);
+
+        try{
+
+            await navigator.clipboard
+
+                .writeText(reference);
+
+            document.getElementById(
+
+                'owmaCopyReference'
+
+            ).textContent = 'Copied ✓';
+
+        }catch(error){
+
+            window.prompt(
+
+                'Copy this reference:',
+
+                reference
+
+            );
+
+        }
+
+    };
+
+
+    document.getElementById(
+
+        'owmaCloseDetailsButton'
+
+    ).onclick = ()=>{
+
+        document.getElementById(
+
+            'owmaDetails'
+
+        ).style.display = 'none';
+
+    };
+
+
+    document.getElementById(
+
+        'owmaDetails'
+
+    ).style.display = 'flex';
+
+}
+
+
+/* =====================================
+   ADMIN ENTRY BUTTON
+   Only displayed after secure RPC access.
+   ===================================== */
+
+async function owmaCheckAdmin(){
+
+    try{
+
+        const client = owmaDB();
+
+        const auth =
+
+            await client.auth.getUser();
+
+        if(!auth.data.user)return;
+
+
+        const result = await client.rpc(
+
+            'og_master_admin_business_data'
+
+        );
+
+
+        if(result.error)return;
+
+
+        if(!document.getElementById(
+
+            'owMasterBusinessEntry'
+
+        )){
+
+            const button =
+
+                document.createElement('button');
+
+            button.id = 'owMasterBusinessEntry';
+
+            button.textContent =
+
+                '⚙ Business Admin';
+
+            button.onclick = owmaOpen;
+
+            document.body.appendChild(button);
+
+        }
+
+    }catch(error){
+
+        console.warn(
+
+            'Business admin entry:',
+
+            error.message
+
+        );
+
+    }
+
+}
+
+
+/* Connect to existing action system
+   if your website exposes it. */
+
+if(typeof actions !== 'undefined'){
+
+    actions.owMasterBusinessAdmin =
+
+        ()=>owmaOpen();
+
+}
+
+
+/* Optional direct entry for existing admin */
+
+window.owOpenMasterBusinessAdmin =
+
+    owmaOpen;
+
+
+/* Remove visible entry on logout */
+
+try{
+
+    owmaDB().auth.onAuthStateChange(
+
+        (event)=>{
+
+            if(event === 'SIGNED_OUT'){
+
+                document.getElementById(
+
+                    'owMasterBusinessEntry'
+
+                )?.remove();
+
+            }
+
+            if(event === 'SIGNED_IN' ||
+
+               event === 'TOKEN_REFRESHED'){
+
+                setTimeout(
+
+                    owmaCheckAdmin,
+
+                    300
+
+                );
+
+            }
+
+        }
+
+    );
+
+}catch(error){
+
+    console.warn(error);
+
+}
+
+
+if(document.readyState === 'loading'){
+
+    document.addEventListener(
+
+        'DOMContentLoaded',
+
+        ()=>{
+
+            owmaInstall();
+
+            owmaCheckAdmin();
+
+        }
+
+    );
+
+}else{
+
+    owmaInstall();
+
+    owmaCheckAdmin();
+
+}
+
+
+})();
+
+</script>
+
+<!-- END MASTER BUSINESS ADMIN V1 --><!-- ========================================= -->
 <!-- OWINO GLOBAL PAID BUSINESS SYSTEM V3 -->
 <!-- ========================================= -->
 
