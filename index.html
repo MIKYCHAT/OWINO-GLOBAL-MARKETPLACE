@@ -5195,7 +5195,360 @@ document.addEventListener(
 
 </script>
 
-</body><!-- ================================= -->
+</body><!-- ====================================== -->
+<!-- OWINO GLOBAL SELLER ORDER ALERT SYSTEM -->
+<!-- ====================================== -->
+
+<style>
+#ogSellerAlertButton{
+ position:fixed;
+ right:18px;
+ bottom:85px;
+ width:55px;
+ height:55px;
+ border:none;
+ border-radius:50%;
+ background:#0c2340;
+ color:white;
+ z-index:999990;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ cursor:pointer;
+ box-shadow:0 5px 18px #0003;
+}
+
+#ogSellerAlertButton svg{
+ width:25px;
+ height:25px;
+}
+
+#ogSellerAlertCount{
+ position:absolute;
+ top:-4px;
+ right:-4px;
+ background:#dc2626;
+ color:white;
+ min-width:23px;
+ height:23px;
+ padding:0 4px;
+ border-radius:20px;
+ font-size:12px;
+ font-weight:bold;
+ display:none;
+ align-items:center;
+ justify-content:center;
+}
+
+#ogSellerAlertButton.has-orders{
+ animation:ogSellerPulse 1.5s infinite;
+}
+
+@keyframes ogSellerPulse{
+ 0%{box-shadow:0 0 0 0 #e5bb6480}
+ 70%{box-shadow:0 0 0 13px #e5bb6400}
+ 100%{box-shadow:0 0 0 0 #e5bb6400}
+}
+</style>
+
+<button
+ id="ogSellerAlertButton"
+ type="button"
+ aria-label="Incoming order alerts"
+ title="Incoming order alerts"
+ onclick="ogOpenSellerOrders()"
+ hidden>
+
+ <svg viewBox="0 0 24 24"
+ fill="none"
+ stroke="currentColor"
+ stroke-width="1.8"
+ stroke-linecap="round"
+ stroke-linejoin="round">
+  <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+  <path d="M10 21a2 2 0 0 0 4 0"/>
+ </svg>
+
+ <span id="ogSellerAlertCount">0</span>
+
+</button>
+
+<script>
+(function(){
+
+ let sellerClient = null;
+ let currentUserId = null;
+ let lastCount = null;
+ let lastSoundTime = 0;
+ let checking = false;
+ let soundEnabled = false;
+
+ const button = document.getElementById(
+  'ogSellerAlertButton'
+ );
+
+ const badge = document.getElementById(
+  'ogSellerAlertCount'
+ );
+
+ function getClient(){
+
+  if(typeof getCheckoutDB === 'function'){
+   const client = getCheckoutDB();
+   if(client) return client;
+  }
+
+  if(typeof db !== 'undefined' && db){
+   return db;
+  }
+
+  if(typeof supabaseClient !== 'undefined'
+     && supabaseClient){
+   return supabaseClient;
+  }
+
+  return window.db ||
+   window.supabaseClient ||
+   null;
+ }
+
+ function playOrderSound(){
+
+  if(!soundEnabled) return;
+
+  const now = Date.now();
+
+  if(now - lastSoundTime < 5000){
+   return;
+  }
+
+  lastSoundTime = now;
+
+  try{
+
+   const AudioContext =
+    window.AudioContext ||
+    window.webkitAudioContext;
+
+   if(!AudioContext) return;
+
+   const audio = new AudioContext();
+
+   if(audio.state === 'suspended'){
+    audio.resume().catch(function(){});
+   }
+
+   [0,0.18].forEach(function(delay){
+
+    const oscillator =
+     audio.createOscillator();
+
+    const gain = audio.createGain();
+
+    oscillator.type = 'sine';
+    oscillator.frequency.value = 880;
+
+    gain.gain.setValueAtTime(
+     0.001,
+     audio.currentTime + delay
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+     0.12,
+     audio.currentTime + delay + 0.04
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+     0.001,
+     audio.currentTime + delay + 0.30
+    );
+
+    oscillator.connect(gain);
+    gain.connect(audio.destination);
+
+    oscillator.start(
+     audio.currentTime + delay
+    );
+
+    oscillator.stop(
+     audio.currentTime + delay + 0.31
+    );
+
+   });
+
+   setTimeout(function(){
+    audio.close().catch(function(){});
+   },1200);
+
+  }catch(error){
+   console.log('Order sound unavailable');
+  }
+ }
+
+ function showBadge(count){
+
+  if(count > 0){
+
+   badge.textContent =
+    count > 99 ? '99+' : String(count);
+
+   badge.style.display = 'flex';
+
+   button.classList.add('has-orders');
+
+  }else{
+
+   badge.style.display = 'none';
+
+   button.classList.remove('has-orders');
+
+  }
+ }
+
+ async function checkSellerOrders(){
+
+  if(checking) return;
+
+  checking = true;
+
+  try{
+
+   sellerClient = getClient();
+
+   if(!sellerClient) return;
+
+   const sessionResult =
+    await sellerClient.auth.getSession();
+
+   if(sessionResult.error){
+    throw sessionResult.error;
+   }
+
+   const session =
+    sessionResult.data.session;
+
+   if(!session){
+
+    button.hidden = true;
+    lastCount = null;
+    currentUserId = null;
+    showBadge(0);
+
+    return;
+   }
+
+   const userId = session.user.id;
+
+   if(currentUserId !== userId){
+    currentUserId = userId;
+    lastCount = null;
+    showBadge(0);
+   }
+
+   const response = await sellerClient
+    .from('og_orders')
+    .select('id',{
+     count:'exact',
+     head:true
+    })
+    .eq('seller_id',userId)
+    .eq('status','Pending');
+
+   if(response.error){
+    throw response.error;
+   }
+
+   const count = response.count || 0;
+
+   button.hidden = count === 0;
+
+   if(
+    lastCount !== null &&
+    count > lastCount
+   ){
+    playOrderSound();
+   }
+
+   showBadge(count);
+
+   lastCount = count;
+
+  }catch(error){
+
+   console.warn(
+    'Seller alert check:',
+    error.message
+   );
+
+  }finally{
+
+   checking = false;
+
+  }
+
+ }
+
+ // Browsers generally require a user gesture
+ // before notification audio can play.
+
+ document.addEventListener(
+  'pointerdown',
+  function(){
+   soundEnabled = true;
+  },
+  {once:true}
+ );
+
+ document.addEventListener(
+  'keydown',
+  function(){
+   soundEnabled = true;
+  },
+  {once:true}
+ );
+
+ // Refresh badge after opening incoming orders.
+
+ button.addEventListener('click',function(){
+
+  if(typeof window.ogOpenSellerOrders ===
+     'function'){
+   window.ogOpenSellerOrders();
+  }
+
+ });
+
+ // Initial check.
+
+ checkSellerOrders();
+
+ // Check every 30 seconds.
+
+ setInterval(
+  checkSellerOrders,
+  30000
+ );
+
+ // Refresh when returning to the marketplace.
+
+ document.addEventListener(
+  'visibilitychange',
+  function(){
+
+   if(!document.hidden){
+    checkSellerOrders();
+   }
+
+  }
+ );
+
+ window.ogRefreshSellerAlerts =
+  checkSellerOrders;
+
+})();
+</script>
+
+<!-- END SELLER ORDER ALERT SYSTEM --><!-- ================================= -->
 <!-- OWINO GLOBAL SELLER ORDERS        -->
 <!-- ================================= -->
 
