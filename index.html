@@ -7038,6 +7038,134 @@ miscellaneous|Miscellaneous`
       Please login to view incoming orders.
      </div>
     `;
+    // M-PESA PHONE VALIDATION CONNECTION
+    if (
+      String(payment.payment_method).toLowerCase() === 'mpesa'
+    ) {
+      const mpesaBox = document.createElement('div');
+
+      mpesaBox.id = 'ogMpesaPhoneBox';
+
+      mpesaBox.style.cssText =
+        'margin-top:18px;padding:16px;border:1px solid #ddd;' +
+        'border-radius:12px;background:#f8fafc';
+
+      mpesaBox.innerHTML = `
+        <h3 style="color:#0c2340;margin-top:0">
+          Pay using M-Pesa
+        </h3>
+
+        <label for="ogMpesaPhone">
+          M-Pesa phone number
+        </label>
+
+        <input
+          id="ogMpesaPhone"
+          type="tel"
+          placeholder="0712345678"
+          autocomplete="tel"
+          style="width:100%;padding:13px;margin:9px 0;
+          border:1px solid #ccc;border-radius:8px;
+          box-sizing:border-box"
+        >
+
+        <button
+          type="button"
+          id="ogMpesaValidate"
+          style="width:100%;padding:13px;
+          background:#0c2340;color:white;
+          border:0;border-radius:8px;font-weight:bold"
+        >
+          Continue with M-Pesa
+        </button>
+
+        <p id="ogMpesaMessage"
+           style="font-size:13px;line-height:1.5">
+          Enter the phone number registered with M-Pesa.
+        </p>
+      `;
+
+      result.appendChild(mpesaBox);
+
+      document.getElementById(
+        'ogMpesaValidate'
+      ).addEventListener('click', async function() {
+
+        const phone = document.getElementById(
+          'ogMpesaPhone'
+        ).value.trim();
+
+        const button = this;
+
+        const message = document.getElementById(
+          'ogMpesaMessage'
+        );
+
+        if (!/^(\+?254|0)[17]\d{8}$/.test(
+          phone.replace(/[\s()-]/g, '')
+        )) {
+          message.textContent =
+            'Enter a valid Kenyan M-Pesa number.';
+          return;
+        }
+
+        if (!payment.id) {
+          message.textContent =
+            'Payment ID missing. Contact support.';
+          return;
+        }
+
+        button.disabled = true;
+        button.textContent = 'Validating...';
+
+        try {
+          const db = getDB();
+
+          if (!db || !db.functions) {
+            throw new Error(
+              'Supabase connection is unavailable.'
+            );
+          }
+
+          const response = await db.functions.invoke(
+            'og-mpesa-stk',
+            {
+              body: {
+                payment_id: payment.id,
+                phone: phone
+              }
+            }
+          );
+
+          if (response.error) {
+            throw new Error(response.error.message);
+          }
+
+          if (!response.data || !response.data.ready) {
+            throw new Error(
+              response.data?.error ||
+              'Payment validation failed.'
+            );
+          }
+
+          message.textContent =
+            'Phone number and payment request validated. ' +
+            'M-Pesa STK Push is not connected yet. ' +
+            'No money has been collected.';
+
+          button.textContent = 'Number validated';
+
+        } catch (error) {
+          message.textContent =
+            error.message ||
+            'Unable to validate. Please try again.';
+
+          button.disabled = false;
+          button.textContent = 'Continue with M-Pesa';
+        }
+      });
+    }
+
 
     return;
    }
