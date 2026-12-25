@@ -5195,7 +5195,437 @@ document.addEventListener(
 
 </script>
 
-</body><!-- OWINO GLOBAL ORDER WHATSAPP BUTTON -->
+</body><!-- ================================= -->
+<!-- OWINO GLOBAL SELLER ORDERS        -->
+<!-- ================================= -->
+
+<style>
+#ogSellerOrdersPanel{
+ position:fixed;
+ inset:0;
+ z-index:999999;
+ background:#07142690;
+ display:none;
+ align-items:center;
+ justify-content:center;
+ padding:12px;
+}
+
+#ogSellerOrdersPanel.active{
+ display:flex;
+}
+
+.og-seller-box{
+ width:100%;
+ max-width:650px;
+ max-height:90vh;
+ overflow:auto;
+ background:white;
+ color:#14213d;
+ border-radius:20px;
+ font-family:Arial,sans-serif;
+}
+
+.og-seller-header{
+ position:sticky;
+ top:0;
+ background:#0c2340;
+ color:white;
+ padding:20px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+
+.og-seller-header h2{
+ margin:0;
+ font-size:22px;
+}
+
+.og-seller-header button{
+ background:#ffffff20;
+ color:white;
+ border:none;
+ border-radius:50%;
+ width:40px;
+ height:40px;
+ font-size:24px;
+ cursor:pointer;
+}
+
+.og-seller-body{
+ padding:16px;
+}
+
+.og-seller-refresh{
+ width:100%;
+ padding:14px;
+ border:0;
+ border-radius:10px;
+ background:#0c2340;
+ color:white;
+ font-weight:bold;
+ cursor:pointer;
+ margin-bottom:15px;
+}
+
+.og-seller-card{
+ border:1px solid #dce3ed;
+ border-radius:15px;
+ padding:16px;
+ margin-bottom:14px;
+ background:#fff;
+}
+
+.og-seller-product{
+ font-size:18px;
+ font-weight:bold;
+ margin-bottom:12px;
+}
+
+.og-seller-row{
+ display:flex;
+ justify-content:space-between;
+ gap:12px;
+ padding:9px 0;
+ border-bottom:1px solid #edf0f4;
+ font-size:14px;
+}
+
+.og-seller-row span:first-child{
+ color:#64748b;
+}
+
+.og-seller-row span:last-child{
+ text-align:right;
+ overflow-wrap:anywhere;
+}
+
+.og-seller-empty{
+ text-align:center;
+ padding:40px 15px;
+ color:#64748b;
+}
+
+.og-seller-note{
+ background:#fff8e5;
+ color:#854d0e;
+ padding:14px;
+ border-radius:10px;
+ margin-bottom:15px;
+ font-size:13px;
+ line-height:1.6;
+}
+</style>
+
+<div id="ogSellerOrdersPanel">
+
+ <div class="og-seller-box">
+
+  <div class="og-seller-header">
+
+   <div>
+    <small style="color:#e5bb64">
+     OWINO GLOBAL
+    </small>
+    <h2>Incoming Orders</h2>
+   </div>
+
+   <button
+    type="button"
+    onclick="ogCloseSellerOrders()">
+    ×
+   </button>
+
+  </div>
+
+  <div class="og-seller-body">
+
+   <div class="og-seller-note">
+    Review incoming orders here.
+    Never release products solely because
+    someone presents an order reference.
+    Follow authorized payment and handover
+    verification procedures.
+   </div>
+
+   <button
+    type="button"
+    class="og-seller-refresh"
+    onclick="ogLoadSellerOrders()">
+    Refresh Incoming Orders
+   </button>
+
+   <div id="ogSellerOrderResults">
+    Loading incoming orders...
+   </div>
+
+  </div>
+ </div>
+</div>
+
+<script>
+(function(){
+
+ function safe(value){
+  return String(value ?? '')
+   .replace(/&/g,'&amp;')
+   .replace(/</g,'&lt;')
+   .replace(/>/g,'&gt;')
+   .replace(/"/g,'&quot;')
+   .replace(/'/g,'&#039;');
+ }
+
+ function getSellerDB(){
+
+  if(typeof getCheckoutDB === 'function'){
+   const client = getCheckoutDB();
+   if(client) return client;
+  }
+
+  if(typeof db !== 'undefined' && db){
+   return db;
+  }
+
+  if(typeof supabaseClient !== 'undefined'
+     && supabaseClient){
+   return supabaseClient;
+  }
+
+  if(window.db) return window.db;
+  if(window.supabaseClient){
+   return window.supabaseClient;
+  }
+
+  throw new Error(
+   'Supabase connection not found.'
+  );
+ }
+
+ window.ogCloseSellerOrders = function(){
+
+  document
+   .getElementById('ogSellerOrdersPanel')
+   .classList.remove('active');
+
+  document.body.style.overflow = '';
+ };
+
+ window.ogOpenSellerOrders = async function(){
+
+  document
+   .getElementById('ogSellerOrdersPanel')
+   .classList.add('active');
+
+  document.body.style.overflow = 'hidden';
+
+  await window.ogLoadSellerOrders();
+ };
+
+ window.ogLoadSellerOrders = async function(){
+
+  const results = document.getElementById(
+   'ogSellerOrderResults'
+  );
+
+  results.innerHTML =
+   '<div class="og-seller-empty">Loading...</div>';
+
+  try{
+
+   const client = getSellerDB();
+
+   const sessionResult =
+    await client.auth.getSession();
+
+   if(sessionResult.error){
+    throw sessionResult.error;
+   }
+
+   const session =
+    sessionResult.data.session;
+
+   if(!session){
+
+    results.innerHTML = `
+     <div class="og-seller-empty">
+      Please login to view incoming orders.
+     </div>
+    `;
+
+    return;
+   }
+
+   const response = await client
+    .from('og_orders')
+    .select(
+     'id,item,quantity,unit_price,' +
+     'address,phone,status,payment_status,' +
+     'created_at'
+    )
+    .eq('seller_id',session.user.id)
+    .order('created_at',{ascending:false})
+    .limit(100);
+
+   if(response.error){
+    throw response.error;
+   }
+
+   const orders = response.data || [];
+
+   if(!orders.length){
+
+    results.innerHTML = `
+     <div class="og-seller-empty">
+      <strong>No incoming orders yet.</strong>
+     </div>
+    `;
+
+    return;
+   }
+
+   results.innerHTML = orders.map(order => {
+
+    const subtotal =
+     Number(order.unit_price || 0) *
+     Number(order.quantity || 0);
+
+    const date = order.created_at
+     ? new Date(order.created_at)
+       .toLocaleDateString('en-GB')
+     : 'Not specified';
+
+    return `
+     <article class="og-seller-card">
+
+      <div class="og-seller-product">
+       ${safe(order.item)}
+      </div>
+
+      <div class="og-seller-row">
+       <span>Order item ID</span>
+       <span>${safe(order.id)}</span>
+      </div>
+
+      <div class="og-seller-row">
+       <span>Quantity</span>
+       <span>${safe(order.quantity)}</span>
+      </div>
+
+      <div class="og-seller-row">
+       <span>Product subtotal</span>
+       <span>${subtotal.toFixed(2)}</span>
+      </div>
+
+      <div class="og-seller-row">
+       <span>Customer phone</span>
+       <span>${safe(order.phone)}</span>
+      </div>
+
+      <div class="og-seller-row">
+       <span>Delivery address</span>
+       <span>${safe(order.address)}</span>
+      </div>
+
+      <div class="og-seller-row">
+       <span>Payment status</span>
+       <span>${safe(order.payment_status)}</span>
+      </div>
+
+      <div class="og-seller-row">
+       <span>Order status</span>
+       <span>${safe(order.status)}</span>
+      </div>
+
+      <div class="og-seller-row">
+       <span>Order date</span>
+       <span>${safe(date)}</span>
+      </div>
+
+     </article>
+    `;
+
+   }).join('');
+
+  }catch(error){
+
+   console.error(
+    'Seller orders:',
+    error
+   );
+
+   results.innerHTML = `
+    <div class="og-seller-empty">
+     Unable to load incoming orders.
+     ${safe(error.message)}
+    </div>
+   `;
+
+  }
+ };
+
+ // Connect existing Incoming Orders buttons.
+
+ document.addEventListener(
+  'click',
+  function(event){
+
+   const target = event.target.closest(
+    'button,a,[role="button"],[onclick]'
+   );
+
+   if(!target) return;
+
+   const label = (
+    target.textContent || ''
+   ).trim().toLowerCase();
+
+   const action = (
+    target.getAttribute('onclick') || ''
+   ).toLowerCase();
+
+   if(
+    label === 'incoming orders' ||
+    label === 'seller orders' ||
+    action.includes("openauth('seller-orders')") ||
+    action.includes('openauth("seller-orders")')
+   ){
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    window.ogOpenSellerOrders();
+   }
+
+  },
+  true
+ );
+
+ document.addEventListener(
+  'keydown',
+  function(event){
+
+   if(event.key === 'Escape'){
+    window.ogCloseSellerOrders();
+   }
+
+  }
+ );
+
+ document
+  .getElementById('ogSellerOrdersPanel')
+  .addEventListener('click',function(event){
+
+   if(event.target === this){
+    window.ogCloseSellerOrders();
+   }
+
+  });
+
+})();
+</script>
+
+<!-- END OWINO GLOBAL SELLER ORDERS --><!-- OWINO GLOBAL ORDER WHATSAPP BUTTON -->
 
 <script>
 (function(){
