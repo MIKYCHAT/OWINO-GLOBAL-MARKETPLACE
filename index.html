@@ -5195,7 +5195,1173 @@ document.addEventListener(
 
 </script>
 
-</body><!-- ====================================== -->
+</body><!-- ========================================= -->
+<!-- OWINO GLOBAL SUBSCRIPTION PAYMENT SYSTEM  -->
+<!-- ========================================= -->
+
+<style>
+#ogSubscriptionConnectPanel{
+ position:fixed;
+ inset:0;
+ z-index:9999999;
+ background:rgba(4,15,32,.82);
+ display:none;
+ align-items:center;
+ justify-content:center;
+ padding:12px;
+ box-sizing:border-box;
+ font-family:Arial,sans-serif;
+}
+
+#ogSubscriptionConnectPanel.active{
+ display:flex;
+}
+
+#ogSubscriptionConnectPanel *{
+ box-sizing:border-box;
+}
+
+.og-sub-box{
+ width:100%;
+ max-width:560px;
+ max-height:92vh;
+ overflow:auto;
+ background:#fff;
+ color:#14213d;
+ border-radius:20px;
+ box-shadow:0 20px 70px #0005;
+}
+
+.og-sub-header{
+ position:sticky;
+ top:0;
+ z-index:2;
+ background:#0c2340;
+ color:#fff;
+ padding:20px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:12px;
+}
+
+.og-sub-header h2{
+ margin:4px 0 0;
+ font-size:23px;
+}
+
+.og-sub-header small{
+ color:#e5bb64;
+ font-weight:bold;
+ letter-spacing:1px;
+}
+
+.og-sub-close{
+ width:42px;
+ height:42px;
+ border:none;
+ border-radius:50%;
+ background:#ffffff20;
+ color:white;
+ font-size:26px;
+ cursor:pointer;
+}
+
+.og-sub-content{
+ padding:18px;
+}
+
+.og-sub-label{
+ display:block;
+ font-size:14px;
+ font-weight:bold;
+ margin:15px 0 8px;
+}
+
+.og-sub-input{
+ width:100%;
+ padding:13px;
+ border:1px solid #cbd5e1;
+ border-radius:10px;
+ background:white;
+ color:#14213d;
+ font-size:15px;
+}
+
+.og-sub-plans{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+}
+
+.og-sub-plan{
+ display:block;
+ position:relative;
+ cursor:pointer;
+}
+
+.og-sub-plan input{
+ position:absolute;
+ opacity:0;
+}
+
+.og-sub-plan-inner{
+ display:block;
+ border:1px solid #d6dfeb;
+ border-radius:14px;
+ padding:14px;
+ min-height:110px;
+}
+
+.og-sub-plan input:checked +
+.og-sub-plan-inner{
+ border:2px solid #d5a843;
+ background:#fff9eb;
+ padding:13px;
+}
+
+.og-sub-plan input:focus-visible +
+.og-sub-plan-inner{
+ outline:3px solid #64748b;
+}
+
+.og-sub-price{
+ display:block;
+ font-size:22px;
+ font-weight:bold;
+ color:#0c2340;
+ margin:8px 0;
+}
+
+.og-sub-duration{
+ font-size:12px;
+ color:#64748b;
+}
+
+.og-sub-notice{
+ margin-top:15px;
+ padding:12px;
+ border-radius:10px;
+ background:#fff8e5;
+ color:#854d0e;
+ font-size:13px;
+ line-height:1.5;
+}
+
+.og-sub-submit{
+ width:100%;
+ border:none;
+ background:#0c2340;
+ color:white;
+ padding:15px;
+ border-radius:12px;
+ font-weight:bold;
+ font-size:15px;
+ margin-top:15px;
+ cursor:pointer;
+}
+
+.og-sub-submit:disabled{
+ opacity:.6;
+ cursor:not-allowed;
+}
+
+.og-sub-result{
+ margin-top:15px;
+ padding:14px;
+ border-radius:12px;
+ background:#edf2f8;
+ overflow-wrap:anywhere;
+}
+
+.og-sub-result[hidden]{
+ display:none;
+}
+
+.og-sub-result-row{
+ padding:8px 0;
+ border-bottom:1px solid #dce3ed;
+}
+
+.og-sub-result-row span{
+ display:block;
+ font-size:12px;
+ color:#64748b;
+ margin-bottom:4px;
+}
+
+.og-sub-copy{
+ width:100%;
+ padding:12px;
+ border:1px solid #0c2340;
+ border-radius:10px;
+ background:white;
+ color:#0c2340;
+ margin-top:12px;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+@media(max-width:380px){
+ .og-sub-plans{
+  grid-template-columns:1fr;
+ }
+ .og-sub-content{
+  padding:13px;
+ }
+}
+</style>
+
+<div
+ id="ogSubscriptionConnectPanel"
+ role="dialog"
+ aria-modal="true"
+ aria-labelledby="ogSubTitle">
+
+ <div class="og-sub-box">
+
+  <div class="og-sub-header">
+   <div>
+    <small>OWINO GLOBAL</small>
+    <h2 id="ogSubTitle">Business Subscription</h2>
+   </div>
+
+   <button
+    type="button"
+    class="og-sub-close"
+    aria-label="Close"
+    onclick="ogCloseSubscriptionConnect()">
+    ×
+   </button>
+  </div>
+
+  <div class="og-sub-content">
+
+   <form id="ogSubPaymentForm">
+
+    <label
+     class="og-sub-label"
+     for="ogSubCategory">
+     1. Select your business category
+    </label>
+
+    <input
+     id="ogSubCategorySearch"
+     class="og-sub-input"
+     type="search"
+     placeholder="Search business categories..."
+     autocomplete="off"
+     aria-label="Search business categories">
+
+    <select
+     id="ogSubCategory"
+     class="og-sub-input"
+     required
+     size="5">
+     <option value="">Loading categories...</option>
+    </select>
+
+    <div id="ogSubCategoryMessage"
+     aria-live="polite"
+     style="font-size:12px;margin-top:6px">
+    </div>
+
+    <div class="og-sub-label">
+     2. Choose your subscription plan
+    </div>
+
+    <div class="og-sub-plans"
+     id="ogSubPlans">
+
+     <label class="og-sub-plan">
+      <input
+       type="radio"
+       name="ogSubPlan"
+       value="business_monthly"
+       required>
+      <span class="og-sub-plan-inner">
+       Business Monthly
+       <span class="og-sub-price">KES 499</span>
+       <span class="og-sub-duration">30 days</span>
+      </span>
+     </label>
+
+     <label class="og-sub-plan">
+      <input
+       type="radio"
+       name="ogSubPlan"
+       value="business_quarterly">
+      <span class="og-sub-plan-inner">
+       Business Quarterly
+       <span class="og-sub-price">KES 1,299</span>
+       <span class="og-sub-duration">90 days</span>
+      </span>
+     </label>
+
+     <label class="og-sub-plan">
+      <input
+       type="radio"
+       name="ogSubPlan"
+       value="business_yearly">
+      <span class="og-sub-plan-inner">
+       Business Yearly
+       <span class="og-sub-price">KES 3,999</span>
+       <span class="og-sub-duration">365 days</span>
+      </span>
+     </label>
+
+     <label class="og-sub-plan">
+      <input
+       type="radio"
+       name="ogSubPlan"
+       value="enterprise_yearly">
+      <span class="og-sub-plan-inner">
+       Enterprise Yearly
+       <span class="og-sub-price">KES 9,999</span>
+       <span class="og-sub-duration">365 days</span>
+      </span>
+     </label>
+
+    </div>
+
+    <label
+     class="og-sub-label"
+     for="ogSubMethod">
+     3. Select payment method
+    </label>
+
+    <select
+     id="ogSubMethod"
+     class="og-sub-input"
+     required>
+     <option value="">
+      Choose payment method
+     </option>
+    </select>
+
+    <div class="og-sub-notice">
+     This creates a payment request only.
+     Your business subscription is not active
+     until payment has been successfully
+     verified through an authorized process.
+     Do not send money to unverified numbers.
+    </div>
+
+    <button
+     type="submit"
+     id="ogSubSubmit"
+     class="og-sub-submit">
+     Create Subscription Payment Request
+    </button>
+
+   </form>
+
+   <div
+    id="ogSubPaymentResult"
+    class="og-sub-result"
+    aria-live="polite"
+    hidden>
+   </div>
+
+  </div>
+ </div>
+</div>
+
+<script>
+(function(){
+
+ const categoriesFallback = `seller|General Seller
+wholesaler|Wholesaler
+manufacturer|Manufacturer
+supplier|Supplier
+importer|Importer
+exporter|Exporter
+supermarket|Supermarket
+minimarket|Mini Market
+restaurant|Restaurant
+hotel|Hotel
+guesthouse|Guest House
+catering|Catering Service
+food_vendor|Food Vendor
+bakery|Bakery
+vehicle|Vehicle Owner
+truck|Truck Owner
+transport|Transport Company
+logistics|Logistics Company
+courier|Courier Service
+car_rental|Car Rental
+taxi|Taxi and Rides
+motorbike|Motorbike Delivery
+real_estate|Real Estate Agent
+landlord|Landlord
+construction|Construction Company
+hardware|Hardware Store
+electrician|Electrician
+plumber|Plumber
+mechanic|Mechanic
+electronics|Electronics Shop
+fashion|Fashion and Beauty
+salon|Salon and Barber
+agriculture|Agriculture Business
+education|Education Institution
+tutor|Tutor
+medical|Medical Business
+professional|Professional Services
+tourism|Travel and Tourism
+events|Event Services
+other|Other Business
+retail_general|General Retail Stores
+retail_supermarket|Supermarkets
+retail_minimart|Mini Markets & Kiosks
+retail_online|Online Shops
+retail_gifts|Gifts & Stationery
+retail_sports|Sports & Outdoor Equipment
+retail_toys|Toys & Baby Products
+retail_secondhand|Second-hand Goods
+retail_jewellery|Jewellery & Accessories
+retail_consumer|Other Consumer Products
+wholesale_general|General Wholesale Suppliers
+wholesale_food|Food & Beverage Wholesale
+wholesale_clothing|Clothing Wholesale
+wholesale_electronics|Electronics Wholesale
+wholesale_hardware|Hardware Wholesale
+wholesale_cosmetics|Cosmetics Wholesale
+wholesale_furniture|Furniture Wholesale
+wholesale_automotive|Automotive Parts Wholesale
+wholesale_packaging|Packaging Wholesale
+wholesale_agricultural|Agricultural Wholesale
+manufacturing_general|General Manufacturers
+manufacturing_food|Food Manufacturing
+manufacturing_textiles|Textile & Garment Factories
+manufacturing_plastics|Plastic Manufacturers
+manufacturing_metal|Metal Fabrication
+manufacturing_chemicals|Chemical Manufacturers
+manufacturing_packaging|Packaging Manufacturers
+manufacturing_furniture|Furniture Manufacturers
+manufacturing_electronics|Electronics Manufacturers
+manufacturing_custom|Custom Manufacturing & OEM
+trade_general|General Importers & Exporters
+trade_sourcing|International Sourcing
+trade_agents|Import & Export Agents
+trade_customs|Customs & Clearing Services
+trade_containers|Container & Cargo Services
+trade_food|Food Import & Export
+trade_machinery|Machinery Import & Export
+trade_vehicles|Vehicle Import & Export
+trade_international|International Distributors
+trade_other|Other International Trade
+agriculture_crops|Crop Farming
+agriculture_livestock|Livestock Farming
+agriculture_poultry|Poultry Farming
+agriculture_fish|Fishing & Aquaculture
+agriculture_seeds|Seeds & Seedlings
+agriculture_fertilizer|Fertilizers & Farm Chemicals
+agriculture_equipment|Farm Equipment & Machinery
+agriculture_dairy|Dairy Farming
+agriculture_beekeeping|Beekeeping & Honey
+agriculture_agrovet|Agrovet & Animal Supplies
+food_restaurant|Restaurants
+food_fastfood|Fast Food
+food_street|Street Food & Local Vendors
+food_catering|Catering Services
+food_bakery|Bakeries & Cakes
+food_grocery|Groceries & Fresh Produce
+food_butchery|Butcheries & Meat
+food_seafood|Seafood
+food_beverages|Juices & Beverages
+food_delivery|Food Delivery & Meal Services
+transport_delivery|Delivery Riders & Couriers
+transport_taxi|Taxi & Private Transport
+transport_bus|Buses & Public Transport
+transport_trucking|Trucking & Cargo Transport
+transport_logistics|Logistics Companies
+transport_shipping|Shipping & Freight
+transport_moving|Moving & Relocation
+transport_warehousing|Warehousing & Storage
+transport_carhire|Car & Vehicle Hire
+transport_boda|Boda Boda Services
+automotive_cars|Cars for Sale
+automotive_motorcycles|Motorcycles for Sale
+automotive_trucks|Trucks & Commercial Vehicles
+automotive_spares|Spare Parts & Accessories
+automotive_garage|Garages & Mechanics
+automotive_carwash|Car Wash & Detailing
+automotive_tyres|Tyres & Batteries
+automotive_dealers|Vehicle Dealerships
+automotive_bodywork|Bodywork & Painting
+automotive_accessories|Vehicle Electronics & Accessories
+property_land|Land & Plots for Sale
+property_houses|Houses for Sale
+property_rentals|Houses & Apartments for Rent
+property_commercial|Commercial Properties
+property_agents|Real Estate Agents
+property_management|Property Management
+property_developers|Property Developers
+property_shortstay|Furnished & Short-Stay Apartments
+property_valuation|Property Valuation & Surveying
+property_other|Other Property Services
+construction_general|Construction Companies
+construction_materials|Building Materials
+construction_hardware|Hardware Stores
+construction_plumbing|Plumbing Services
+construction_electrical|Electrical Services
+construction_roofing|Roofing Services
+construction_painting|Painting & Decoration
+construction_carpentry|Carpentry & Woodwork
+construction_equipment|Construction Equipment Hire
+construction_architecture|Architecture & Interior Design
+hotels_general|Hotels
+hotels_guesthouse|Guesthouses & Lodges
+hotels_resorts|Resorts & Beach Hotels
+hotels_apartments|Serviced Apartments
+hotels_hostels|Hostels & Budget Accommodation
+hotels_conference|Conference & Meeting Venues
+hotels_events|Wedding & Event Venues
+hotels_camping|Camping & Eco Lodges
+hotels_booking|Accommodation Booking Services
+hotels_other|Other Hospitality Services
+travel_agencies|Travel Agencies
+travel_tours|Tours & Safari Companies
+travel_flights|Flight & Ticket Booking
+travel_visa|Visa & Travel Assistance
+travel_boats|Boat Trips & Marine Tourism
+travel_guides|Tour Guides
+travel_holidays|Holiday Packages
+travel_adventure|Adventure Tourism
+travel_cultural|Cultural & Heritage Tourism
+travel_other|Other Travel Services
+education_schools|Primary & Secondary Schools
+education_universities|Universities & Colleges
+education_tvet|Technical & Vocational Training
+education_online|Online Courses & E-Learning
+education_tutors|Private Tutors
+education_driving|Driving Schools
+education_language|Language Training
+education_computer|Computer & ICT Training
+education_professional|Professional & Business Training
+education_childcare|Childcare & Early Learning
+tech_phones|Mobile Phones & Tablets
+tech_computers|Computers & Laptops
+tech_accessories|Phone & Computer Accessories
+tech_repairs|Phone & Computer Repairs
+tech_software|Software Development
+tech_web|Website & E-commerce Development
+tech_networking|Networking & Internet Services
+tech_security|CCTV & Electronic Security
+tech_electronics|TV, Audio & Electronics
+tech_digital|Digital & IT Services
+fashion_men|Men’s Clothing
+fashion_women|Women’s Clothing
+fashion_children|Children’s Clothing
+fashion_shoes|Shoes & Footwear
+fashion_bags|Bags & Accessories
+fashion_tailors|Tailors & Dressmaking
+fashion_fabrics|Fabrics & Textiles
+fashion_uniforms|Uniforms & Workwear
+fashion_wedding|Wedding & Bridal Fashion
+fashion_boutiques|Fashion Boutiques
+beauty_salons|Hair Salons & Hairdressers
+beauty_barbers|Barbershops
+beauty_cosmetics|Cosmetics & Makeup
+beauty_skincare|Skin Care Products
+beauty_hairproducts|Hair Products & Extensions
+beauty_spa|Spa & Massage Services
+beauty_nails|Nail Studios
+beauty_perfumes|Perfumes & Fragrances
+beauty_bridal|Bridal Beauty Services
+beauty_supplies|Beauty Equipment & Supplies
+health_clinics|Clinics & Medical Centres
+health_pharmacies|Pharmacies & Chemists
+health_dental|Dental Services
+health_optical|Optical & Eye Care
+health_laboratory|Medical Laboratories
+health_medicalequipment|Medical Equipment & Supplies
+health_fitness|Fitness & Gyms
+health_nutrition|Nutrition & Diet Services
+health_physiotherapy|Physiotherapy Services
+health_wellness|Wellness & Counselling
+home_furniture|Furniture Stores
+home_appliances|Home Appliances
+home_kitchen|Kitchenware & Utensils
+home_bedding|Bedding & Mattresses
+home_decor|Home Decoration
+home_cleaning|Cleaning Services
+home_water|Water & Household Supplies
+home_garden|Gardening & Landscaping
+home_laundry|Laundry & Dry Cleaning
+home_household|General Household Products
+legal_services|Legal Services
+accounting_services|Accounting Services
+consulting_services|Consulting Services
+marketing_services|Marketing and Advertising
+human_resources|Human Resources
+translation_services|Translation Services
+security_services|Security Services
+cleaning_services|Cleaning Services
+event_planning|Event Planning
+research_services|Research Services
+banking|Banking Services
+microfinance|Microfinance
+sacco|SACCO and Cooperatives
+insurance|Insurance Services
+mobile_money|Mobile Money
+money_transfer|Money Transfer
+forex|Foreign Exchange
+fintech|Financial Technology
+tax_services|Tax Services
+financial_advisory|Financial Advisory
+investment_companies|Investment Companies
+venture_capital|Venture Capital
+angel_investors|Angel Investors
+private_equity|Private Equity
+stocks|Stocks and Securities
+bonds|Bonds and Treasury
+crowdfunding|Crowdfunding
+business_partnerships|Business Partnerships
+investment_property|Investment Property
+asset_management|Asset Management
+music|Music and Audio
+film|Film and Video
+photography|Photography
+gaming|Gaming and Esports
+publishing|Publishing
+radio_tv|Radio and Television
+content_creation|Content Creation
+sports|Sports and Recreation
+art|Arts and Crafts
+amusement|Amusement and Leisure
+solar_energy|Solar Energy
+electricity|Electricity Services
+oil_gas|Oil and Gas
+renewable_energy|Renewable Energy
+water_services|Water Services
+waste_management|Waste Management
+generators|Generators and Power Equipment
+batteries|Batteries and Energy Storage
+environmental_services|Environmental Services
+industrial_energy|Industrial Energy
+general_business|General Business
+community_services|Community Services
+ngo|NGOs and Organizations
+government_services|Government Services
+associations|Associations and Groups
+religious_services|Religious Services
+personal_services|Personal Services
+repair_services|Repair Services
+rental_services|Rental Services
+miscellaneous|Miscellaneous`
+.split('\n').map(function(line){
+ const parts = line.split('|');
+ return {code:parts[0],name:parts[1]};
+ });
+
+ const panel = document.getElementById(
+  'ogSubscriptionConnectPanel'
+ );
+
+ const categorySelect = document.getElementById(
+  'ogSubCategory'
+ );
+
+ const categorySearch = document.getElementById(
+  'ogSubCategorySearch'
+ );
+
+ const categoryMessage = document.getElementById(
+  'ogSubCategoryMessage'
+ );
+
+ const form = document.getElementById(
+  'ogSubPaymentForm'
+ );
+
+ const submit = document.getElementById(
+  'ogSubSubmit'
+ );
+
+ const result = document.getElementById(
+  'ogSubPaymentResult'
+ );
+
+ let allCategories = categoriesFallback.slice();
+ let creating = false;
+ let lastRequest = null;
+ let requestUncertain = false;
+ let requestSucceeded = false;
+
+ function safe(value){
+  return String(value ?? '')
+   .replace(/&/g,'&amp;')
+   .replace(/</g,'&lt;')
+   .replace(/>/g,'&gt;')
+   .replace(/"/g,'&quot;')
+   .replace(/'/g,'&#039;');
+ }
+
+ function getDB(){
+
+  if(typeof getCheckoutDB === 'function'){
+   const client = getCheckoutDB();
+   if(client) return client;
+  }
+
+  if(typeof db !== 'undefined' && db){
+   return db;
+  }
+
+  if(typeof supabaseClient !== 'undefined'
+     && supabaseClient){
+   return supabaseClient;
+  }
+
+  return window.db ||
+   window.supabaseClient ||
+   null;
+ }
+
+ function showResult(message){
+  result.hidden = false;
+  result.textContent = message;
+ }
+
+ function renderCategories(){
+
+  const query = categorySearch.value
+   .trim().toLowerCase();
+
+  const previous = categorySelect.value;
+
+  const filtered = allCategories.filter(
+   function(category){
+    return (
+     category.name.toLowerCase().includes(query) ||
+     category.code.toLowerCase().includes(query)
+    );
+   }
+  );
+
+  categorySelect.replaceChildren();
+
+  const placeholder = document.createElement(
+   'option'
+  );
+
+  placeholder.value = '';
+  placeholder.textContent = filtered.length
+   ? 'Select a business category'
+   : 'No matching categories';
+
+  categorySelect.appendChild(placeholder);
+
+  filtered.forEach(function(category){
+
+   const option = document.createElement(
+    'option'
+   );
+
+   option.value = category.code;
+   option.textContent = category.name;
+
+   categorySelect.appendChild(option);
+
+  });
+
+  if(filtered.some(c => c.code === previous)){
+   categorySelect.value = previous;
+  }
+
+  categoryMessage.textContent =
+   filtered.length + ' categories available';
+ }
+
+ async function loadCategories(){
+
+  renderCategories();
+
+  const client = getDB();
+
+  if(!client) return;
+
+  try{
+
+   const response = await client
+    .from('og_business_categories')
+    .select('code,name')
+    .eq('active',true)
+    .eq('requires_subscription',true)
+    .order('sort_order');
+
+   if(!response.error &&
+      Array.isArray(response.data)){
+
+    allCategories = response.data;
+    renderCategories();
+   }
+
+  }catch(error){
+
+   console.warn(
+    'Using supplied category list:',
+    error.message
+   );
+
+  }
+ }
+
+ // Read permitted payment method values from
+ // the database constraint. No guessing.
+ const methods = document.getElementById(
+  'ogSubMethod'
+ );
+
+ methods.replaceChildren(
+  new Option('Payment methods not verified','')
+ );
+
+ methods.disabled = true;
+
+ window.ogConfigureSubscriptionMethods =
+  function(verifiedMethods){
+
+   methods.replaceChildren(
+    new Option('Choose payment method','')
+   );
+
+   verifiedMethods.forEach(function(method){
+
+    methods.appendChild(
+     new Option(method.label,method.value)
+    );
+
+   });
+
+   methods.disabled = false;
+  };
+
+ window.ogOpenSubscriptionConnect =
+  async function(){
+
+   panel.classList.add('active');
+
+   result.hidden = true;
+   result.textContent = '';
+
+   if(requestUncertain){
+    showResult(
+     'A previous request may have been created. ' +
+     'Do not submit again until its status has been checked.'
+    );
+   }
+
+   await loadCategories();
+  };
+
+ window.ogCloseSubscriptionConnect =
+  function(){
+
+   panel.classList.remove('active');
+  };
+
+ categorySearch.addEventListener(
+  'input',
+  renderCategories
+ );
+
+ form.addEventListener(
+  'submit',
+  async function(event){
+
+   event.preventDefault();
+
+   if(creating || requestUncertain ||
+      requestSucceeded) return;
+
+   const categoryCode = categorySelect.value;
+
+   const selectedPlan = form.querySelector(
+    'input[name="ogSubPlan"]:checked'
+   );
+
+   const paymentMethod = methods.value;
+
+   if(!categoryCode ||
+      !selectedPlan ||
+      !paymentMethod){
+
+    showResult(
+     'Select a category, subscription plan and payment method.'
+    );
+
+    return;
+   }
+
+   const client = getDB();
+
+   if(!client){
+
+    showResult(
+     'Supabase connection not found.'
+    );
+
+    return;
+   }
+
+   creating = true;
+   submit.disabled = true;
+
+   let rpcStarted = false;
+
+   try{
+
+    const sessionResponse =
+     await client.auth.getSession();
+
+    if(sessionResponse.error){
+     throw sessionResponse.error;
+    }
+
+    if(!sessionResponse.data.session){
+
+     showResult(
+      'Please login first, then return to your subscription.'
+     );
+
+     return;
+    }
+
+    showResult('Creating payment request...');
+
+    rpcStarted = true;
+
+    const response = await client.rpc(
+     'og_create_subscription_payment',
+     {
+      p_category_code:categoryCode,
+      p_plan_code:selectedPlan.value,
+      p_method:paymentMethod
+     }
+    );
+
+    if(response.error){
+
+     // A server rejection is shown to the user.
+     rpcStarted = false;
+
+     showResult(
+      'Payment request was rejected: ' +
+      response.error.message
+     );
+
+     return;
+    }
+
+    let payment = response.data;
+
+    if(Array.isArray(payment)){
+     payment = payment[0];
+    }
+
+    if(!payment ||
+       !payment.payment_reference){
+
+     requestUncertain = true;
+
+     showResult(
+      'The server response was incomplete. ' +
+      'Do not submit again until the payment request is checked.'
+     );
+
+     return;
+    }
+
+    lastRequest = payment;
+    requestSucceeded = true;
+
+    form.hidden = true;
+
+    result.hidden = false;
+
+    result.innerHTML = `
+     <h3 style="margin-top:0;color:#0c2340">
+      Payment request created
+     </h3>
+
+     <div class="og-sub-result-row">
+      <span>Payment reference</span>
+      <strong id="ogSubReferenceText">${
+       safe(payment.payment_reference)
+      }</strong>
+     </div>
+
+     <div class="og-sub-result-row">
+      <span>Amount</span>
+      <strong>${
+       safe(payment.currency)
+      } ${safe(payment.amount)}</strong>
+     </div>
+
+     <div class="og-sub-result-row">
+      <span>Payment method</span>
+      <strong>${
+       safe(payment.payment_method)
+      }</strong>
+     </div>
+
+     <div class="og-sub-result-row">
+      <span>Database status</span>
+      <strong>${
+       safe(payment.status)
+      }</strong>
+     </div>
+
+     <p style="font-size:13px;line-height:1.6">
+      Keep your payment reference safe.
+      Your subscription remains inactive
+      until authorized payment verification.
+      This screen does not collect money.
+     </p>
+
+     <button
+      type="button"
+      class="og-sub-copy"
+      id="ogSubCopyReference">
+      Copy Payment Reference
+     </button>
+    `;
+
+    document.getElementById(
+     'ogSubCopyReference'
+    ).addEventListener(
+     'click',
+     async function(){
+
+      const reference = String(
+       lastRequest.payment_reference
+      );
+
+      try{
+
+       await navigator.clipboard.writeText(
+        reference
+       );
+
+       this.textContent = 'Reference copied ✓';
+
+      }catch(error){
+
+       window.prompt(
+        'Copy payment reference:',
+        reference
+       );
+
+      }
+
+     }
+    );
+
+   }catch(error){
+
+    if(rpcStarted){
+
+     requestUncertain = true;
+
+     showResult(
+      'Connection interrupted. The request may have ' +
+      'been created. Do not submit again until checked.'
+     );
+
+    }else{
+
+     showResult(
+      'Unable to start payment request: ' +
+      (error.message || 'Please try again.')
+     );
+
+    }
+
+   }finally{
+
+    creating = false;
+
+    if(!requestUncertain && !requestSucceeded){
+     submit.disabled = false;
+    }
+
+   }
+
+  }
+ );
+
+ // Connect existing subscription controls.
+ // Do not intercept this new form.
+
+ document.addEventListener(
+  'click',
+  function(event){
+
+   const target = event.target.closest(
+    'button,a,[role="button"],[onclick]'
+   );
+
+   if(!target || panel.contains(target)){
+    return;
+   }
+
+   const label = (
+    target.textContent || ''
+   ).trim().toLowerCase();
+
+   const action = (
+    target.getAttribute('onclick') || ''
+   ).replace(/\s/g,'').toLowerCase();
+
+   const isSubscription =
+    target.id === 'ogOpenSubscriptionButton' ||
+    label === 'subscriptions' ||
+    label === 'business subscriptions' ||
+    label === 'subscribe & pay' ||
+    label === 'subscribe and pay' ||
+    action.includes("openauth('subscriptions')") ||
+    action.includes('openauth("subscriptions")');
+
+   if(isSubscription){
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    window.ogOpenSubscriptionConnect();
+   }
+
+  },
+  true
+ );
+
+ document.addEventListener(
+  'keydown',
+  function(event){
+
+   if(event.key === 'Escape'){
+    window.ogCloseSubscriptionConnect();
+   }
+
+  }
+ );
+
+ panel.addEventListener(
+  'click',
+  function(event){
+
+   if(event.target === panel){
+    window.ogCloseSubscriptionConnect();
+   }
+
+  }
+ );
+
+})();
+</script>
+
+<!-- END OWINO SUBSCRIPTION PAYMENT SYSTEM --><!-- ====================================== -->
 <!-- OWINO GLOBAL SELLER ORDER ALERT SYSTEM -->
 <!-- ====================================== -->
 
