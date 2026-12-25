@@ -5195,7 +5195,109 @@ document.addEventListener(
 
 </script>
 
-</body><!-- ========================================= -->
+</body><!-- OWINO GLOBAL ORDER WHATSAPP BUTTON -->
+
+<script>
+(function(){
+
+ function addWhatsAppButtons(){
+
+  document.querySelectorAll(
+   '.og-copy-order'
+  ).forEach(function(copyBtn){
+
+   if(copyBtn.dataset.whatsappAdded) return;
+
+   copyBtn.dataset.whatsappAdded = 'yes';
+
+   const reference =
+    copyBtn.dataset.ogReference;
+
+   const btn = document.createElement('button');
+
+   btn.type = 'button';
+   btn.textContent = '💬 Send to WhatsApp';
+
+   btn.style.cssText = `
+    width:100%;
+    margin-top:10px;
+    padding:13px;
+    border:none;
+    border-radius:10px;
+    background:#15803d;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+   `;
+
+   btn.onclick = function(){
+
+    let phone = prompt(
+     'Enter your WhatsApp number.\nExample: 0712345678'
+    );
+
+    if(!phone) return;
+
+    phone = phone.replace(/\D/g,'');
+
+    // Convert Kenyan local numbers
+    if(phone.startsWith('0')){
+     phone = '254' + phone.slice(1);
+    }
+
+    if(!/^254[17]\d{8}$/.test(phone)){
+     alert(
+      'Enter a valid Kenyan WhatsApp number.'
+     );
+     return;
+    }
+
+    const message =
+     'OWINO GLOBAL – ORDER CONFIRMATION\n\n' +
+     'Order reference: ' + reference + '\n\n' +
+     'Keep this reference safe for product verification.\n\n' +
+     'Never pay through unauthorized channels.\n\n' +
+     'Your order reference alone does not authorize product collection.';
+
+    window.open(
+     'https://wa.me/' + phone +
+     '?text=' + encodeURIComponent(message),
+     '_blank'
+    );
+   };
+
+   copyBtn.insertAdjacentElement(
+    'afterend',
+    btn
+   );
+
+  });
+
+ }
+
+ const observer = new MutationObserver(
+  addWhatsAppButtons
+ );
+
+ const results = document.getElementById(
+  'ogOrdersResults'
+ );
+
+ if(results){
+
+  observer.observe(results,{
+   childList:true,
+   subtree:true
+  });
+
+  addWhatsAppButtons();
+
+ }
+
+})();
+</script>
+
+<!-- END WHATSAPP BUTTON --><!-- ========================================= -->
 <!-- OWINO GLOBAL SECURE CHECKOUT BODY FIX      -->
 <!-- Paste immediately above </body>           -->
 <!-- ========================================= -->
