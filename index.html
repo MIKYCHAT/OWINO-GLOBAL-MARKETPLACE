@@ -4022,4 +4022,2608 @@ if(db){db.auth.onAuthStateChange((_e,s)=>setTimeout(()=>session(s),0));db.auth.g
 </script>
 
 <!-- END OWINO MASTER ADMIN -->
-</html>
+</html><!-- ========================================= -->
+<!-- OWINO GLOBAL PAID BUSINESS SYSTEM V3 -->
+<!-- ========================================= -->
+
+<style>
+.ow-business-wrap{
+  display:grid;
+  gap:14px;
+}
+
+.ow-business-box{
+  background:#fff;
+  border:1px solid #dbe4ee;
+  border-radius:16px;
+  padding:18px;
+  box-shadow:0 5px 20px #102c4610;
+}
+
+.ow-business-box h3{
+  color:#102c46;
+  margin-bottom:8px;
+}
+
+.ow-business-search{
+  width:100%;
+  padding:14px;
+  border:2px solid #dbe4ee;
+  border-radius:12px;
+  font-size:16px;
+}
+
+.ow-business-search:focus{
+  border-color:#f3b426;
+  outline:none;
+}
+
+.ow-business-options{
+  display:grid;
+  grid-template-columns:repeat(
+    auto-fit,minmax(145px,1fr)
+  );
+  gap:10px;
+  max-height:360px;
+  overflow:auto;
+}
+
+.ow-business-option{
+  background:#f3f6fa;
+  color:#102c46;
+  border:1px solid #dbe4ee;
+  border-radius:12px;
+  padding:15px 10px;
+  text-align:left;
+}
+
+.ow-business-option.selected{
+  background:#102c46;
+  color:white;
+  border-color:#f3b426;
+}
+
+.ow-business-option span{
+  display:block;
+  font-size:24px;
+  margin-bottom:5px;
+}
+
+.ow-business-plans{
+  display:grid;
+  grid-template-columns:repeat(
+    auto-fit,minmax(160px,1fr)
+  );
+  gap:12px;
+}
+
+.ow-business-plan{
+  border:2px solid #dbe4ee;
+  border-radius:16px;
+  padding:18px;
+  background:white;
+}
+
+.ow-business-plan.selected{
+  border-color:#f3b426;
+  background:#fff9e8;
+}
+
+.ow-business-price{
+  font-size:30px;
+  font-weight:900;
+  color:#075fa9;
+}
+
+.ow-business-primary{
+  width:100%;
+  padding:15px;
+  background:#102c46;
+  color:white;
+  border-radius:12px;
+  font-weight:800;
+}
+
+.ow-business-gold{
+  background:#f3b426;
+  color:#102c46;
+}
+
+.ow-business-notice{
+  padding:14px;
+  background:#eaf4fc;
+  border-left:4px solid #075fa9;
+  border-radius:8px;
+}
+
+.ow-business-warning{
+  padding:14px;
+  background:#fff5db;
+  border-left:4px solid #f3b426;
+  border-radius:8px;
+}
+
+.ow-business-success{
+  padding:14px;
+  background:#e5f8ec;
+  border-left:4px solid #16834d;
+  border-radius:8px;
+}
+
+.ow-business-muted{
+  color:#62768a;
+  font-size:13px;
+}
+
+.ow-business-methods{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+}
+
+.ow-business-methods button{
+  background:#edf2f7;
+  color:#102c46;
+}
+
+.ow-business-methods button.selected{
+  background:#102c46;
+  color:white;
+}
+
+.ow-business-status{
+  font-weight:800;
+  color:#16834d;
+}
+
+.ow-business-actions{
+  display:grid;
+  gap:10px;
+}
+
+.ow-business-actions button{
+  width:100%;
+}
+
+.ow-business-empty{
+  padding:20px;
+  text-align:center;
+  color:#62768a;
+}
+</style>
+
+<script>
+'use strict';
+
+/* =========================================
+   OWINO GLOBAL BUSINESS SUBSCRIPTIONS
+   Connected to the existing Supabase client
+   ========================================= */
+
+const OW_BUSINESS = {
+
+  categories: [],
+
+  plans: [],
+
+  selectedCategory: null,
+
+  selectedPlan: null,
+
+  selectedMethod: 'mpesa',
+
+  searchTimer: null,
+
+  searchVersion: 0,
+
+  loading: false
+
+};
+
+
+/* =========================================
+   DATABASE CONNECTION
+   ========================================= */
+
+function owBusinessDB(){
+
+  if(typeof db === 'undefined' || !db){
+
+    throw new Error(
+      'Supabase is not connected.'
+    );
+
+  }
+
+  return db;
+
+}
+
+
+async function owBusinessUser(){
+
+  const client = owBusinessDB();
+
+  const result =
+    await client.auth.getUser();
+
+  if(result.error){
+
+    throw result.error;
+
+  }
+
+  if(!result.data.user){
+
+    openAuth();
+
+    return null;
+
+  }
+
+  return result.data.user;
+
+}
+
+
+/* =========================================
+   SAFE TEXT
+   ========================================= */
+
+function owBusinessEscape(value){
+
+  return String(value ?? '')
+    .replace(/[&<>"']/g, char => ({
+
+      '&':'&amp;',
+
+      '<':'&lt;',
+
+      '>':'&gt;',
+
+      '"':'&quot;',
+
+      "'":'&#39;'
+
+    })[char]);
+
+}
+
+
+function owBusinessMoney(plan){
+
+  return new Intl.NumberFormat(
+
+    'en-US',
+
+    {
+
+      style:'currency',
+
+      currency:plan.currency || 'USD'
+
+    }
+
+  ).format(Number(plan.price || 0));
+
+}
+
+
+function owBusinessMessage(message,bad=false){
+
+  if(typeof notify === 'function'){
+
+    notify(message,bad);
+
+  }else{
+
+    alert(message);
+
+  }
+
+}
+
+
+/* =========================================
+   LOAD ALL BUSINESS CATEGORIES
+   ========================================= */
+
+async function owLoadBusinessCategories(){
+
+  const client = owBusinessDB();
+
+  const result = await client
+
+    .from('og_business_categories')
+
+    .select('*')
+
+    .eq('active',true)
+
+    .order('sort_order');
+
+  if(result.error){
+
+    throw result.error;
+
+  }
+
+  OW_BUSINESS.categories =
+    result.data || [];
+
+  return OW_BUSINESS.categories;
+
+}
+
+
+/* =========================================
+   LOAD SUBSCRIPTION PLANS
+   ========================================= */
+
+async function owLoadBusinessPlans(){
+
+  const client = owBusinessDB();
+
+  const result = await client
+
+    .from('og_subscription_plans')
+
+    .select('*')
+
+    .eq('active',true)
+
+    .order('sort_order');
+
+  if(result.error){
+
+    throw result.error;
+
+  }
+
+  OW_BUSINESS.plans =
+    result.data || [];
+
+  return OW_BUSINESS.plans;
+
+}
+
+
+/* =========================================
+   BUSINESS APPLICATION HOME
+   ========================================= */
+
+async function owOpenBusiness(){
+
+  const currentUser =
+    await owBusinessUser();
+
+  if(!currentUser)return;
+
+  show(
+
+    'Start or grow your business',
+
+    `
+
+    <div class="ow-business-wrap">
+
+      <div class="ow-business-notice">
+
+        <h3>🏪 OWINO GLOBAL Business</h3>
+
+        Customers shop free.
+
+        An active business subscription
+        is required before publishing.
+
+      </div>
+
+      <div class="ow-business-actions">
+
+        <button
+          class="ow-business-primary"
+          data-act="owApplications">
+
+          Apply for a business
+
+        </button>
+
+        <button
+          class="ow-business-primary ow-business-gold"
+          data-act="owPublish">
+
+          Publish product or service
+
+        </button>
+
+        <button
+          class="secondary"
+          data-act="owSubscriptions">
+
+          My subscriptions
+
+        </button>
+
+        <button
+          class="secondary"
+          data-act="owBusinessPayments">
+
+          My payment requests
+
+        </button>
+
+      </div>
+
+      <div class="ow-business-box">
+
+        <h3>Everything in one marketplace</h3>
+
+        <p>
+
+          Sell products, open restaurants,
+          offer transport, advertise hotels,
+          provide education, wholesale,
+          professional services and more.
+
+        </p>
+
+      </div>
+
+    </div>
+
+    `,
+
+    true
+
+  );
+
+}
+
+
+/* =========================================
+   WHAT DO YOU WANT TO APPLY FOR?
+   ========================================= */
+
+async function owBusinessApplications(){
+
+  const currentUser =
+    await owBusinessUser();
+
+  if(!currentUser)return;
+
+  OW_BUSINESS.selectedCategory = null;
+
+  OW_BUSINESS.selectedPlan = null;
+
+  OW_BUSINESS.selectedMethod = 'mpesa';
+
+  show(
+
+    'What do you want to apply for?',
+
+    `
+
+    <div class="ow-business-wrap">
+
+      <div class="ow-business-box">
+
+        <h3>🌍 Choose your business</h3>
+
+        <p>
+
+          Search from all available
+          business opportunities.
+
+        </p>
+
+        <input
+
+          id="owBusinessSearch"
+
+          class="ow-business-search"
+
+          type="search"
+
+          placeholder="Search restaurant, hotel, wholesale, transport..."
+
+          autocomplete="off"
+
+        >
+
+        <small class="ow-business-muted">
+
+          Search supports partial words
+          and spelling mistakes through
+          the database search function.
+
+        </small>
+
+      </div>
+
+      <div id="owBusinessResults">
+
+        <div class="ow-business-empty">
+
+          Loading business categories...
+
+        </div>
+
+      </div>
+
+      <div id="owBusinessPlanArea"></div>
+
+      <div id="owBusinessPaymentArea"></div>
+
+    </div>
+
+    `,
+
+    true
+
+  );
+
+
+  const searchInput =
+    document.getElementById(
+      'owBusinessSearch'
+    );
+
+  searchInput.addEventListener(
+
+    'input',
+
+    function(){
+
+      clearTimeout(
+        OW_BUSINESS.searchTimer
+      );
+
+      OW_BUSINESS.searchTimer =
+        setTimeout(
+
+          ()=>owSearchBusinessCategories(
+            searchInput.value
+          ),
+
+          180
+
+        );
+
+    }
+
+  );
+
+
+  try{
+
+    await Promise.all([
+
+      owLoadBusinessCategories(),
+
+      owLoadBusinessPlans()
+
+    ]);
+
+    owRenderBusinessCategories(
+      OW_BUSINESS.categories
+    );
+
+  }catch(error){
+
+    document.getElementById(
+      'owBusinessResults'
+    ).innerHTML =
+
+      `<div class="ow-business-warning">
+
+        ${owBusinessEscape(error.message)}
+
+      </div>`;
+
+  }
+
+}
+
+
+/* =========================================
+   FUZZY BUSINESS SEARCH
+   ========================================= */
+
+async function owSearchBusinessCategories(query=''){
+
+  const container =
+    document.getElementById(
+      'owBusinessResults'
+    );
+
+  if(!container)return;
+
+  const version =
+    ++OW_BUSINESS.searchVersion;
+
+  try{
+
+    const client = owBusinessDB();
+
+    const result = await client.rpc(
+
+      'og_search_business_categories',
+
+      {
+
+        p_search:query.trim()
+
+      }
+
+    );
+
+    if(version !==
+       OW_BUSINESS.searchVersion)return;
+
+    if(result.error){
+
+      throw result.error;
+
+    }
+
+    owRenderBusinessCategories(
+      result.data || []
+    );
+
+  }catch(error){
+
+    if(version !==
+       OW_BUSINESS.searchVersion)return;
+
+    container.innerHTML =
+
+      `<div class="ow-business-warning">
+
+        Search unavailable:
+
+        ${owBusinessEscape(error.message)}
+
+      </div>`;
+
+  }
+
+}
+
+
+/* =========================================
+   DISPLAY ALL CATEGORIES
+   ========================================= */
+
+function owRenderBusinessCategories(rows){
+
+  const container =
+    document.getElementById(
+      'owBusinessResults'
+    );
+
+  if(!container)return;
+
+  if(!rows.length){
+
+    container.innerHTML =
+
+      `<div class="ow-business-empty">
+
+        No matching business found.
+
+        Try a different spelling.
+
+      </div>`;
+
+    return;
+
+  }
+
+  container.innerHTML =
+
+    `
+
+    <div class="ow-business-box">
+
+      <h3>
+
+        Available businesses
+
+        (${rows.length})
+
+      </h3>
+
+      <div class="ow-business-options">
+
+        ${rows.map(category=>`
+
+          <button
+
+            class="ow-business-option
+            ${
+              OW_BUSINESS.selectedCategory
+              === category.code
+              ? 'selected'
+              : ''
+            }"
+
+            data-act="owCategory"
+
+            data-id="${
+              owBusinessEscape(category.code)
+            }"
+
+          >
+
+            <span>
+
+              ${
+                owBusinessEscape(
+                  category.icon || '🏪'
+                )
+              }
+
+            </span>
+
+            <strong>
+
+              ${
+                owBusinessEscape(
+                  category.name
+                )
+              }
+
+            </strong>
+
+          </button>
+
+        `).join('')}
+
+      </div>
+
+    </div>
+
+    `;
+
+}
+
+
+/* =========================================
+   SELECT BUSINESS CATEGORY
+   ========================================= */
+
+async function owSelectBusinessCategory(code){
+
+  OW_BUSINESS.selectedCategory = code;
+
+  OW_BUSINESS.selectedPlan = null;
+
+  const search =
+    document.getElementById(
+      'owBusinessSearch'
+    );
+
+  if(search){
+
+    await owSearchBusinessCategories(
+      search.value
+    );
+
+  }
+
+  const area =
+    document.getElementById(
+      'owBusinessPlanArea'
+    );
+
+  const paymentArea =
+    document.getElementById(
+      'owBusinessPaymentArea'
+    );
+
+  if(!area)return;
+
+  paymentArea.innerHTML = '';
+
+  try{
+
+    const result = await owBusinessDB().rpc(
+
+      'og_has_business_subscription',
+
+      {
+
+        p_category_code:code
+
+      }
+
+    );
+
+    if(result.error){
+
+      throw result.error;
+
+    }
+
+    if(result.data === true){
+
+      area.innerHTML =
+
+        `
+
+        <div class="ow-business-success">
+
+          <h3>✓ Active subscription</h3>
+
+          You can publish under this
+          business category.
+
+          <button
+
+            class="ow-business-primary"
+
+            data-act="owPublish"
+
+            data-id="${
+              owBusinessEscape(code)
+            }"
+
+          >
+
+            Continue to publish
+
+          </button>
+
+        </div>
+
+        `;
+
+      return;
+
+    }
+
+    owRenderBusinessPlans();
+
+    area.scrollIntoView({
+
+      behavior:'smooth',
+
+      block:'nearest'
+
+    });
+
+  }catch(error){
+
+    area.innerHTML =
+
+      `<div class="ow-business-warning">
+
+        ${owBusinessEscape(error.message)}
+
+      </div>`;
+
+  }
+
+}
+
+
+/* =========================================
+   DISPLAY SUBSCRIPTION PACKAGES
+   ========================================= */
+
+function owRenderBusinessPlans(){
+
+  const area =
+    document.getElementById(
+      'owBusinessPlanArea'
+    );
+
+  if(!area)return;
+
+  const category =
+    OW_BUSINESS.categories.find(
+
+      item =>
+        item.code ===
+        OW_BUSINESS.selectedCategory
+
+    );
+
+  area.innerHTML =
+
+    `
+
+    <div class="ow-business-box">
+
+      <h3>
+
+        💎 Choose a subscription
+
+      </h3>
+
+      <p>
+
+        Business:
+
+        <strong>
+
+          ${
+            owBusinessEscape(
+              category?.name ||
+              OW_BUSINESS.selectedCategory
+            )
+          }
+
+        </strong>
+
+      </p>
+
+      <div class="ow-business-warning">
+
+        Payment and admin verification
+        are required before publishing.
+
+      </div>
+
+      <div class="ow-business-plans">
+
+        ${OW_BUSINESS.plans.map(plan=>`
+
+          <article
+
+            class="ow-business-plan
+            ${
+              OW_BUSINESS.selectedPlan
+              === plan.code
+              ? 'selected'
+              : ''
+            }"
+
+          >
+
+            <h3>
+
+              ${owBusinessEscape(plan.name)}
+
+            </h3>
+
+            <div class="ow-business-price">
+
+              ${owBusinessMoney(plan)}
+
+            </div>
+
+            <small>
+
+              ${
+                Number(plan.duration_days)
+              } days
+
+            </small>
+
+            <p>
+
+              ${
+                plan.max_listings === null
+                ? 'Unlimited listings'
+                : Number(plan.max_listings)
+                  + ' listings'
+              }
+
+            </p>
+
+            <p class="ow-business-muted">
+
+              ${
+                owBusinessEscape(
+                  plan.description || ''
+                )
+              }
+
+            </p>
+
+            <button
+
+              class="ow-business-primary
+              ow-business-gold"
+
+              data-act="owPlan"
+
+              data-id="${
+                owBusinessEscape(plan.code)
+              }"
+
+            >
+
+              Select plan
+
+            </button>
+
+          </article>
+
+        `).join('')}
+
+      </div>
+
+    </div>
+
+    `;
+
+}
+
+
+/* =========================================
+   SELECT PLAN
+   ========================================= */
+
+function owSelectBusinessPlan(code){
+
+  OW_BUSINESS.selectedPlan = code;
+
+  OW_BUSINESS.selectedMethod = 'mpesa';
+
+  owRenderBusinessPlans();
+
+  owRenderPaymentMethods();
+
+}
+
+
+/* =========================================
+   PAYMENT METHODS
+   ========================================= */
+
+function owRenderPaymentMethods(){
+
+  const area =
+    document.getElementById(
+      'owBusinessPaymentArea'
+    );
+
+  if(!area)return;
+
+  const plan = OW_BUSINESS.plans.find(
+
+    item =>
+      item.code ===
+      OW_BUSINESS.selectedPlan
+
+  );
+
+  if(!plan)return;
+
+  area.innerHTML =
+
+    `
+
+    <div class="ow-business-box">
+
+      <h3>💳 Select payment method</h3>
+
+      <p>
+
+        Amount:
+
+        <strong class="ow-business-price">
+
+          ${owBusinessMoney(plan)}
+
+        </strong>
+
+      </p>
+
+      <div class="ow-business-methods">
+
+        <button
+
+          class="${
+            OW_BUSINESS.selectedMethod
+            === 'mpesa'
+            ? 'selected'
+            : ''
+          }"
+
+          data-act="owMethod"
+
+          data-id="mpesa"
+
+        >
+
+          📱 M-Pesa
+
+        </button>
+
+        <button
+
+          class="${
+            OW_BUSINESS.selectedMethod
+            === 'bank'
+            ? 'selected'
+            : ''
+          }"
+
+          data-act="owMethod"
+
+          data-id="bank"
+
+        >
+
+          🏦 Bank transfer
+
+        </button>
+
+        <button
+
+          class="${
+            OW_BUSINESS.selectedMethod
+            === 'paypal'
+            ? 'selected'
+            : ''
+          }"
+
+          data-act="owMethod"
+
+          data-id="paypal"
+
+        >
+
+          🌍 PayPal
+
+        </button>
+
+        <button
+
+          class="${
+            OW_BUSINESS.selectedMethod
+            === 'card'
+            ? 'selected'
+            : ''
+          }"
+
+          data-act="owMethod"
+
+          data-id="card"
+
+        >
+
+          💳 Card
+
+        </button>
+
+      </div>
+
+      <div class="ow-business-notice">
+
+        Create your payment request first.
+
+        Contact OWINO GLOBAL for the
+        applicable payment instructions.
+
+        Never share your M-Pesa PIN,
+        password or private credentials.
+
+      </div>
+
+      <button
+
+        class="ow-business-primary
+        ow-business-gold"
+
+        id="owSubmitPayment"
+
+      >
+
+        Create payment request
+
+      </button>
+
+      <p class="ow-business-muted">
+
+        A payment request is not automatic
+        proof of payment. Your business
+        becomes active after verified approval.
+
+      </p>
+
+    </div>
+
+    `;
+
+
+  document.getElementById(
+    'owSubmitPayment'
+  ).onclick = owCreateBusinessPayment;
+
+}
+
+
+function owSelectPaymentMethod(method){
+
+  OW_BUSINESS.selectedMethod = method;
+
+  owRenderPaymentMethods();
+
+}
+
+
+/* =========================================
+   CREATE PENDING PAYMENT REQUEST
+   ========================================= */
+
+async function owCreateBusinessPayment(){
+
+  const currentUser =
+    await owBusinessUser();
+
+  if(!currentUser)return;
+
+  const button =
+    document.getElementById(
+      'owSubmitPayment'
+    );
+
+  if(!OW_BUSINESS.selectedCategory ||
+     !OW_BUSINESS.selectedPlan){
+
+    owBusinessMessage(
+
+      'Choose a business and plan first.',
+
+      true
+
+    );
+
+    return;
+
+  }
+
+  if(button){
+
+    button.disabled = true;
+
+    button.textContent =
+      'Creating request...';
+
+  }
+
+  try{
+
+    const result = await owBusinessDB().rpc(
+
+      'og_create_subscription_payment',
+
+      {
+
+        p_category_code:
+
+          OW_BUSINESS.selectedCategory,
+
+        p_plan_code:
+
+          OW_BUSINESS.selectedPlan,
+
+        p_method:
+
+          OW_BUSINESS.selectedMethod
+
+      }
+
+    );
+
+    if(result.error){
+
+      throw result.error;
+
+    }
+
+    const payment =
+      Array.isArray(result.data)
+
+      ? result.data[0]
+
+      : result.data;
+
+
+    const paymentID =
+      payment?.id || 'Created';
+
+    const plan = OW_BUSINESS.plans.find(
+
+      item =>
+        item.code ===
+        OW_BUSINESS.selectedPlan
+
+    );
+
+    const area =
+      document.getElementById(
+        'owBusinessPaymentArea'
+      );
+
+    area.innerHTML =
+
+      `
+
+      <div class="ow-business-success">
+
+        <h3>
+
+          ✓ Payment request created
+
+        </h3>
+
+        <p>
+
+          Reference ID:
+
+          <strong>
+
+            ${owBusinessEscape(paymentID)}
+
+          </strong>
+
+        </p>
+
+        <p>
+
+          Business:
+
+          ${
+            owBusinessEscape(
+              OW_BUSINESS.selectedCategory
+            )
+          }
+
+        </p>
+
+        <p>
+
+          Package:
+
+          ${
+            owBusinessEscape(
+              plan?.name || ''
+            )
+          }
+
+        </p>
+
+        <p>
+
+          Amount:
+
+          ${
+            plan
+            ? owBusinessMoney(plan)
+            : ''
+          }
+
+        </p>
+
+        <p>
+
+          Method:
+
+          ${
+            owBusinessEscape(
+              OW_BUSINESS.selectedMethod
+                .toUpperCase()
+            )
+          }
+
+        </p>
+
+        <p>
+
+          Status:
+
+          <strong>Pending verification</strong>
+
+        </p>
+
+        <a
+
+          href="https://wa.me/254745666104"
+
+          target="_blank"
+
+          rel="noopener"
+
+          style="
+            display:block;
+            background:#16834d;
+            color:white;
+            padding:15px;
+            border-radius:10px;
+            text-align:center;
+            text-decoration:none;
+            font-weight:800;
+          "
+
+        >
+
+          Contact payment support
+
+        </a>
+
+        <button
+
+          class="ow-business-primary"
+
+          data-act="owBusinessPayments"
+
+        >
+
+          View my payment requests
+
+        </button>
+
+      </div>
+
+      `;
+
+    owBusinessMessage(
+
+      'Payment request created successfully.'
+
+    );
+
+  }catch(error){
+
+    owBusinessMessage(
+
+      error.message,
+
+      true
+
+    );
+
+    if(button){
+
+      button.disabled = false;
+
+      button.textContent =
+        'Create payment request';
+
+    }
+
+  }
+
+}
+
+
+/* =========================================
+   CHECK ACTIVE BUSINESS SUBSCRIPTION
+   ========================================= */
+
+async function owHasBusinessSubscription(code){
+
+  const result = await owBusinessDB().rpc(
+
+    'og_has_business_subscription',
+
+    {
+
+      p_category_code:code
+
+    }
+
+  );
+
+  if(result.error){
+
+    throw result.error;
+
+  }
+
+  return result.data === true;
+
+}
+
+
+/* =========================================
+   SUBSCRIPTION CATEGORY FOR LISTINGS
+   ========================================= */
+
+async function owPublishBusiness(categoryCode=''){
+
+  const currentUser =
+    await owBusinessUser();
+
+  if(!currentUser)return;
+
+  try{
+
+    if(!OW_BUSINESS.categories.length){
+
+      await owLoadBusinessCategories();
+
+    }
+
+    if(!OW_BUSINESS.categories.length){
+
+      throw new Error(
+
+        'No active business categories.'
+
+      );
+
+    }
+
+    let selectedCode = categoryCode;
+
+    if(!selectedCode){
+
+      show(
+
+        'Choose your publishing category',
+
+        `
+
+        <div class="ow-business-wrap">
+
+          <div class="ow-business-warning">
+
+            You must have an active
+            subscription for the selected
+            business before publishing.
+
+          </div>
+
+          <div class="ow-business-options">
+
+            ${OW_BUSINESS.categories.map(c=>`
+
+              <button
+
+                class="ow-business-option"
+
+                data-act="owPublish"
+
+                data-id="${
+                  owBusinessEscape(c.code)
+                }"
+
+              >
+
+                <span>
+
+                  ${
+                    owBusinessEscape(
+                      c.icon || '🏪'
+                    )
+                  }
+
+                </span>
+
+                ${
+                  owBusinessEscape(c.name)
+                }
+
+              </button>
+
+            `).join('')}
+
+          </div>
+
+          <button
+
+            class="secondary"
+
+            data-act="owApplications"
+
+          >
+
+            Get a business subscription
+
+          </button>
+
+        </div>
+
+        `,
+
+        true
+
+      );
+
+      return;
+
+    }
+
+    const active =
+      await owHasBusinessSubscription(
+        selectedCode
+      );
+
+    if(!active){
+
+      OW_BUSINESS.selectedCategory =
+        selectedCode;
+
+      show(
+
+        'Business subscription required',
+
+        `
+
+        <div class="ow-business-warning">
+
+          <h3>🔒 Publishing locked</h3>
+
+          You need an active subscription
+          before submitting this business
+          or listing.
+
+        </div>
+
+        <div class="ow-business-actions">
+
+          <button
+
+            class="ow-business-primary
+            ow-business-gold"
+
+            data-act="owStartCategory"
+
+            data-id="${
+              owBusinessEscape(selectedCode)
+            }"
+
+          >
+
+            Subscribe now
+
+          </button>
+
+          <button
+
+            class="secondary"
+
+            data-act="owSubscriptions"
+
+          >
+
+            Check my subscriptions
+
+          </button>
+
+        </div>
+
+        `
+
+      );
+
+      return;
+
+    }
+
+    owShowPaidListingForm(selectedCode);
+
+  }catch(error){
+
+    owBusinessMessage(
+
+      error.message,
+
+      true
+
+    );
+
+  }
+
+}
+
+
+/* =========================================
+   START SUBSCRIPTION FOR ONE CATEGORY
+   ========================================= */
+
+async function owStartCategory(code){
+
+  await owBusinessApplications();
+
+  const search =
+    document.getElementById(
+      'owBusinessSearch'
+    );
+
+  if(search){
+
+    search.value = code;
+
+  }
+
+  await owSelectBusinessCategory(code);
+
+}
+
+
+/* =========================================
+   EXISTING LISTING FORM — PAID VERSION
+   ========================================= */
+
+function owShowPaidListingForm(code){
+
+  const category =
+    OW_BUSINESS.categories.find(
+
+      item => item.code === code
+
+    );
+
+  show(
+
+    'Publish your business listing',
+
+    `
+
+    <div class="ow-business-success">
+
+      ✓ Active subscription verified
+
+      <br>
+
+      Business:
+
+      <strong>
+
+        ${
+          owBusinessEscape(
+            category?.name || code
+          )
+        }
+
+      </strong>
+
+    </div>
+
+    <form id="owPaidListingForm">
+
+      ${listingFields()}
+
+      <input
+
+        type="hidden"
+
+        name="subscription_category"
+
+        value="${
+          owBusinessEscape(code)
+        }"
+
+      >
+
+      <button
+
+        type="submit"
+
+        class="ow-business-primary
+        ow-business-gold"
+
+      >
+
+        Publish listing
+
+      </button>
+
+    </form>
+
+    `,
+
+    true
+
+  );
+
+
+  const form =
+    document.getElementById(
+      'owPaidListingForm'
+    );
+
+  form.addEventListener(
+
+    'submit',
+
+    async function(event){
+
+      event.preventDefault();
+
+      const button =
+        form.querySelector(
+          '[type="submit"]'
+        );
+
+      button.disabled = true;
+
+      button.textContent =
+        'Publishing...';
+
+      try{
+
+        const active =
+          await owHasBusinessSubscription(
+            code
+          );
+
+        if(!active){
+
+          throw new Error(
+
+            'Subscription is inactive or expired.'
+
+          );
+
+        }
+
+        const values =
+          await listingValues(form);
+
+        values.owner_id =
+          currentUser.id;
+
+        values.subscription_category =
+          code;
+
+        const result =
+          await owBusinessDB()
+
+          .from('og_listings')
+
+          .insert(values);
+
+        if(result.error){
+
+          throw result.error;
+
+        }
+
+        owBusinessMessage(
+
+          'Listing published successfully.'
+
+        );
+
+        if(typeof loadCatalog === 'function'){
+
+          await loadCatalog();
+
+        }
+
+        if(typeof sell === 'function'){
+
+          await sell();
+
+        }
+
+      }catch(error){
+
+        owBusinessMessage(
+
+          error.message,
+
+          true
+
+        );
+
+        button.disabled = false;
+
+        button.textContent =
+          'Publish listing';
+
+      }
+
+    }
+
+  );
+
+}
+
+
+/* =========================================
+   MY SUBSCRIPTIONS
+   ========================================= */
+
+async function owMyBusinessSubscriptions(){
+
+  const currentUser =
+    await owBusinessUser();
+
+  if(!currentUser)return;
+
+  show(
+
+    'My business subscriptions',
+
+    `<div id="owMySubscriptions">
+
+      Loading subscriptions...
+
+    </div>`,
+
+    true
+
+  );
+
+  try{
+
+    const result =
+      await owBusinessDB()
+
+      .from('og_business_subscriptions')
+
+      .select('*')
+
+      .eq('user_id',currentUser.id)
+
+      .order('created_at',{
+
+        ascending:false
+
+      });
+
+    if(result.error){
+
+      throw result.error;
+
+    }
+
+    const rows = result.data || [];
+
+    const area =
+      document.getElementById(
+        'owMySubscriptions'
+      );
+
+    area.innerHTML =
+
+      `
+
+      <div class="ow-business-wrap">
+
+        ${
+          rows.length
+
+          ? rows.map(item=>{
+
+            const expiry = item.expires_at
+
+              ? new Date(item.expires_at)
+
+              : null;
+
+            const expired = expiry &&
+
+              expiry.getTime() <= Date.now();
+
+            const active =
+
+              item.status === 'active'
+
+              && !expired;
+
+            return `
+
+              <div class="ow-business-box">
+
+                <h3>
+
+                  🏪
+
+                  ${
+                    owBusinessEscape(
+                      item.category_code
+                      || item.category
+                      || 'Business'
+                    )
+                  }
+
+                </h3>
+
+                <p>
+
+                  Status:
+
+                  <strong>
+
+                    ${
+                      active
+                      ? 'Active'
+                      : owBusinessEscape(
+                          expired
+                          ? 'Expired'
+                          : item.status
+                        )
+                    }
+
+                  </strong>
+
+                </p>
+
+                ${
+                  expiry
+
+                  ? `<p>
+
+                    Expires:
+
+                    ${
+                      expiry.toLocaleDateString()
+                    }
+
+                  </p>`
+
+                  : ''
+                }
+
+                ${
+                  active
+
+                  ? `<button
+
+                    class="ow-business-primary"
+
+                    data-act="owPublish"
+
+                    data-id="${
+                      owBusinessEscape(
+                        item.category_code
+                        || item.category
+                      )
+                    }"
+
+                  >
+
+                    Publish listing
+
+                  </button>`
+
+                  : ''
+                }
+
+              </div>
+
+            `;
+
+          }).join('')
+
+          : `
+
+          <div class="ow-business-warning">
+
+            You do not have any business
+            subscriptions yet.
+
+          </div>
+
+          `
+
+        }
+
+        <button
+
+          class="ow-business-primary
+          ow-business-gold"
+
+          data-act="owApplications"
+
+        >
+
+          Apply for a business
+
+        </button>
+
+      </div>
+
+      `;
+
+  }catch(error){
+
+    document.getElementById(
+      'owMySubscriptions'
+    ).innerHTML =
+
+      `<div class="ow-business-warning">
+
+        ${owBusinessEscape(error.message)}
+
+      </div>`;
+
+  }
+
+}
+
+
+/* =========================================
+   MY PAYMENT REQUESTS
+   ========================================= */
+
+async function owMyBusinessPayments(){
+
+  const currentUser =
+    await owBusinessUser();
+
+  if(!currentUser)return;
+
+  show(
+
+    'My business payments',
+
+    `<div id="owMyPayments">
+
+      Loading payment requests...
+
+    </div>`,
+
+    true
+
+  );
+
+  try{
+
+    const result =
+      await owBusinessDB()
+
+      .from('og_subscription_payments')
+
+      .select('*')
+
+      .eq('user_id',currentUser.id)
+
+      .order('created_at',{
+
+        ascending:false
+
+      });
+
+    if(result.error){
+
+      throw result.error;
+
+    }
+
+    const rows = result.data || [];
+
+    document.getElementById(
+      'owMyPayments'
+    ).innerHTML =
+
+      `
+
+      <div class="ow-business-wrap">
+
+        ${
+          rows.length
+
+          ? rows.map(payment=>`
+
+            <div class="ow-business-box">
+
+              <h3>
+
+                ${
+                  owBusinessEscape(
+                    payment.category_code
+                    || payment.category
+                    || 'Business payment'
+                  )
+                }
+
+              </h3>
+
+              <p>
+
+                Reference:
+
+                ${
+                  owBusinessEscape(
+                    payment.id
+                  )
+                }
+
+              </p>
+
+              <p>
+
+                Method:
+
+                ${
+                  owBusinessEscape(
+                    payment.method
+                    || 'Not specified'
+                  )
+                }
+
+              </p>
+
+              <p>
+
+                Status:
+
+                <strong>
+
+                  ${
+                    owBusinessEscape(
+                      payment.status
+                    )
+                  }
+
+                </strong>
+
+              </p>
+
+              <small>
+
+                ${
+                  new Date(
+                    payment.created_at
+                  ).toLocaleString()
+                }
+
+              </small>
+
+            </div>
+
+          `).join('')
+
+          : `
+
+          <div class="ow-business-warning">
+
+            No payment requests yet.
+
+          </div>
+
+          `
+
+        }
+
+        <button
+
+          class="ow-business-primary
+          ow-business-gold"
+
+          data-act="owApplications"
+
+        >
+
+          Start a business application
+
+        </button>
+
+      </div>
+
+      `;
+
+  }catch(error){
+
+    document.getElementById(
+      'owMyPayments'
+    ).innerHTML =
+
+      `<div class="ow-business-warning">
+
+        ${owBusinessEscape(error.message)}
+
+      </div>`;
+
+  }
+
+}
+
+
+/* =========================================
+   CONNECT EXISTING WEBSITE BUTTONS
+   ========================================= */
+
+actions.owApplications =
+
+  ()=>owBusinessApplications();
+
+
+actions.owCategory =
+
+  id=>owSelectBusinessCategory(id);
+
+
+actions.owPlan =
+
+  id=>owSelectBusinessPlan(id);
+
+
+actions.owMethod =
+
+  id=>owSelectPaymentMethod(id);
+
+
+actions.owPublish =
+
+  id=>owPublishBusiness(id || '');
+
+
+actions.owStartCategory =
+
+  id=>owStartCategory(id);
+
+
+actions.owSubscriptions =
+
+  ()=>owMyBusinessSubscriptions();
+
+
+actions.owBusinessPayments =
+
+  ()=>owMyBusinessPayments();
+
+
+/* Replace old free publishing entry */
+
+actions.addListing =
+
+  ()=>owPublishBusiness();
+
+
+/* Replace existing paid-plan entry */
+
+actions.subscribe =
+
+  ()=>owBusinessApplications();
+
+
+/* Seller navigation opens business home */
+
+actions.sell =
+
+  ()=>owOpenBusiness();
+
+
+/* =========================================
+   NEW HOMEPAGE SUBSCRIPTION CARDS
+   ========================================= */
+
+async function owRenderPublicPlans(){
+
+  const container =
+    document.getElementById(
+      'planCards'
+    );
+
+  if(!container)return;
+
+  container.innerHTML =
+
+    `<div class="ow-business-empty">
+
+      Loading business packages...
+
+    </div>`;
+
+  try{
+
+    await owLoadBusinessPlans();
+
+    container.innerHTML =
+
+      OW_BUSINESS.plans.map(plan=>`
+
+        <article
+
+          class="plan
+          ${
+            plan.code === 'standard'
+            ? 'featured'
+            : ''
+          }"
+
+        >
+
+          <h3>
+
+            ${owBusinessEscape(plan.name)}
+
+          </h3>
+
+          <div class="amount">
+
+            ${owBusinessMoney(plan)}
+
+          </div>
+
+          <small>
+
+            ${Number(plan.duration_days)}
+
+            days
+
+          </small>
+
+          <ul>
+
+            <li>
+
+              ${
+                plan.max_listings === null
+                ? 'Unlimited listings'
+                : Number(plan.max_listings)
+                  + ' listings'
+              }
+
+            </li>
+
+            <li>
+
+              Business subscription
+
+            </li>
+
+            <li>
+
+              Marketplace publishing
+
+            </li>
+
+            <li>
+
+              Business management tools
+
+            </li>
+
+          </ul>
+
+          <button
+
+            class="${
+              plan.code === 'standard'
+              ? 'gold'
+              : ''
+            }"
+
+            data-act="owApplications"
+
+          >
+
+            Choose ${owBusinessEscape(plan.name)}
+
+          </button>
+
+        </article>
+
+      `).join('');
+
+  }catch(error){
+
+    container.innerHTML =
+
+      `<div class="ow-business-warning">
+
+        Subscription plans unavailable.
+
+        ${owBusinessEscape(error.message)}
+
+      </div>`;
+
+  }
+
+}
+
+
+/* =========================================
+   REMOVE OLD FREE-SELLING CLAIMS
+   ========================================= */
+
+function owUpdateBusinessText(){
+
+  const replacements = [
+
+    [
+
+      'Start selling free',
+
+      'Start your business'
+
+    ],
+
+    [
+
+      'Customers shop free',
+
+      'Customers shop free'
+
+    ],
+
+    [
+
+      'Publish up to five new listings per month on Starter. Upgrade only when you need more.',
+
+      'Choose a business category and subscription before publishing.'
+
+    ],
+
+    [
+
+      'Start selling without payment',
+
+      'Active subscription required for publishing'
+
+    ],
+
+    [
+
+      'No listings yet. Your Starter plan is already active.',
+
+      'No listings yet. An active business subscription is required before publishing.'
+
+    ]
+
+  ];
+
+
+  const walker =
+    document.createTreeWalker(
+
+      document.body,
+
+      NodeFilter.SHOW_TEXT
+
+    );
+
+  const nodes = [];
+
+  while(walker.nextNode()){
+
+    nodes.push(walker.currentNode);
+
+  }
+
+  nodes.forEach(node=>{
+
+    const parent =
+      node.parentElement;
+
+    if(!parent)return;
+
+    if(['SCRIPT','STYLE'].includes(
+      parent.tagName
+    ))return;
+
+    let value = node.nodeValue;
+
+    replacements.forEach(pair=>{
+
+      value = value.split(pair[0])
+        .join(pair[1]);
+
+    });
+
+    node.nodeValue = value;
+
+  });
+
+}
+
+
+/* =========================================
+   INSTALL AFTER EXISTING WEBSITE LOADS
+   ========================================= */
+
+setTimeout(()=>{
+
+  owUpdateBusinessText();
+
+  owRenderPublicPlans();
+
+},1200);
+
+
+/* Re-render new plans after older page code */
+
+setTimeout(()=>{
+
+  owUpdateBusinessText();
+
+  owRenderPublicPlans();
+
+},3500);
+
+</script>
+
+<!-- END OWINO PAID BUSINESS SYSTEM V3 -->
