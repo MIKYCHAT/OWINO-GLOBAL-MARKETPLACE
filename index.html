@@ -5195,7 +5195,55 @@ document.addEventListener(
 
 </script>
 
-</body><!-- OWINO GLOBAL: CONNECT SUBSCRIPTION PAYMENT METHODS -->
+</body><script>
+/* OWINO GLOBAL - BUSINESS CATEGORY FIX */
+
+(async function fixBusinessCategories(){
+
+  try {
+
+    if (!window.state) {
+      console.error("OWINO GLOBAL state not found");
+      return;
+    }
+
+    if (!window.requireDB) {
+      console.error("Supabase connection not found");
+      return;
+    }
+
+    const db = await window.requireDB();
+
+    const { data, error } = await db
+      .from("og_business_categories")
+      .select("id,code,name,description,icon")
+      .eq("active", true)
+      .order("sort_order", { ascending: true });
+
+    if (error) throw error;
+
+    if (!data || !data.length) {
+      throw new Error("No active business categories found.");
+    }
+
+    window.state.categories = data;
+
+    console.log(
+      "OWINO GLOBAL: Categories loaded:",
+      data.length
+    );
+
+  } catch (error) {
+
+    console.error(
+      "OWINO GLOBAL category error:",
+      error
+    );
+
+  }
+
+})();
+</script><!-- OWINO GLOBAL: CONNECT SUBSCRIPTION PAYMENT METHODS -->
 <script>
 (function(){
 
