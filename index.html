@@ -1310,7 +1310,209 @@ body.og-panel-open{overflow:hidden;overscroll-behavior:none}
 })();
 </script>
 
-<!-- END OWINO GLOBAL LOGIN FIX --><body><!-- ================================================= -->
+<!-- END OWINO GLOBAL LOGIN FIX --><body><!-- OWINO GLOBAL: REMOVE BUSINESS CATEGORY BRIEFCASE ICONS -->
+<style id="owino-remove-briefcase-style">
+
+/* Hide empty icon spaces after removal */
+.owino-removed-briefcase {
+    display: none !important;
+}
+
+/* Preserve category text alignment */
+.owino-clean-category {
+    overflow: hidden !important;
+    position: relative !important;
+}
+
+.owino-clean-category > * {
+    max-width: 100%;
+}
+
+</style>
+
+<script id="owino-remove-briefcase-script">
+(function () {
+    "use strict";
+
+    const ICON_WORDS = [
+        "briefcase",
+        "briefcase-outline",
+        "briefcase_business",
+        "work",
+        "work_outline",
+        "business_center"
+    ];
+
+    function cleanBusinessCategoryIcons() {
+
+        const headings = Array.from(
+            document.querySelectorAll("h1,h2,h3,h4,h5,h6,div,span")
+        ).filter(function (element) {
+            return (
+                element.children.length === 0 &&
+                element.textContent.trim()
+                    .toLowerCase()
+                    .includes("select business category")
+            );
+        });
+
+        headings.forEach(function (heading) {
+
+            let categoryContainer =
+                heading.closest('[role="dialog"]') ||
+                heading.closest("dialog") ||
+                heading.parentElement?.parentElement?.parentElement;
+
+            if (!categoryContainer) return;
+
+            const walker = document.createTreeWalker(
+                categoryContainer,
+                NodeFilter.SHOW_TEXT
+            );
+
+            const textNodes = [];
+
+            while (walker.nextNode()) {
+                textNodes.push(walker.currentNode);
+            }
+
+            textNodes.forEach(function (node) {
+
+                const word = node.nodeValue.trim().toLowerCase();
+
+                if (!ICON_WORDS.includes(word)) return;
+
+                const parent = node.parentElement;
+
+                if (!parent) return;
+
+                if (
+                    parent.children.length === 0 &&
+                    parent.textContent.trim().toLowerCase() === word
+                ) {
+                    parent.classList.add(
+                        "owino-removed-briefcase"
+                    );
+
+                    parent.style.setProperty(
+                        "display",
+                        "none",
+                        "important"
+                    );
+
+                    parent.style.setProperty(
+                        "width",
+                        "0",
+                        "important"
+                    );
+
+                    parent.style.setProperty(
+                        "min-width",
+                        "0",
+                        "important"
+                    );
+
+                    parent.style.setProperty(
+                        "padding",
+                        "0",
+                        "important"
+                    );
+
+                    parent.style.setProperty(
+                        "margin",
+                        "0",
+                        "important"
+                    );
+
+                } else {
+                    node.nodeValue = "";
+                }
+            });
+
+            /* Prevent icon overflow */
+            categoryContainer
+                .querySelectorAll("button,[role='button'],li")
+                .forEach(function (item) {
+
+                    if (
+                        item.textContent.trim().length > 0
+                    ) {
+                        item.classList.add(
+                            "owino-clean-category"
+                        );
+                    }
+
+                });
+        });
+    }
+
+    let scheduled = false;
+
+    function scheduleCleaning() {
+
+        if (scheduled) return;
+
+        scheduled = true;
+
+        requestAnimationFrame(function () {
+            scheduled = false;
+            cleanBusinessCategoryIcons();
+        });
+    }
+
+    function startOwinoIconFix() {
+
+        scheduleCleaning();
+
+        const observer = new MutationObserver(
+            scheduleCleaning
+        );
+
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true,
+            characterData: true
+        });
+
+        window.addEventListener(
+            "load",
+            scheduleCleaning
+        );
+
+        window.addEventListener(
+            "click",
+            scheduleCleaning,
+            true
+        );
+
+        window.addEventListener(
+            "input",
+            scheduleCleaning,
+            true
+        );
+
+        window.OWINO_REMOVE_BRIEFCASE = {
+            refresh: scheduleCleaning,
+            stop: function () {
+                observer.disconnect();
+            }
+        };
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener(
+            "DOMContentLoaded",
+            startOwinoIconFix,
+            { once: true }
+        );
+    } else {
+        startOwinoIconFix();
+    }
+
+})();
+</script>
+
+<!-- END OWINO GLOBAL BRIEFCASE FIX --><!-- ================================================= -->
 <!-- OWINO GLOBAL COMPLETE BUSINESS CATEGORY REPAIR -->
 <!-- PASTE DIRECTLY ABOVE THE CLOSING BODY TAG -->
 <!-- ================================================= -->
