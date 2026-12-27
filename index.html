@@ -1083,7 +1083,234 @@ body.og-panel-open{overflow:hidden;overscroll-behavior:none}
 
 </head>
 
-<body><!-- ================================================= -->
+<!-- ======================================= -->
+<!-- OWINO GLOBAL MASTER LOGIN SESSION FIX -->
+<!-- ======================================= -->
+
+<script id="owino-master-login-fix">
+(function(){
+
+    "use strict";
+
+    function getOwinoDB(){
+
+        try{
+
+            if(
+                typeof db !== "undefined" &&
+                db &&
+                db.auth
+            ){
+                return db;
+            }
+
+        }catch(error){}
+
+        return null;
+    }
+
+    async function waitForOwinoDB(){
+
+        for(let i=0;i<50;i++){
+
+            const client = getOwinoDB();
+
+            if(client){
+                return client;
+            }
+
+            await new Promise(resolve =>
+                setTimeout(resolve,100)
+            );
+        }
+
+        throw new Error(
+            "OWINO GLOBAL Supabase connection unavailable."
+        );
+    }
+
+    function syncOwinoUser(user){
+
+        try{
+
+            if(typeof state !== "undefined"){
+                state.user = user;
+            }
+
+        }catch(error){
+
+            console.warn(
+                "OWINO GLOBAL state synchronization:",
+                error
+            );
+        }
+
+        window.owinoCurrentUser = user;
+
+        document.documentElement.dataset.owinoAuth =
+            user ? "authenticated" : "guest";
+
+        return user;
+    }
+
+    async function getOwinoSession(){
+
+        const client = await waitForOwinoDB();
+
+        const result =
+            await client.auth.getSession();
+
+        if(result.error){
+            throw result.error;
+        }
+
+        return syncOwinoUser(
+            result.data?.session?.user || null
+        );
+    }
+
+    window.owinoRefreshLogin =
+        getOwinoSession;
+
+    window.owinoIsLoggedIn =
+        async function(){
+
+            const user =
+                await getOwinoSession();
+
+            return Boolean(user);
+        };
+
+    async function initializeOwinoLogin(){
+
+        try{
+
+            const client =
+                await waitForOwinoDB();
+
+            await getOwinoSession();
+
+            client.auth.onAuthStateChange(
+                function(event,session){
+
+                    if(
+                        event === "INITIAL_SESSION" ||
+                        event === "SIGNED_IN" ||
+                        event === "TOKEN_REFRESHED" ||
+                        event === "USER_UPDATED"
+                    ){
+
+                        syncOwinoUser(
+                            session?.user || null
+                        );
+                    }
+
+                    if(event === "SIGNED_OUT"){
+
+                        syncOwinoUser(null);
+                    }
+                }
+            );
+
+            console.log(
+                "OWINO GLOBAL: Login session fix active."
+            );
+
+        }catch(error){
+
+            console.error(
+                "OWINO GLOBAL login error:",
+                error
+            );
+        }
+    }
+
+    /*
+     * Synchronize the actual user before
+     * loading seller subscriptions.
+     */
+
+    if(
+        typeof loadSubscriptionData === "function"
+    ){
+
+        const original =
+            loadSubscriptionData;
+
+        loadSubscriptionData =
+            async function(...args){
+
+                const user =
+                    await getOwinoSession();
+
+                if(!user){
+
+                    throw new Error(
+                        "Please sign in to manage subscriptions."
+                    );
+                }
+
+                return original.apply(
+                    this,args
+                );
+            };
+    }
+
+    /*
+     * Ensure category selection does not
+     * activate the unrelated login redirect.
+     */
+
+    document.addEventListener(
+        "click",
+        function(event){
+
+            const button =
+                event.target.closest?.(
+                    "button[data-og-unified-category]"
+                );
+
+            if(!button) return;
+
+            event.preventDefault();
+            event.stopImmediatePropagation();
+
+            const categoryCode =
+                button.dataset.ogUnifiedCategory;
+
+            if(
+                typeof showCategoryPlans === "function"
+            ){
+
+                showCategoryPlans(categoryCode);
+
+            }else{
+
+                console.error(
+                    "OWINO GLOBAL category function unavailable."
+                );
+            }
+        },
+        true
+    );
+
+    if(document.readyState === "loading"){
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            initializeOwinoLogin,
+            {once:true}
+        );
+
+    }else{
+
+        initializeOwinoLogin();
+    }
+
+})();
+</script>
+
+<!-- END OWINO GLOBAL LOGIN FIX --><body><!-- ================================================= -->
 <!-- OWINO GLOBAL COMPLETE BUSINESS CATEGORY REPAIR -->
 <!-- PASTE DIRECTLY ABOVE THE CLOSING BODY TAG -->
 <!-- ================================================= -->
