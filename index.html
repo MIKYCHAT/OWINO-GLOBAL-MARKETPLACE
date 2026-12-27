@@ -13653,4 +13653,443 @@ if(document.readyState === "complete"){
 </script>
 
 <!-- END OWINO GLOBAL PREMIUM BODY UPGRADE -->
-</html>
+<!-- ========================================= -->
+<!-- OWINO GLOBAL - PERMANENT REGISTRATION FIX -->
+<!-- LOGIN LOOP AND RETURN HOME FIX             -->
+<!-- ========================================= -->
+
+<script>
+(function(){
+
+  let registrationBusy = false;
+
+  // =========================================
+  // 1. RESTORE REAL SUPABASE SESSION
+  // =========================================
+
+  async function restoreOwinoUser(){
+
+    try{
+
+      if(!db || !db.auth){
+        return null;
+      }
+
+      const result = await db.auth.getSession();
+
+      if(result.error){
+        throw result.error;
+      }
+
+      const session = result.data?.session;
+
+      if(session?.user?.id){
+
+        state.user = session.user;
+
+        return session.user;
+      }
+
+      state.user = null;
+
+      return null;
+
+    }catch(error){
+
+      console.warn(
+        'OWINO session:',
+        error.message
+      );
+
+      return null;
+    }
+  }
+
+  // =========================================
+  // 2. OPEN REGISTRATION WITHOUT RETURNING HOME
+  // =========================================
+
+  const originalRegisterBusiness = registerBusiness;
+
+  registerBusiness = async function(){
+
+    const token = panelEpoch;
+
+    show(
+      'Register your business',
+      `
+      <div class="form">
+
+        <h3>OWINO GLOBAL</h3>
+
+        <p>
+          Preparing your business
+          registration form...
+        </p>
+
+        <div class="loading">
+          Loading business categories...
+        </div>
+
+      </div>
+      `,
+      token
+    );
+
+    await originalRegisterBusiness();
+
+    if(
+      token === panelEpoch &&
+      !document.querySelector(
+        '#businessSubmitButton'
+      )
+    ){
+
+      show(
+        'Register your business',
+        `
+        <p>
+          Business categories could not load.
+        </p>
+
+        <button
+          type="button"
+          class="primary"
+          onclick="registerBusiness()">
+
+          Try again
+
+        </button>
+        `,
+        token
+      );
+    }
+  };
+
+  // =========================================
+  // 3. FIX CATEGORY SELECTION
+  // NEVER REDIRECT TO LOGIN
+  // =========================================
+
+  const originalSubscriptionCheck =
+    checkBusinessSubscription;
+
+  checkBusinessSubscription =
+    async function(){
+
+      const select = document.querySelector(
+        '[name="subscription_category"]'
+      );
+
+      if(!select) return;
+
+      const user = await restoreOwinoUser();
+
+      const status = document.getElementById(
+        'businessSubscriptionStatus'
+      );
+
+      const button = document.getElementById(
+        'businessSubmitButton'
+      );
+
+      if(!user){
+
+        if(status){
+
+          status.textContent =
+            'Your session has expired. Please sign in again.';
+        }
+
+        if(button){
+          button.disabled = true;
+        }
+
+        return;
+      }
+
+      try{
+
+        await originalSubscriptionCheck();
+
+      }catch(error){
+
+        if(status){
+
+          status.textContent =
+            error.message ||
+            'Unable to check subscription.';
+        }
+
+        if(button){
+          button.disabled = true;
+        }
+      }
+    };
+
+  // =========================================
+  // 4. FIX SUCCESSFUL LOGIN CONTINUATION
+  // =========================================
+
+  const originalSubmitAuth = submitAuth;
+
+  submitAuth = async function(event, mode){
+
+    const pending =
+      state.pendingAction;
+
+    if(
+      pending !== 'registerBusiness' &&
+      pending !== 'business'
+    ){
+
+      return originalSubmitAuth(
+        event,
+        mode
+      );
+    }
+
+    event.preventDefault();
+
+    const form = event.currentTarget;
+    const data = new FormData(form);
+
+    const button = form.querySelector(
+      '[type="submit"]'
+    );
+
+    if(button) button.disabled = true;
+
+    try{
+
+      if(!db){
+        throw new Error(
+          'Supabase connection unavailable.'
+        );
+      }
+
+      let result;
+
+      if(mode === 'signup'){
+
+        result = await db.auth.signUp({
+
+          email: String(
+            data.get('email')
+          ).trim(),
+
+          password: String(
+            data.get('password')
+          ),
+
+          options:{
+
+            data:{
+
+              full_name: String(
+                data.get('name')
+              ).trim()
+            }
+          }
+        });
+
+      }else{
+
+        result =
+          await db.auth.signInWithPassword({
+
+            email: String(
+              data.get('email')
+            ).trim(),
+
+            password: String(
+              data.get('password')
+            )
+          });
+      }
+
+      if(result.error){
+        throw result.error;
+      }
+
+      if(!result.data?.session){
+
+        notify(
+          'OWINO GLOBAL: Confirm your email first.'
+        );
+
+        return;
+      }
+
+      state.user =
+        result.data.session.user;
+
+      const action =
+        state.pendingAction;
+
+      state.pendingAction = null;
+      state.pendingPayload = null;
+
+      closeModal();
+
+      try{
+
+        updateAccountUI();
+
+      }catch(error){
+
+        console.warn(error);
+      }
+
+      notify(
+        'OWINO GLOBAL: Login successful.'
+      );
+
+      // Directly continue registration.
+      // Do not send the user home.
+      if(action === 'registerBusiness'){
+
+        await registerBusiness();
+
+      }else{
+
+        await showBusinessCentre();
+      }
+
+    }catch(error){
+
+      notify(
+        error.message ||
+        'OWINO GLOBAL: Login failed.'
+      );
+
+    }finally{
+
+      if(button) button.disabled = false;
+    }
+  };
+
+  // =========================================
+  // 5. FIX ALL REGISTRATION BUTTONS
+  // =========================================
+
+  const originalOpenAuth = openAuth;
+
+  openAuth = async function(
+    action = 'login',
+    payload = null
+  ){
+
+    // Category checking must remain
+    // inside the existing registration form.
+    if(action === 'checkBusinessSubscription'){
+
+      return checkBusinessSubscription();
+    }
+
+    if(action !== 'registerBusiness'){
+
+      return originalOpenAuth(
+        action,
+        payload
+      );
+    }
+
+    if(registrationBusy) return;
+
+    registrationBusy = true;
+
+    try{
+
+      const user = await restoreOwinoUser();
+
+      if(user){
+
+        state.user = user;
+
+        state.pendingAction = null;
+        state.pendingPayload = null;
+
+        panelEpoch++;
+
+        await registerBusiness();
+
+        return;
+      }
+
+      // Remember the registration request
+      // until the user completes login.
+      state.pendingAction =
+        'registerBusiness';
+
+      state.pendingPayload = payload;
+
+      panelEpoch++;
+
+      authScreen('login');
+
+      notify(
+        'OWINO GLOBAL: Sign in to continue business registration.'
+      );
+
+    }catch(error){
+
+      notify(
+        error.message ||
+        'OWINO GLOBAL: Unable to open registration.'
+      );
+
+    }finally{
+
+      registrationBusy = false;
+    }
+  };
+
+  // =========================================
+  // 6. RECOVER SESSION WHEN WEBSITE LOADS
+  // =========================================
+
+  async function initializeRegistrationFix(){
+
+    try{
+
+      const user =
+        await restoreOwinoUser();
+
+      if(user){
+
+        state.user = user;
+
+        updateAccountUI();
+      }
+
+    }catch(error){
+
+      console.warn(
+        'OWINO registration initialization:',
+        error
+      );
+    }
+  }
+
+  if(document.readyState === 'loading'){
+
+    document.addEventListener(
+      'DOMContentLoaded',
+      initializeRegistrationFix,
+      {once:true}
+    );
+
+  }else{
+
+    initializeRegistrationFix();
+  }
+
+  console.log(
+    'OWINO GLOBAL: Registration login loop fix installed.'
+  );
+
+})();
+</script>
+
+<!-- END OWINO GLOBAL REGISTRATION FIX --></html>
