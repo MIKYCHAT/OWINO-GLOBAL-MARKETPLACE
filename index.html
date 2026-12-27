@@ -7207,5 +7207,1600 @@ if(document.readyState === "complete"){
 
 </script>
 
+<!-- END OWINO GLOBAL PREMIUM BODY UPGRADE --><!-- =========================================
+ OWINO GLOBAL MARKETPLACE
+ PREMIUM BODY DESIGN UPGRADE
+ ========================================= -->
+
+<style>
+
+/* =========================================
+   1. GLOBAL PREMIUM COLOURS
+========================================= */
+
+:root{
+  --og-black:#111111;
+  --og-black-soft:#1b1b1b;
+  --og-gold:#c9a45c;
+  --og-gold-dark:#967438;
+  --og-gold-light:#eadbb8;
+  --og-white:#ffffff;
+  --og-background:#f7f7f5;
+  --og-soft:#efefeb;
+  --og-text:#171717;
+  --og-muted:#737373;
+  --og-border:#e6e6e2;
+  --og-success:#23805a;
+  --og-danger:#b83a3a;
+  --og-radius:20px;
+  --og-shadow:0 14px 40px rgba(0,0,0,.08);
+}
+
+body{
+  background:var(--og-background);
+  color:var(--og-text);
+  font-family:Arial,Helvetica,sans-serif;
+}
+
+/* Existing general buttons */
+
+button,
+input,
+select,
+textarea{
+  font-family:inherit;
+}
+
+/* =========================================
+   2. PREMIUM GLOBAL COMPONENTS
+========================================= */
+
+.og-premium{
+  width:100%;
+  box-sizing:border-box;
+  color:var(--og-text);
+}
+
+.og-premium *,
+.og-premium *::before,
+.og-premium *::after{
+  box-sizing:border-box;
+}
+
+.og-container{
+  width:min(100% - 28px,1200px);
+  margin:auto;
+}
+
+.og-section{
+  padding:24px 0;
+}
+
+.og-section-title{
+  margin:0 0 8px;
+  font-size:clamp(24px,4vw,38px);
+  font-weight:900;
+  letter-spacing:-.8px;
+  color:var(--og-black);
+}
+
+.og-section-description{
+  color:var(--og-muted);
+  font-size:14px;
+  line-height:1.7;
+}
+
+.og-eyebrow{
+  color:var(--og-gold-dark);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:2px;
+  text-transform:uppercase;
+}
+
+.og-card{
+  background:var(--og-white);
+  border:1px solid var(--og-border);
+  border-radius:var(--og-radius);
+  padding:20px;
+  box-shadow:0 5px 18px rgba(0,0,0,.025);
+}
+
+.og-gold-button{
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  gap:8px;
+  border:0;
+  border-radius:14px;
+  background:var(--og-gold);
+  color:var(--og-black);
+  padding:14px 20px;
+  font-size:14px;
+  font-weight:800;
+  cursor:pointer;
+  transition:.2s ease;
+  text-decoration:none;
+}
+
+.og-gold-button:hover{
+  background:var(--og-gold-dark);
+  color:white;
+  transform:translateY(-2px);
+}
+
+.og-gold-button:active{
+  transform:scale(.98);
+}
+
+.og-outline-button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  background:white;
+  border:1px solid var(--og-border);
+  color:var(--og-black);
+  border-radius:14px;
+  padding:13px 18px;
+  font-weight:700;
+  cursor:pointer;
+}
+
+.og-outline-button:hover{
+  border-color:var(--og-gold);
+  color:var(--og-gold-dark);
+}
+
+.og-dark-button{
+  background:var(--og-black);
+  border:0;
+  border-radius:14px;
+  color:white;
+  padding:14px 20px;
+  font-weight:800;
+  cursor:pointer;
+}
+
+.og-dark-button:hover{
+  background:var(--og-black-soft);
+  color:var(--og-gold);
+}
+
+.og-full{
+  width:100%;
+}
+
+.og-premium button:focus-visible,
+.og-premium input:focus-visible{
+  outline:3px solid var(--og-gold);
+  outline-offset:2px;
+}
+
+/* =========================================
+   3. PREMIUM MARKETPLACE HERO
+========================================= */
+
+.og-hero{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  min-height:300px;
+  display:flex;
+  align-items:center;
+  padding:clamp(24px,5vw,60px);
+  background:var(--og-black);
+  color:white;
+  border-radius:28px;
+  margin:16px 0 22px;
+}
+
+.og-hero::after{
+  content:"O";
+  position:absolute;
+  z-index:-1;
+  right:-20px;
+  bottom:-110px;
+  color:rgba(201,164,92,.09);
+  font-size:clamp(280px,45vw,480px);
+  line-height:1;
+  font-weight:900;
+  pointer-events:none;
+}
+
+.og-hero-content{
+  max-width:650px;
+}
+
+.og-hero-label{
+  color:var(--og-gold);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:3px;
+  text-transform:uppercase;
+}
+
+.og-hero h1{
+  margin:14px 0;
+  color:white;
+  font-size:clamp(34px,7vw,65px);
+  line-height:1.03;
+  letter-spacing:-2px;
+  font-weight:900;
+}
+
+.og-hero p{
+  color:#c6c6c6;
+  line-height:1.7;
+  max-width:520px;
+}
+
+.og-hero-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:24px;
+}
+
+.og-hero .og-outline-button{
+  background:transparent;
+  color:white;
+  border-color:#555;
+}
+
+.og-hero .og-outline-button:hover{
+  border-color:var(--og-gold);
+  color:var(--og-gold);
+}
+
+/* =========================================
+   4. PREMIUM SEARCH
+========================================= */
+
+.og-search{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:white;
+  border:1px solid var(--og-border);
+  border-radius:17px;
+  padding:7px;
+  margin:16px 0;
+  box-shadow:0 4px 14px rgba(0,0,0,.03);
+}
+
+.og-search-icon{
+  width:23px;
+  height:23px;
+  color:var(--og-gold-dark);
+  margin-left:8px;
+  flex-shrink:0;
+}
+
+.og-search input{
+  flex:1;
+  width:100%;
+  min-width:0;
+  background:transparent;
+  border:0;
+  outline:none;
+  color:var(--og-black);
+  padding:12px 5px;
+}
+
+.og-search input:focus-visible{
+  outline:none;
+}
+
+.og-search button{
+  border:0;
+  border-radius:11px;
+  background:var(--og-black);
+  color:white;
+  padding:13px 19px;
+  font-weight:700;
+  cursor:pointer;
+}
+
+.og-search button:hover{
+  background:var(--og-gold);
+  color:var(--og-black);
+}
+
+/* =========================================
+   5. SUBSCRIPTION SECTION
+========================================= */
+
+.og-subscriptions{
+  padding:25px 0 35px;
+}
+
+.og-subscription-intro{
+  background:var(--og-black);
+  color:white;
+  border-radius:26px;
+  padding:clamp(24px,5vw,50px);
+  position:relative;
+  overflow:hidden;
+  margin-bottom:22px;
+}
+
+.og-subscription-intro::after{
+  content:"✦";
+  position:absolute;
+  right:20px;
+  bottom:-35px;
+  font-size:220px;
+  color:rgba(201,164,92,.08);
+  pointer-events:none;
+}
+
+.og-subscription-intro h2{
+  color:white;
+  font-size:clamp(28px,5vw,46px);
+  line-height:1.1;
+  letter-spacing:-1px;
+  margin:12px 0;
+  position:relative;
+}
+
+.og-subscription-intro p{
+  color:#c7c7c7;
+  line-height:1.7;
+  max-width:550px;
+  position:relative;
+}
+
+.og-subscription-grid{
+  display:grid;
+  grid-template-columns:
+    repeat(4,minmax(0,1fr));
+  gap:16px;
+  align-items:stretch;
+}
+
+.og-plan{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  background:white;
+  border:1px solid var(--og-border);
+  border-radius:22px;
+  padding:24px;
+  min-width:0;
+  transition:
+    transform .2s ease,
+    box-shadow .2s ease,
+    border-color .2s ease;
+}
+
+.og-plan:hover{
+  transform:translateY(-5px);
+  box-shadow:var(--og-shadow);
+  border-color:var(--og-gold);
+}
+
+.og-plan-icon{
+  width:50px;
+  height:50px;
+  display:grid;
+  place-items:center;
+  background:#f7f1e5;
+  color:var(--og-gold-dark);
+  border-radius:15px;
+  margin-bottom:17px;
+}
+
+.og-plan-icon svg{
+  width:25px;
+  height:25px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.7;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+.og-plan-name{
+  font-size:19px;
+  font-weight:900;
+  margin:0 0 8px;
+  color:var(--og-black);
+}
+
+.og-plan-price{
+  font-size:clamp(23px,3vw,32px);
+  font-weight:900;
+  color:var(--og-black);
+  letter-spacing:-1px;
+  margin:12px 0 4px;
+  overflow-wrap:anywhere;
+}
+
+.og-plan-duration{
+  font-size:13px;
+  color:var(--og-muted);
+}
+
+.og-plan-divider{
+  height:1px;
+  background:var(--og-border);
+  margin:20px 0;
+}
+
+.og-plan-features{
+  list-style:none;
+  margin:0 0 24px;
+  padding:0;
+  display:grid;
+  gap:13px;
+}
+
+.og-plan-features li{
+  display:flex;
+  align-items:flex-start;
+  gap:9px;
+  color:#555;
+  font-size:14px;
+  line-height:1.5;
+}
+
+.og-plan-features li::before{
+  content:"✓";
+  color:var(--og-gold-dark);
+  font-weight:900;
+}
+
+.og-plan .og-gold-button{
+  margin-top:auto;
+  width:100%;
+}
+
+.og-plan.popular{
+  border:2px solid var(--og-gold);
+  box-shadow:0 10px 30px rgba(201,164,92,.13);
+}
+
+.og-plan-badge{
+  display:inline-block;
+  width:max-content;
+  max-width:100%;
+  background:#f6efdf;
+  color:var(--og-gold-dark);
+  border-radius:20px;
+  padding:6px 10px;
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:.5px;
+  margin-bottom:12px;
+}
+
+.og-plan.enterprise{
+  background:var(--og-black);
+  border-color:var(--og-black);
+}
+
+.og-plan.enterprise .og-plan-name,
+.og-plan.enterprise .og-plan-price{
+  color:var(--og-gold);
+}
+
+.og-plan.enterprise .og-plan-duration,
+.og-plan.enterprise .og-plan-features li{
+  color:#d0d0d0;
+}
+
+.og-plan.enterprise .og-plan-divider{
+  background:#353535;
+}
+
+.og-plan.enterprise .og-plan-icon{
+  background:#28251e;
+  color:var(--og-gold);
+}
+
+.og-plan.enterprise .og-plan-features li::before{
+  color:var(--og-gold);
+}
+
+/* Loading and error */
+
+.og-plan-message{
+  grid-column:1/-1;
+  text-align:center;
+  background:white;
+  border:1px solid var(--og-border);
+  border-radius:20px;
+  padding:30px 20px;
+  color:var(--og-muted);
+  line-height:1.7;
+}
+
+.og-plan-message.error{
+  border-color:#e7c5c5;
+  color:var(--og-danger);
+}
+
+.og-plan-message button{
+  margin-top:12px;
+}
+
+/* =========================================
+   6. PREMIUM POPUP
+========================================= */
+
+.og-modal{
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+  background:rgba(0,0,0,.58);
+}
+
+.og-modal[hidden]{
+  display:none!important;
+}
+
+.og-modal-content{
+  width:min(100%,470px);
+  max-height:90vh;
+  overflow:auto;
+  background:white;
+  border-radius:25px;
+  padding:26px;
+  box-shadow:0 25px 80px rgba(0,0,0,.25);
+}
+
+.og-modal-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:18px;
+}
+
+.og-modal-header h3{
+  margin:0;
+  color:var(--og-black);
+  font-size:23px;
+}
+
+.og-modal-close{
+  width:42px;
+  height:42px;
+  display:grid;
+  place-items:center;
+  border:1px solid var(--og-border);
+  background:white;
+  border-radius:12px;
+  color:var(--og-black);
+  font-size:22px;
+  cursor:pointer;
+}
+
+.og-modal-summary{
+  background:var(--og-background);
+  border:1px solid var(--og-border);
+  border-radius:16px;
+  padding:18px;
+  margin:15px 0;
+}
+
+.og-modal-summary strong{
+  display:block;
+  color:var(--og-gold-dark);
+  font-size:27px;
+  margin-top:8px;
+}
+
+.og-modal-notice{
+  background:#fff9ed;
+  border:1px solid var(--og-gold-light);
+  color:#80652c;
+  border-radius:14px;
+  padding:14px;
+  font-size:13px;
+  line-height:1.7;
+  margin:14px 0;
+}
+
+/* =========================================
+   7. OPTIONAL STYLING FOR EXISTING ELEMENTS
+
+   Add class="og-existing-theme"
+   to your existing platform wrapper
+   if you want these styles applied.
+========================================= */
+
+.og-existing-theme{
+  background:var(--og-background);
+  color:var(--og-text);
+}
+
+.og-existing-theme header,
+.og-existing-theme .header,
+.og-existing-theme .navbar{
+  background:var(--og-black);
+  color:white;
+}
+
+.og-existing-theme .product-card,
+.og-existing-theme .category-card,
+.og-existing-theme .business-card{
+  background:white;
+  border:1px solid var(--og-border);
+  border-radius:20px;
+  overflow:hidden;
+  box-shadow:0 4px 16px rgba(0,0,0,.035);
+}
+
+.og-existing-theme .product-card button,
+.og-existing-theme .btn-primary,
+.og-existing-theme .primary-btn{
+  background:var(--og-gold);
+  color:var(--og-black);
+  border:0;
+  border-radius:13px;
+  font-weight:800;
+}
+
+.og-existing-theme .product-card button:hover,
+.og-existing-theme .btn-primary:hover,
+.og-existing-theme .primary-btn:hover{
+  background:var(--og-gold-dark);
+  color:white;
+}
+
+.og-existing-theme input,
+.og-existing-theme select,
+.og-existing-theme textarea{
+  border:1px solid var(--og-border);
+  background:white;
+  color:var(--og-black);
+  border-radius:13px;
+  padding:13px;
+}
+
+.og-existing-theme .bottom-nav{
+  background:white;
+  border-top:1px solid var(--og-border);
+  box-shadow:0 -8px 25px rgba(0,0,0,.05);
+}
+
+.og-existing-theme .bottom-nav .active{
+  color:var(--og-gold-dark);
+}
+
+/* =========================================
+   8. RESPONSIVE MOBILE ARRANGEMENT
+========================================= */
+
+@media(max-width:1000px){
+  .og-subscription-grid{
+    grid-template-columns:
+      repeat(2,minmax(0,1fr));
+  }
+}
+
+@media(max-width:500px){
+
+  .og-hero{
+    min-height:290px;
+    padding:23px;
+    border-radius:23px;
+  }
+
+  .og-hero h1{
+    font-size:39px;
+  }
+
+  .og-hero::after{
+    font-size:300px;
+    bottom:-75px;
+  }
+
+  .og-search button{
+    padding:12px 14px;
+  }
+
+  .og-subscription-grid{
+    grid-template-columns:
+      repeat(2,minmax(0,1fr));
+    gap:10px;
+  }
+
+  .og-plan{
+    padding:14px;
+    border-radius:18px;
+  }
+
+  .og-plan-name{
+    font-size:15px;
+  }
+
+  .og-plan-price{
+    font-size:22px;
+  }
+
+  .og-plan-features li{
+    font-size:12px;
+  }
+
+  .og-plan .og-gold-button{
+    padding:12px 8px;
+    font-size:12px;
+  }
+
+  .og-plan-icon{
+    width:43px;
+    height:43px;
+  }
+
+  .og-plan-icon svg{
+    width:22px;
+    height:22px;
+  }
+
+  .og-subscription-intro{
+    padding:23px;
+  }
+}
+
+@media(max-width:340px){
+  .og-subscription-grid{
+    grid-template-columns:1fr;
+  }
+}
+
+@media(prefers-reduced-motion:reduce){
+  .og-premium *{
+    transition:none!important;
+    scroll-behavior:auto!important;
+  }
+}
+
+</style>
+
+
+<!-- =========================================
+     PREMIUM HERO SECTION
+========================================= -->
+
+<div class="og-premium" id="ogPremiumUpgrade">
+
+  <div class="og-container">
+
+    <section class="og-hero">
+
+      <div class="og-hero-content">
+
+        <div class="og-hero-label">
+          DISCOVER · CONNECT · TRADE
+        </div>
+
+        <h1>
+          Business without boundaries.
+        </h1>
+
+        <p>
+          Explore products, discover businesses,
+          and connect through one global marketplace.
+        </p>
+
+        <div class="og-hero-actions">
+
+          <button
+            type="button"
+            class="og-gold-button"
+            onclick="ogExploreMarket()">
+
+            Explore marketplace
+
+          </button>
+
+          <button
+            type="button"
+            class="og-outline-button"
+            onclick="ogScrollSubscriptions()">
+
+            Grow your business
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- =====================================
+         PREMIUM SEARCH BAR
+    ====================================== -->
+
+    <form
+      class="og-search"
+      id="ogPremiumSearchForm">
+
+      <svg
+        class="og-search-icon"
+        viewBox="0 0 24 24">
+
+        <circle
+          cx="11"
+          cy="11"
+          r="7"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"/>
+
+        <path
+          d="m20 20-4-4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"/>
+
+      </svg>
+
+      <input
+        type="search"
+        id="ogPremiumSearchInput"
+        placeholder="Search products, services or businesses..."
+        aria-label="Search marketplace">
+
+      <button type="submit">
+        Search
+      </button>
+
+    </form>
+
+
+    <!-- =====================================
+         PREMIUM SUBSCRIPTION AREA
+    ====================================== -->
+
+    <section
+      class="og-subscriptions"
+      id="ogPremiumSubscriptions">
+
+      <div class="og-subscription-intro">
+
+        <div class="og-hero-label">
+          OWINO GLOBAL · BUSINESS
+        </div>
+
+        <h2>
+          Grow your business.
+        </h2>
+
+        <p>
+          Choose the subscription that matches your
+          ambitions and take your business to the
+          next level.
+        </p>
+
+      </div>
+
+      <div
+        class="og-subscription-grid"
+        id="ogPremiumPlanGrid"
+        aria-live="polite">
+
+        <div class="og-plan-message">
+          Loading subscription plans...
+        </div>
+
+      </div>
+
+    </section>
+
+  </div>
+
+</div>
+
+
+<!-- =========================================
+     SUBSCRIPTION POPUP
+========================================= -->
+
+<div
+  id="ogPremiumPlanModal"
+  class="og-premium og-modal"
+  hidden>
+
+  <div
+    class="og-modal-content"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="ogPremiumModalTitle">
+
+    <div class="og-modal-header">
+
+      <h3 id="ogPremiumModalTitle">
+        Subscription details
+      </h3>
+
+      <button
+        type="button"
+        class="og-modal-close"
+        onclick="ogClosePremiumModal()"
+        aria-label="Close">
+
+        ×
+
+      </button>
+
+    </div>
+
+    <div id="ogPremiumModalBody"></div>
+
+  </div>
+
+</div>
+
+
+<script>
+
+/* =========================================
+   OWINO GLOBAL PREMIUM BODY CONTROLLER
+   No database writes in this upgrade.
+========================================= */
+
+const OG_PREMIUM_URL =
+  "https://jaisfgmikxeeiqnaepan.supabase.co";
+
+const OG_PREMIUM_KEY =
+  "sb_publishable__sKs4zgBRourNCDTNoDdGg_g1h7c9jn";
+
+let ogPremiumClient = null;
+let ogPremiumPlans = [];
+let ogPremiumLoading = false;
+let ogPreviousFocus = null;
+
+
+/* Safe text */
+
+function ogEscape(value){
+
+  return String(value ?? "")
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;")
+    .replace(/'/g,"&#039;");
+
+}
+
+
+/* =========================================
+   REUSE EXISTING SUPABASE CONNECTION
+========================================= */
+
+function ogGetPremiumClient(){
+
+  const candidates = [
+    window.ogSupabase,
+    window.supabaseClient,
+    window.supabase
+  ];
+
+  for(const candidate of candidates){
+
+    if(
+      candidate &&
+      typeof candidate.from === "function"
+    ){
+      return candidate;
+    }
+
+  }
+
+  if(
+    window.supabase &&
+    typeof window.supabase.createClient === "function"
+  ){
+
+    if(!ogPremiumClient){
+
+      ogPremiumClient =
+        window.supabase.createClient(
+          OG_PREMIUM_URL,
+          OG_PREMIUM_KEY
+        );
+
+    }
+
+    return ogPremiumClient;
+
+  }
+
+  return null;
+
+}
+
+
+/* =========================================
+   PLAN ICONS
+========================================= */
+
+function ogPlanIcon(code){
+
+  if(code === "business_monthly"){
+
+    return `
+      <svg viewBox="0 0 24 24">
+        <path d="M3 21V4h12v17"/>
+        <path d="M15 10h6v11"/>
+        <path d="M7 8h4M7 12h4M7 16h4"/>
+      </svg>
+    `;
+
+  }
+
+  if(code === "business_quarterly"){
+
+    return `
+      <svg viewBox="0 0 24 24">
+        <path d="M3 17l6-6 4 4 7-8"/>
+        <path d="M15 7h5v5"/>
+        <path d="M3 21h18"/>
+      </svg>
+    `;
+
+  }
+
+  if(code === "business_yearly"){
+
+    return `
+      <svg viewBox="0 0 24 24">
+        <path d="M3 18l-1-11 6 5 4-8 4 8 6-5-1 11z"/>
+        <path d="M4 21h16"/>
+      </svg>
+    `;
+
+  }
+
+  return `
+    <svg viewBox="0 0 24 24">
+      <path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
+    </svg>
+  `;
+
+}
+
+
+/* =========================================
+   LOAD ACTUAL SUPABASE PLANS
+========================================= */
+
+async function ogLoadPremiumPlans(){
+
+  const grid =
+    document.getElementById(
+      "ogPremiumPlanGrid"
+    );
+
+  if(!grid || ogPremiumLoading) return;
+
+  const client = ogGetPremiumClient();
+
+  if(!client){
+
+    grid.innerHTML = `
+      <div class="og-plan-message">
+        <strong>Subscription connection unavailable.</strong>
+        <p>
+          Your existing Supabase connection
+          needs to initialize before plans can load.
+        </p>
+        <button
+          type="button"
+          class="og-outline-button"
+          onclick="ogLoadPremiumPlans()">
+          Retry
+        </button>
+      </div>
+    `;
+
+    return;
+
+  }
+
+  ogPremiumLoading = true;
+
+  grid.innerHTML = `
+    <div class="og-plan-message">
+      Loading available subscription plans...
+    </div>
+  `;
+
+  try{
+
+    const {data,error} = await client
+      .from("og_subscription_plans")
+      .select(
+        "code,name,description,price,currency,duration_days,max_listings,sort_order"
+      )
+      .eq("active",true)
+      .order("sort_order",{ascending:true});
+
+    if(error) throw error;
+
+    ogPremiumPlans =
+      Array.isArray(data) ? data : [];
+
+    ogRenderPremiumPlans();
+
+  }catch(error){
+
+    console.error(
+      "OWINO subscription loading error:",
+      error
+    );
+
+    grid.innerHTML = `
+      <div class="og-plan-message error">
+
+        <strong>
+          Unable to load subscription plans.
+        </strong>
+
+        <p>
+          Please check your connection and retry.
+        </p>
+
+        <button
+          type="button"
+          class="og-outline-button"
+          onclick="ogLoadPremiumPlans()">
+
+          Try again
+
+        </button>
+
+      </div>
+    `;
+
+  }finally{
+
+    ogPremiumLoading = false;
+
+  }
+
+}
+
+
+/* =========================================
+   RENDER PREMIUM SUBSCRIPTION CARDS
+========================================= */
+
+function ogRenderPremiumPlans(){
+
+  const grid =
+    document.getElementById(
+      "ogPremiumPlanGrid"
+    );
+
+  if(!grid) return;
+
+  if(!ogPremiumPlans.length){
+
+    grid.innerHTML = `
+      <div class="og-plan-message">
+        No active subscription plans are
+        currently available.
+      </div>
+    `;
+
+    return;
+
+  }
+
+  grid.innerHTML =
+    ogPremiumPlans.map(plan=>{
+
+      const code = String(plan.code || "");
+
+      const popular =
+        code === "business_yearly";
+
+      const enterprise =
+        code === "enterprise_yearly";
+
+      const price =
+        Number(plan.price || 0)
+          .toLocaleString(undefined,{
+            maximumFractionDigits:2
+          });
+
+      const duration =
+        Number(plan.duration_days || 0);
+
+      const listings =
+        plan.max_listings == null
+          ? "Unlimited listings"
+          : Number(plan.max_listings)
+              .toLocaleString() + " listings";
+
+      return `
+        <article class="og-plan
+          ${popular ? "popular" : ""}
+          ${enterprise ? "enterprise" : ""}">
+
+          ${
+            popular
+            ? `
+              <span class="og-plan-badge">
+                MOST POPULAR
+              </span>
+            `
+            : ""
+          }
+
+          <div class="og-plan-icon">
+            ${ogPlanIcon(code)}
+          </div>
+
+          <h3 class="og-plan-name">
+            ${ogEscape(plan.name)}
+          </h3>
+
+          <div class="og-plan-price">
+            ${ogEscape(plan.currency)}
+            ${ogEscape(price)}
+          </div>
+
+          <div class="og-plan-duration">
+            ${duration} days
+          </div>
+
+          <div class="og-plan-divider"></div>
+
+          <ul class="og-plan-features">
+
+            <li>
+              ${ogEscape(listings)}
+            </li>
+
+            <li>
+              ${duration} days subscription
+            </li>
+
+            <li>
+              Marketplace business plan
+            </li>
+
+          </ul>
+
+          <button
+            type="button"
+            class="og-gold-button"
+            data-og-plan="${ogEscape(code)}">
+
+            Choose plan
+
+          </button>
+
+        </article>
+      `;
+
+    }).join("");
+
+}
+
+
+/* =========================================
+   SUBSCRIPTION POPUP
+========================================= */
+
+function ogOpenPremiumPlan(code){
+
+  const plan =
+    ogPremiumPlans.find(
+      item=>String(item.code)===String(code)
+    );
+
+  if(!plan) return;
+
+  const modal =
+    document.getElementById(
+      "ogPremiumPlanModal"
+    );
+
+  const title =
+    document.getElementById(
+      "ogPremiumModalTitle"
+    );
+
+  const body =
+    document.getElementById(
+      "ogPremiumModalBody"
+    );
+
+  if(!modal || !title || !body) return;
+
+  const price =
+    Number(plan.price || 0)
+      .toLocaleString(undefined,{
+        maximumFractionDigits:2
+      });
+
+  const listings =
+    plan.max_listings == null
+      ? "Unlimited listings"
+      : Number(plan.max_listings) + " listings";
+
+  title.textContent = plan.name;
+
+  body.innerHTML = `
+    <p class="og-section-description">
+      Review your selected subscription.
+    </p>
+
+    <div class="og-modal-summary">
+
+      <span>${ogEscape(plan.name)}</span>
+
+      <strong>
+        ${ogEscape(plan.currency)}
+        ${ogEscape(price)}
+      </strong>
+
+      <p class="og-section-description">
+        ${Number(plan.duration_days)} days
+        · ${ogEscape(listings)}
+      </p>
+
+    </div>
+
+    <div class="og-modal-notice">
+
+      Secure payment activation must use
+      your existing verified subscription
+      checkout. No payment is collected
+      through this design popup.
+
+    </div>
+
+    <button
+      type="button"
+      class="og-dark-button og-full"
+      onclick="ogClosePremiumModal()">
+
+      Close
+
+    </button>
+  `;
+
+  ogPreviousFocus = document.activeElement;
+
+  modal.hidden = false;
+
+  modal.querySelector(".og-modal-close").focus();
+
+}
+
+
+/* =========================================
+   CLOSE POPUP
+========================================= */
+
+function ogClosePremiumModal(){
+
+  const modal =
+    document.getElementById(
+      "ogPremiumPlanModal"
+    );
+
+  if(!modal) return;
+
+  modal.hidden = true;
+
+  if(ogPreviousFocus){
+    ogPreviousFocus.focus();
+  }
+
+}
+
+
+/* =========================================
+   NAVIGATION
+========================================= */
+
+function ogScrollSubscriptions(){
+
+  document
+    .getElementById("ogPremiumSubscriptions")
+    ?.scrollIntoView({
+      behavior:"smooth",
+      block:"start"
+    });
+
+}
+
+
+/*
+  Connect this function to your existing
+  marketplace navigation only if its
+  function name matches one below.
+*/
+
+function ogExploreMarket(){
+
+  if(typeof window.openPage === "function"){
+    window.openPage("market");
+    return;
+  }
+
+  if(typeof window.showPage === "function"){
+    window.showPage("market");
+    return;
+  }
+
+  if(typeof window.navigateTo === "function"){
+    window.navigateTo("market");
+    return;
+  }
+
+  document
+    .getElementById("ogPremiumSearchInput")
+    ?.focus();
+
+}
+
+
+/* =========================================
+   SEARCH BRIDGE
+========================================= */
+
+document
+  .getElementById("ogPremiumSearchForm")
+  ?.addEventListener("submit",function(event){
+
+    event.preventDefault();
+
+    const query =
+      document
+        .getElementById("ogPremiumSearchInput")
+        .value
+        .trim();
+
+    if(!query) return;
+
+    /*
+      Dispatch an event for your existing
+      marketplace search integration.
+    */
+
+    document.dispatchEvent(
+      new CustomEvent(
+        "og:premium-search",
+        {detail:{query}}
+      )
+    );
+
+    /*
+      If your existing platform uses
+      marketQuery, this will populate it.
+    */
+
+    const existingInput =
+      document.getElementById("marketQuery");
+
+    if(existingInput){
+
+      existingInput.value = query;
+
+      existingInput.dispatchEvent(
+        new Event("input",{bubbles:true})
+      );
+
+      existingInput.form?.requestSubmit();
+
+    }
+
+    ogExploreMarket();
+
+  });
+
+
+/* =========================================
+   EVENT HANDLING
+========================================= */
+
+document.addEventListener("click",function(event){
+
+  const planButton =
+    event.target.closest("[data-og-plan]");
+
+  if(planButton){
+
+    ogOpenPremiumPlan(
+      planButton.dataset.ogPlan
+    );
+
+  }
+
+  const modal =
+    document.getElementById(
+      "ogPremiumPlanModal"
+    );
+
+  if(modal && event.target === modal){
+
+    ogClosePremiumModal();
+
+  }
+
+});
+
+
+document.addEventListener("keydown",function(event){
+
+  if(event.key === "Escape"){
+
+    ogClosePremiumModal();
+
+  }
+
+});
+
+
+/* =========================================
+   INITIALIZE AFTER EXISTING PAGE LOADS
+========================================= */
+
+function ogStartPremiumDesign(){
+
+  ogLoadPremiumPlans();
+
+  /*
+    Retry initialization if your existing
+    Supabase script loads slightly later.
+  */
+
+  let attempts = 0;
+
+  const retryTimer = setInterval(()=>{
+
+    if(
+      ogPremiumPlans.length ||
+      attempts >= 4
+    ){
+
+      clearInterval(retryTimer);
+
+      return;
+
+    }
+
+    attempts++;
+
+    ogLoadPremiumPlans();
+
+  },1500);
+
+}
+
+
+if(document.readyState === "complete"){
+
+  ogStartPremiumDesign();
+
+}else{
+
+  window.addEventListener(
+    "load",
+    ogStartPremiumDesign,
+    {once:true}
+  );
+
+}
+
+</script>
+
 <!-- END OWINO GLOBAL PREMIUM BODY UPGRADE -->
 </html>
