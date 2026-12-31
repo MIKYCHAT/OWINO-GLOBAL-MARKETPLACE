@@ -1310,7 +1310,395 @@ body.og-panel-open{overflow:hidden;overscroll-behavior:none}
 })();
 </script>
 
-<!-- END OWINO GLOBAL LOGIN FIX --><body><!-- OWINO GLOBAL: REMOVE BUSINESS CATEGORY BRIEFCASE ICONS -->
+<!-- END OWINO GLOBAL LOGIN FIX --><!-- ============================================
+ OWINO GLOBAL — OWNER LOGIN & REGISTRATION FIX
+ NEXT 1
+ Paste immediately BEFORE </body>
+ ============================================ -->
+
+<style>
+.og-owner-loading{
+ padding:25px;
+ text-align:center;
+ color:#d4af37;
+}
+.og-owner-spinner{
+ width:35px;
+ height:35px;
+ margin:15px auto;
+ border:3px solid #555;
+ border-top-color:#d4af37;
+ border-radius:50%;
+ animation:ogOwnerSpin .8s linear infinite;
+}
+@keyframes ogOwnerSpin{
+ to{transform:rotate(360deg)}
+}
+#businessSubscriptionStatus{
+ margin:10px 0;
+ padding:12px;
+ border:1px solid #d4af37;
+ border-radius:8px;
+}
+</style>
+
+<script>
+(function(){
+
+ const FIX_VERSION='OG-OWNER-FIX-2026-12';
+
+ function installOwnerFix(){
+
+  if(window.ogOwnerFixInstalled)return;
+
+  if(
+   typeof openAuth!=='function' ||
+   typeof state==='undefined' ||
+   typeof registerBusiness!=='function'
+  ){
+   console.warn(FIX_VERSION,'Waiting for marketplace.');
+   return;
+  }
+
+  window.ogOwnerFixInstalled=true;
+
+  const originalOpenAuth=openAuth;
+
+  const protectedOwnerActions=new Set([
+   'business',
+   'registerBusiness',
+   'publish',
+   'myListings',
+   'subscriptions'
+  ]);
+
+  let sessionRequest=null;
+  let ownerNavigation=0;
+
+  async function restoreOwnerSession(){
+
+   if(state.user?.id)return state.user;
+
+   if(sessionRequest)return sessionRequest;
+
+   sessionRequest=(async()=>{
+
+    if(typeof db==='undefined'||!db){
+     throw new Error(
+      'OWINO GLOBAL cannot connect to Supabase.'
+     );
+    }
+
+    const result=await db.auth.getSession();
+
+    if(result.error)throw result.error;
+
+    const user=result.data?.session?.user||null;
+
+    if(user?.id){
+     state.user=user;
+     return user;
+    }
+
+    const verified=await db.auth.getUser();
+
+    if(verified.error){
+     if(verified.error.name==='AuthSessionMissingError'){
+      return null;
+     }
+     throw verified.error;
+    }
+
+    state.user=verified.data?.user||null;
+
+    return state.user;
+
+   })();
+
+   try{
+    return await sessionRequest;
+   }finally{
+    sessionRequest=null;
+   }
+  }
+
+  async function checkCategoryWithoutReload(){
+
+   const select=document.querySelector(
+    '#modalBody [name="subscription_category"]'
+   );
+
+   const status=document.getElementById(
+    'businessSubscriptionStatus'
+   );
+
+   const button=document.getElementById(
+    'businessSubmitButton'
+   );
+
+   if(!select||!status||!button)return;
+
+   const code=select.value;
+
+   button.disabled=true;
+
+   if(!code){
+    status.textContent=
+     'Choose a business category.';
+    return;
+   }
+
+   const requestCode=code;
+
+   status.textContent=
+    'Checking your OWINO GLOBAL subscription...';
+
+   try{
+
+    const user=await restoreOwnerSession();
+
+    if(!user){
+     state.pendingAction='registerBusiness';
+     state.pendingPayload=null;
+
+     await originalOpenAuth('login');
+     return;
+    }
+
+    const active=await hasSubscription(code);
+
+    if(
+     !select.isConnected ||
+     select.value!==requestCode
+    )return;
+
+    if(active){
+     status.textContent=
+      '✓ Active subscription found. You can submit your business.';
+     status.style.color='#36c878';
+     button.disabled=false;
+    }else{
+     status.textContent=
+      'No active subscription for this category. Choose another category or activate a subscription first.';
+     status.style.color='#d4af37';
+     button.disabled=true;
+    }
+
+   }catch(error){
+
+    if(select.isConnected){
+     status.textContent=
+      error?.message||
+      'Unable to check subscription. Please try again.';
+     status.style.color='#ff7777';
+     button.disabled=true;
+    }
+   }
+  }
+
+  async function openOwnerRegistration(){
+
+   const navigation=++ownerNavigation;
+
+   panelEpoch++;
+
+   const token=panelEpoch;
+
+   show(
+    'Register your business',
+    `
+    <div class="og-owner-loading">
+     <div class="og-owner-spinner"></div>
+     Preparing your business registration...
+    </div>
+    `,
+    token
+   );
+
+   try{
+
+    const user=await restoreOwnerSession();
+
+    if(navigation!==ownerNavigation)return;
+
+    if(!user){
+
+     state.pendingAction='registerBusiness';
+     state.pendingPayload=null;
+
+     await originalOpenAuth('login');
+
+     return;
+    }
+
+    state.user=user;
+
+    await registerBusiness();
+
+    if(navigation!==ownerNavigation)return;
+
+    if(
+     !document.querySelector(
+      '#modalBody [name="subscription_category"]'
+     )
+    ){
+     show(
+      'Register your business',
+      `
+      <p>OWINO GLOBAL could not load the registration form.</p>
+      <button type="button"
+       class="primary"
+       onclick="openAuth('registerBusiness')">
+       Try again
+      </button>
+      `,
+      token
+     );
+    }
+
+   }catch(error){
+
+    if(navigation!==ownerNavigation)return;
+
+    show(
+     'Register your business',
+     `
+     <p id="ogOwnerError"></p>
+
+     <button type="button"
+      class="primary"
+      onclick="openAuth('registerBusiness')">
+      Retry registration
+     </button>
+     `,
+     token
+    );
+
+    const errorBox=document.getElementById(
+     'ogOwnerError'
+    );
+
+    if(errorBox){
+     errorBox.textContent=
+      error?.message||
+      'Unable to open registration.';
+    }
+   }
+  }
+
+  openAuth=async function(action='login',payload=null){
+
+   // Never restart the registration panel
+   // simply because a category was selected.
+   if(action==='checkBusinessSubscription'){
+    return checkCategoryWithoutReload();
+   }
+
+   // Direct business registration.
+   if(action==='registerBusiness'){
+    return openOwnerRegistration();
+   }
+
+   // Restore session before other protected owner actions.
+   if(protectedOwnerActions.has(action)){
+
+    try{
+
+     const user=await restoreOwnerSession();
+
+     if(!user){
+      state.pendingAction=action;
+      state.pendingPayload=payload;
+
+      return originalOpenAuth('login');
+     }
+
+     state.user=user;
+
+    }catch(error){
+
+     if(typeof notify==='function'){
+      notify(
+       error?.message||
+       'Unable to restore your session.'
+      );
+     }
+
+     return;
+    }
+   }
+
+   return originalOpenAuth(action,payload);
+  };
+
+  // Category browsing remains public.
+  // Do not let generic button guards force login.
+  document.addEventListener(
+   'click',
+   function(event){
+
+    const category=event.target.closest(
+     '[data-og-unified-category]'
+    );
+
+    if(!category)return;
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    const code=
+     category.dataset.ogUnifiedCategory;
+
+    if(typeof openAuth==='function'){
+     openAuth('categorySearch',code);
+    }
+   },
+   true
+  );
+
+  // Clear cached user after real sign-out.
+  if(typeof db!=='undefined'&&db){
+
+   db.auth.onAuthStateChange(function(event,session){
+
+    if(event==='SIGNED_IN'||
+       event==='TOKEN_REFRESHED'||
+       event==='INITIAL_SESSION'){
+
+     state.user=session?.user||null;
+    }
+
+    if(event==='SIGNED_OUT'){
+     state.user=null;
+     state.pendingAction=null;
+     state.pendingPayload=null;
+    }
+   });
+  }
+
+  console.log(
+   'OWINO GLOBAL owner registration fix installed'
+  );
+ }
+
+ // Install after all existing body upgrade scripts
+ // have finished defining their navigation functions.
+ if(document.readyState==='complete'){
+  setTimeout(installOwnerFix,100);
+ }else{
+  window.addEventListener(
+   'load',
+   function(){
+    setTimeout(installOwnerFix,100);
+   },
+   {once:true}
+  );
+ }
+
+})();
+</script>
+
+<!-- END OWINO GLOBAL OWNER LOGIN FIX --><body><!-- OWINO GLOBAL: REMOVE BUSINESS CATEGORY BRIEFCASE ICONS -->
 <style id="owino-remove-briefcase-style">
 
 /* Hide empty icon spaces after removal */
