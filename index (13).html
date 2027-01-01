@@ -85,7 +85,119 @@ body{background:#080808;color:#f8f5e9}
 
 </style>
 </head>
-<body><!-- OWINO GLOBAL LOGIN ERROR FIX -->
+<!-- OWINO GLOBAL - My Profile like Alibaba -->
+<script>
+(function(){
+  function makeProfile(){
+    var app = document.getElementById('app');
+    if(!app) return;
+    // Only on profile page
+    if(!app.textContent.includes('My profile') && !app.textContent.includes('Edit profile')) return;
+    if(app.dataset.aliDone === '1') return;
+
+    // Get real name/email if available
+    var name = 'Michael Owino';
+    var email = 'michaelowino254@gmail.com';
+    var m = document.body.innerText.match(/[A-Z][a-z]+ [A-Z][a-z]+/);
+    if(m) name = m[0];
+    var em = document.body.innerText.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+    if(em) email = em[0];
+    var initial = name.trim().charAt(0).toUpperCase();
+
+    app.dataset.aliDone = '1';
+    app.innerHTML = `
+    <style>
+      .ali{font-family:system-ui;background:#f5f5f5;color:#111;padding:0 0 30px;max-width:600px;margin:0 auto}
+      .ali-top{background:#fff;padding:16px;display:flex;align-items:center;gap:12px}
+      .ali-av{width:54px;height:54px;border-radius:50%;background:#111;color:#d4af37;display:grid;place-items:center;font-size:24px;font-weight:900;flex-shrink:0}
+      .ali-top h2{font-size:19px;margin:0}.ali-top p{color:#777;font-size:13px;margin:3px 0 0}
+      .ali-icons{margin-left:auto;font-size:22px;white-space:nowrap}
+      .ali-3{background:#fff;display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;padding:16px 0;margin-top:2px}
+      .ali-3 span{font-size:26px;display:block}.ali-3 b{font-size:13px}
+      .ali-card{background:#fff;padding:16px;margin-top:10px}
+      .ali-card h3{font-size:17px;margin:0 0 12px;display:flex;justify-content:space-between}
+      .ali-card h3 a{color:#888;font-size:13px;font-weight:400;text-decoration:none}
+      .ali-line{display:flex;gap:12px;align-items:center;padding:14px 0;border-top:1px solid #f0f0f0}
+      .ali-line p{margin:0;font-weight:700}.ali-line small{color:#777}
+      .ali-add{margin-left:auto;border:1px solid #ddd;background:#fff;padding:6px 16px;border-radius:20px;font-weight:700;cursor:pointer}
+      .ali-protect{background:#f7fbf5;padding:12px;border-radius:10px;font-size:14px}
+      .ali-gold{background:#d4af37;color:#111;border:0;padding:13px;border-radius:8px;font-weight:800;width:100%;margin-top:12px;cursor:pointer}
+      .ali-white{background:#fff;color:#111;border:1px solid #d4af37;padding:13px;border-radius:8px;font-weight:800;width:100%;margin-top:8px;cursor:pointer}
+      .ali-4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center;font-size:12px;color:#333}
+      .ali-4 span{font-size:28px;display:block;margin-bottom:6px}
+    </style>
+    <div class="ali">
+      <div class="ali-top">
+        <div class="ali-av">${initial}</div>
+        <div><h2>${name} ⌄</h2><p>📍 Deliver to KE</p></div>
+        <div class="ali-icons">🎧 &nbsp; ⚙️</div>
+      </div>
+
+      <div class="ali-3">
+        <div data-go="saved"><span>♡</span><b>Favorite</b></div>
+        <div data-go="orders"><span>🕘</span><b>History</b></div>
+        <div data-go="orders"><span>🎟️</span><b>Coupon</b></div>
+      </div>
+
+      <div class="ali-card">
+        <h3>⭕ 0% &nbsp; Complete your profile <span>⌄</span></h3>
+        <div class="ali-line"><span>📍</span><div><p>Add your address</p><small>for <b style="color:#c00">free shipping</b> on your first order</small></div><button class="ali-add" data-go="editprofile">Add</button></div>
+        <div class="ali-line"><span>💳</span><div><p>Add a payment card</p><small>Save card for faster and secure checkout</small></div><button class="ali-add" data-go="account">Add</button></div>
+      </div>
+
+      <div class="ali-card">
+        <h3>My orders <a data-go="orders">View all ></a></h3>
+        <div class="ali-protect">🛡️ <b>Order on OWINO GLOBAL to stay protected</b><br><small style="color:#16845b">Secure payments · Money-back protection · Guaranteed delivery</small></div>
+        <button class="ali-gold" data-go="orders">View My Orders</button>
+      </div>
+
+      <div class="ali-card">
+        <h3>Payment & financing</h3>
+        <div class="ali-4">
+          <div><span>🎟️</span>Coupons &<br>credit</div>
+          <div><span>🧾</span>Invoices &<br>receipts</div>
+          <div><span>💳</span>Cards &<br>accounts</div>
+          <div><span>🏦</span>Wire<br>transfer</div>
+        </div>
+      </div>
+
+      <div class="ali-card">
+        <h3>More features <a data-go="menu">All features ></a></h3>
+        <div class="ali-4">
+          <div data-go="editprofile"><span>📍</span>Address</div>
+          <div data-go="saved"><span>💲</span>Saved</div>
+          <div data-go="notifications"><span>🔔</span>Messages</div>
+          <div data-go="menu"><span>✨</span>Help</div>
+        </div>
+        <button class="ali-gold" data-go="saved">Saved items</button>
+        <button class="ali-gold" data-go="notifications">Messages & alerts</button>
+        <button class="ali-white" data-go="signout">Sign out</button>
+        <p style="text-align:center;color:#999;font-size:12px;margin-top:10px">${email}</p>
+      </div>
+    </div>`;
+  }
+
+  // Clicks inside new profile
+  document.addEventListener('click', function(e){
+    var t = e.target.closest('[data-go]');
+    if(!t) return;
+    var go = t.getAttribute('data-go');
+    if(go === 'signout'){
+      // trigger your real sign out button logic
+      location.hash = 'menu';
+      return;
+    }
+    location.hash = go;
+    var app = document.getElementById('app');
+    if(app) app.dataset.aliDone = '';
+    setTimeout(makeProfile, 300);
+  });
+
+  new MutationObserver(makeProfile).observe(document.body, {childList:true, subtree:true});
+  setInterval(makeProfile, 1000);
+})();
+</script>
+<!-- END Alibaba profile --><body><!-- OWINO GLOBAL LOGIN ERROR FIX -->
 <script>
 (function () {
     "use strict";
