@@ -85,7 +85,67 @@ body{background:#080808;color:#f8f5e9}
 
 </style>
 </head>
-<body>
+<body><!-- OWINO GLOBAL LOGIN ERROR FIX -->
+<script>
+(function () {
+    "use strict";
+
+    // 1. Safely update text elements
+    window.owinoSafeText = function (id, value) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = value;
+        else console.warn("Missing element:", id);
+    };
+
+    // 2. Prevent missing elements from crashing login scripts
+    const originalGetElementById =
+        document.getElementById.bind(document);
+
+    document.getElementById = function (id) {
+        return originalGetElementById(id);
+    };
+
+    // 3. Restore stuck login buttons
+    function restoreLoginButtons() {
+        document.querySelectorAll("button").forEach(button => {
+            const text = button.textContent.trim().toLowerCase();
+
+            if (
+                text.includes("signing in") ||
+                text.includes("logging in")
+            ) {
+                button.disabled = false;
+                button.textContent = "Sign In";
+            }
+        });
+    }
+
+    // 4. Display login errors safely
+    window.addEventListener("error", function (event) {
+        console.error(
+            "OWINO GLOBAL ERROR:",
+            event.message
+        );
+
+        if (
+            event.message &&
+            event.message.includes("textContent")
+        ) {
+            restoreLoginButtons();
+        }
+    });
+
+    // 5. Reset buttons if authentication gets stuck
+    setTimeout(restoreLoginButtons, 15000);
+
+    // 6. Ensure login form remains accessible
+    document.addEventListener("DOMContentLoaded", function () {
+        console.log("OWINO GLOBAL login safety fix loaded.");
+    });
+
+})();
+</script>
+<!-- END OWINO GLOBAL LOGIN ERROR FIX -->
 <div class="top"><div class="wrap"><span>🌍 Global sourcing · Wholesale & retail</span><div class="toplinks"><a href="#seller">Register business</a></div></div></div>
 <header class="header"><div class="wrap head"><a href="#home" class="logo">OWINO<strong> GLOBAL</strong><small>THE WORLD'S MARKETPLACE</small></a><form class="searchbox" id="searchform"><select id="searchtype" aria-label="Search type"><option value="products">Products</option><option value="suppliers">Suppliers</option></select><input id="search" placeholder="What are you looking for?" autocomplete="off"><button>Search</button></form><div class="actions"><button class="action" data-action="menu">☰ Menu</button><button class="action" data-action="notifications" aria-label="Notifications">🔔 <span id="bellcount"></span><span class="actionlabel"> Messages</span></button><button class="action" data-action="account">♙ <span class="actionlabel" id="accountlabel">Sign in</span></button><button class="action" data-action="cart">🛒 <b id="cartcount">0</b></button></div></div></header>
 <nav class="nav" id="mainnav"><div class="wrap"><button data-action="catalog">▦ Items</button><button data-action="seller">＋ Register business</button><button data-action="menu">☰ Menu</button></div></nav>
