@@ -197,7 +197,27 @@ body{background:#080808;color:#f8f5e9}
   setInterval(makeProfile, 1000);
 })();
 </script>
-<!-- END Alibaba profile --><body><!-- OWINO GLOBAL LOGIN ERROR FIX -->
+<!-- END Alibaba profile --><body><!-- FIX: Create missing localeLabel so Marketplace does not crash -->
+<span id="localeLabel" style="display:none"></span>
+<script>
+(function(){
+  // If localeLabel is missing, create it hidden
+  if(!document.getElementById('localeLabel')){
+    var s = document.createElement('span');
+    s.id = 'localeLabel';
+    s.style.display = 'none';
+    document.body.appendChild(s);
+  }
+  // If accountlabel is missing, create it hidden too
+  if(!document.getElementById('accountlabel')){
+    var a = document.createElement('span');
+    a.id = 'accountlabel';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+  }
+})();
+</script>
+<!-- END FIX --><!-- OWINO GLOBAL LOGIN ERROR FIX -->
 <script>
 (function () {
     "use strict";
