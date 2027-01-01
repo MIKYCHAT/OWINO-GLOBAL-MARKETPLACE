@@ -85,7 +85,71 @@ body{background:#080808;color:#f8f5e9}
 
 </style>
 </head>
-<body><!-- OWINO GLOBAL LOGIN ERROR FIX -->
+<body><!-- FIX: Arrange profile buttons in order -->
+<script>
+(function(){
+  var ORDER = ['editprofile','orders','saved','notifications','signout'];
+  var LABELS = {
+    editprofile: 'Edit profile',
+    orders: 'My orders',
+    saved: 'Saved items',
+    notifications: 'Messages & alerts',
+    signout: 'Sign out'
+  };
+
+  function fixProfile(){
+    // Find profile buttons on the page
+    var btns = Array.from(document.querySelectorAll('#app button[data-action]'));
+    var profileBtns = btns.filter(function(b){
+      return ORDER.indexOf(b.getAttribute('data-action')) !== -1;
+    });
+    if(profileBtns.length < 2) return;
+
+    var parent = profileBtns[0].parentElement;
+    if(!parent || parent.dataset.ordered === '1') return;
+
+    // Sort by our order
+    profileBtns.sort(function(a,b){
+      return ORDER.indexOf(a.getAttribute('data-action')) - ORDER.indexOf(b.getAttribute('data-action'));
+    });
+
+    // Create a clean container
+    var wrap = document.createElement('div');
+    wrap.className = 'profile-actions';
+    wrap.style.cssText = 'display:grid;gap:10px;margin-top:16px;';
+    wrap.dataset.ordered = '1';
+
+    profileBtns.forEach(function(b){
+      var action = b.getAttribute('data-action');
+      b.textContent = LABELS[action] || b.textContent;
+      b.style.cssText = 'width:100%;padding:13px;font-weight:800;border-radius:8px;cursor:pointer;';
+      if(action === 'signout'){
+        b.style.background = 'transparent';
+        b.style.color = '#f5d56c';
+        b.style.border = '1px solid #d4af37';
+        b.style.marginTop = '6px';
+        b.className = 'btn signout-btn';
+      } else {
+        b.style.background = '#d4af37';
+        b.style.color = '#111';
+        b.style.border = '1px solid #d4af37';
+        b.className = 'btn';
+      }
+      wrap.appendChild(b);
+    });
+
+    parent.replaceWith(wrap);
+  }
+
+  // Run when page changes - your app is dynamic
+  var obs = new MutationObserver(fixProfile);
+  obs.observe(document.body, {childList:true, subtree:true});
+  document.addEventListener('DOMContentLoaded', fixProfile);
+  setTimeout(fixProfile, 500);
+  setTimeout(fixProfile, 1500);
+})();
+</script>
+<!-- END FIX --><!-- OWINO GLOBAL LOGIN ERROR FIX -->
 <script>
 (function () {
     "use strict";
