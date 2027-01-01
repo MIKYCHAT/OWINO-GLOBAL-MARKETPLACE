@@ -207,8 +207,20 @@ function syncNav(){
   if(S.roles.superAdmin)items.push(['admin','♛ Super Admin']);
   items.push(['menu','☰ Menu']);
   nav.innerHTML=items.map(([a,label])=>`<button data-action="${a}">${label}</button>`).join('');
-  $('#accountlabel').textContent=S.user?'My profile':'Sign in';
-  $('#localeLabel').textContent=(S.countries.find(c=>c.code===S.country)?.name||S.country)+' · '+S.currency;
+  function syncNav(){
+  const nav=$('#mainnav .wrap');if(!nav)return;
+  const items=[['catalog','▦ Items'],['seller','＋ Register business']];
+  if(S.roles.seller)items.push(['dashboard','▣ Seller dashboard'],['live','● Go Live']);
+  if(S.roles.transporter)items.push(['transporter','🚚 Transporter']);
+  if(S.roles.property)items.push(['property','⌂ Property']);
+  if(S.roles.superAdmin)items.push(['admin','♛ Super Admin']);
+  items.push(['menu','☰ Menu']);
+  nav.innerHTML=items.map(([a,label])=>`<button data-action="${a}">${label}</button>`).join('');
+  const accountLabel = $('#accountlabel');
+  if(accountLabel) accountLabel.textContent = S.user ? 'My profile' : 'Sign in';
+  const localeLabel = $('#localeLabel');
+  if(localeLabel) localeLabel.textContent = (S.countries.find(c=>c.code===S.country)?.name || S.country) + ' · ' + S.currency;
+}
 }
 async function init(){
   if(!window.supabase){app.innerHTML='<div class="empty"><h2>Connection unavailable</h2><p>The marketplace library could not load. Check your internet and retry.</p><button class="btn primary" onclick="location.reload()">Retry</button></div>';return}
